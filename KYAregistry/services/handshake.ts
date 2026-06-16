@@ -4,6 +4,10 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import {
+  type BlockchainAnchorRow,
+  toPublicBlockchainProof,
+} from "@/KYAregistry/services/blockchain-anchor";
+import {
   evaluateTrustPolicy,
   fallbackModeSchema,
   getDefaultTrustPolicy,
@@ -244,7 +248,10 @@ function buildCertificateSnapshot(input: {
   } | null;
   riskClass: string | null;
   kyaLevel: string | null;
+  blockchainAnchors?: BlockchainAnchorRow[];
 }) {
+  const blockchainAnchor = input.blockchainAnchors?.[0] ?? null;
+
   return {
     certificateId: input.certificateId,
     status: input.status,
@@ -269,6 +276,7 @@ function buildCertificateSnapshot(input: {
       kyaLevel: input.kyaLevel,
       expiresAt: input.expiresAt.toISOString(),
     },
+    blockchainProof: toPublicBlockchainProof(blockchainAnchor),
   };
 }
 
@@ -406,6 +414,14 @@ async function loadHandshakeCertificate(certificateId: string) {
     include: {
       company: true,
       registryAsset: true,
+      blockchainAnchors: {
+        orderBy: [
+          { anchoredAt: "desc" },
+          { broadcastedAt: "desc" },
+          { createdAt: "desc" },
+        ],
+        take: 1,
+      },
     },
   });
 }

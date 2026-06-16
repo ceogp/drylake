@@ -43,6 +43,11 @@ vi.mock("@/KYAregistry/services/publication", () => ({
   publishTrustCertificateArtifacts: mocks.publishArtifacts,
 }));
 
+vi.mock("@/KYAregistry/services/blockchain-anchor", () => ({
+  createPendingBlockchainAnchor: vi.fn(),
+  isBlockchainAnchoringEnabled: vi.fn(() => false),
+}));
+
 import {
   issueHostedAgentCertificate,
   recordRegistryTestRun,

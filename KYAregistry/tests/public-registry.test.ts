@@ -16,6 +16,16 @@ vi.mock("@/KYAregistry/services/certificates", () => ({
   getTrustCertificatePublicKeyPem: vi.fn(),
 }));
 
+vi.mock("@/KYAregistry/services/blockchain-anchor", () => ({
+  getLatestBlockchainAnchorForCertificate: vi.fn().mockResolvedValue(null),
+  toPublicBlockchainProof: vi.fn(() => ({
+    status: "disabled",
+    chain: "polygon",
+    chainId: null,
+    network: "polygon-mainnet",
+  })),
+}));
+
 import { getPublicRegistryExplorer } from "@/KYAregistry/services/public-registry";
 
 function buildRegistryCase(input: {

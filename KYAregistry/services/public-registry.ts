@@ -1,4 +1,8 @@
 import { getTrustCertificatePublicKeyPem } from "@/KYAregistry/services/certificates";
+import {
+  getLatestBlockchainAnchorForCertificate,
+  toPublicBlockchainProof,
+} from "@/KYAregistry/services/blockchain-anchor";
 import { getCertifiedOperationalBindingDetails } from "@/KYAregistry/services/handshake";
 import { getPublishedTrustPolicies } from "@/KYAregistry/services/trust-policy";
 import { TRUST_REGISTRY_PRODUCT_NAME } from "@/KYAregistry/services/registry";
@@ -473,6 +477,7 @@ export async function getHostedCertificate(certificateId: string) {
   const publication = asRecord(scope?.publication);
   const archiveBackend = typeof publication?.backend === "string" ? publication.backend : null;
   const archivePublishedAt = typeof publication?.publishedAt === "string" ? publication.publishedAt : null;
+  const blockchainAnchor = await getLatestBlockchainAnchorForCertificate(certificate.id);
 
   return {
     certificateId: certificate.certificateId,
@@ -509,6 +514,7 @@ export async function getHostedCertificate(certificateId: string) {
       badgeUrl: certificate.badgeUrl,
       signatureAlgorithm: certificate.signatureAlgorithm,
       signature: certificate.signature,
+      blockchainProof: toPublicBlockchainProof(blockchainAnchor),
       archive: archiveBackend || archivePublishedAt
         ? {
           backend: archiveBackend,
@@ -556,6 +562,12 @@ export async function getKyaRegistryIssuerMetadata() {
     purpose: "Hosted Know Your Agent credentials for agent-to-agent transaction verification.",
     certificateLookup: "/api/kya-registry/v1/certificates/{certificateId}",
     mcpServerUrl: "/api/kya-registry/v1/mcp",
+    blockchain: {
+      proofField: "verification.blockchainProof",
+      anchorMode: "certificate_hash_transaction",
+      hashAlgorithm: "sha256",
+      privateDataPolicy: "hashes_only_no_customer_evidence_on_chain",
+    },
     handshakeTools: ["kya_prepare_handshake", "kya_verify_handshake", "kya_evaluate_policy"],
     handshakeVersion: "xupra-kya-handshake-v1",
     publishedPolicies: getPublishedTrustPolicies(),

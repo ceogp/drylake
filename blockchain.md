@@ -47,3 +47,41 @@ An AWS-backed anchoring worker submits the hash proof through AWS Managed Blockc
 The public certificate service reads the certificate, publication metadata, and latest blockchain anchor record together. The page and API render blockchain proof as additive verification metadata, not as the source of truth. Agent verification continues to validate KMS signature, issuer metadata, certificate status, subject binding, expiry, policy, and optional MCP live challenge; blockchain verification adds an independent hash timestamp check when available.
 
 AWS provisioning should be added as a separate script so deployment can create or verify KMS keys, IAM policies, AMB Access configuration, and Secrets Manager entries without changing the application runtime path. Tests should cover hash determinism, pending/anchored/failed states, API shape, and retry idempotency.
+
+### AWS Hosting Runbook
+
+The implementation path is now wired for AWS-hosted Polygon mainnet anchoring.
+
+1. Provision AWS blockchain settings:
+
+```bash
+npm run aws:provision-kya-blockchain
+```
+
+This creates or reuses an AMB Access Polygon billing token, generates or reuses the server-side anchor wallet, stores the private key in AWS Secrets Manager, and updates `xupra-drylake/production/env` with blockchain runtime settings. The private key is not written into source code or browser-visible configuration.
+
+2. Fund the printed anchor wallet address with a small amount of POL for Polygon gas.
+
+3. Deploy the app. Production deploy runs `npx prisma migrate deploy`, so the `TrustCertificateBlockchainAnchor` table is created automatically.
+
+4. Create the Xupra demo KYA certificate from the production host:
+
+```bash
+cd /srv/xupra-drylake/current
+set -a && source .env && set +a
+npm run aws:create-kya-demo-certificate
+```
+
+5. Anchor the certificate once the wallet has gas:
+
+```bash
+npm run aws:anchor-kya-certificate -- XMKS-KYA-YYYY-NNNNNN
+```
+
+6. Verify the agent-to-agent MCP flow:
+
+```bash
+npm run aws:smoke-kya-handshake -- XMKS-KYA-YYYY-NNNNNN
+```
+
+The certificate API exposes the proof at `verification.blockchainProof`. A successful anchor includes the chain, chain ID, certificate hashes, transaction hash, block metadata, and explorer URL. If the wallet is unfunded, the anchor row records `failed` with the failure reason and can be retried after funding.

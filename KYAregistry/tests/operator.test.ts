@@ -32,6 +32,11 @@ vi.mock("@/KYAregistry/services/publication", () => ({
   publishTrustCertificateArtifacts: vi.fn(),
 }));
 
+vi.mock("@/KYAregistry/services/blockchain-anchor", () => ({
+  createPendingBlockchainAnchor: vi.fn(),
+  isBlockchainAnchoringEnabled: vi.fn(() => false),
+}));
+
 import { updateRegistryCertificateStatus } from "@/KYAregistry/services/operator";
 
 describe("updateRegistryCertificateStatus", () => {

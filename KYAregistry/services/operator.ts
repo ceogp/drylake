@@ -13,6 +13,10 @@ import {
   createSignedTrustCertificate,
   type CertificateSigner,
 } from "@/KYAregistry/services/certificates";
+import {
+  createPendingBlockchainAnchor,
+  isBlockchainAnchoringEnabled,
+} from "@/KYAregistry/services/blockchain-anchor";
 import { getCertifiedOperationalBindingForAsset } from "@/KYAregistry/services/handshake";
 import { publishTrustCertificateArtifacts } from "@/KYAregistry/services/publication";
 import {
@@ -688,6 +692,15 @@ export async function issueHostedAgentCertificate(input: unknown, signer?: Certi
 
     return created;
   });
+
+  if (isBlockchainAnchoringEnabled()) {
+    await createPendingBlockchainAnchor(certificate.certificateId).catch((error) => {
+      console.warn("[kya-blockchain] failed to create pending anchor", {
+        certificateId: certificate.certificateId,
+        error,
+      });
+    });
+  }
 
   return {
     certificate,

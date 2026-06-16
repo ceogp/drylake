@@ -544,6 +544,7 @@ model TrustCertificate {
   registryAsset         TrustRegistryAsset?            @relation(fields: [registryAssetId], references: [id], onDelete: SetNull)
   scanRun               TrustScanRun?                  @relation(fields: [scanRunId], references: [id], onDelete: SetNull)
   statusEvents          TrustCertificateStatusEvent[]
+  blockchainAnchors     TrustCertificateBlockchainAnchor[]
   badge                 TrustBadge?
 
   @@index([companyId])
@@ -554,6 +555,39 @@ model TrustCertificate {
   @@index([expiresAt])
   @@index([riskClass])
   @@index([kyaLevel])
+}
+
+model TrustCertificateBlockchainAnchor {
+  id                      String           @id @default(cuid())
+  certificateDbId         String
+  certificateId           String
+  canonicalSha256         String
+  signedCertificateSha256 String
+  anchorPayloadJson       Json
+  chain                   String
+  chainId                 Int
+  network                 String
+  rpcProvider             String?
+  fromAddress             String?
+  toAddress               String?
+  transactionHash         String?          @unique
+  blockNumber             String?
+  blockHash               String?
+  blockTimestamp          DateTime?
+  confirmationCount       Int              @default(0)
+  status                  String           @default("pending")
+  failureReason           String?
+  broadcastedAt           DateTime?
+  anchoredAt              DateTime?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+  certificate             TrustCertificate @relation(fields: [certificateDbId], references: [id], onDelete: Cascade)
+
+  @@unique([certificateDbId, chainId, canonicalSha256])
+  @@index([certificateId])
+  @@index([certificateDbId, createdAt])
+  @@index([status, createdAt])
+  @@index([chainId, canonicalSha256])
 }
 
 model TrustCertificateStatusEvent {
