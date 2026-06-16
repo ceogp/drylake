@@ -7,6 +7,8 @@ const ambRegion = process.env.AMB_ACCESS_REGION || "us-east-1";
 const productionEnvSecretId = process.env.DEPLOY_ENV_SECRET_ID || "xupra-drylake/production/env";
 const runtimeSecretPrefix = process.env.AWS_SECRETS_PREFIX || "xupra-drylake";
 const walletSecretId = `${runtimeSecretPrefix}/kya-blockchain-anchor-private-key`;
+const requestedRpcProvider = process.env.KYA_BLOCKCHAIN_RPC_PROVIDER || "publicnode-polygon";
+const requestedRpcUrl = process.env.KYA_BLOCKCHAIN_RPC_URL || "https://polygon-bor-rpc.publicnode.com";
 
 const secrets = new SecretsManagerClient({ region: secretRegion });
 
@@ -146,17 +148,21 @@ function ensureAccessorBillingToken() {
 
 async function main() {
   const wallet = await ensureWallet();
-  const accessor = ensureAccessorBillingToken();
+  const accessor = requestedRpcProvider === "aws-managed-blockchain-access"
+    ? ensureAccessorBillingToken()
+    : null;
   const currentEnv = await getSecretString(productionEnvSecretId);
   const parsedEnv = parseEnv(currentEnv);
-  const rpcUrl = `https://mainnet.polygon.managedblockchain.${ambRegion}.amazonaws.com?billingtoken=${accessor.billingToken}`;
+  const rpcUrl = accessor
+    ? `https://mainnet.polygon.managedblockchain.${ambRegion}.amazonaws.com?billingtoken=${accessor.billingToken}`
+    : requestedRpcUrl;
   const nextEnv = upsertEnv(currentEnv, {
     XUPRA_KYA_BLOCKCHAIN_ANCHOR_ENABLED: "true",
     XUPRA_KYA_BLOCKCHAIN_RPC_URL: rpcUrl,
     XUPRA_KYA_BLOCKCHAIN_CHAIN: "polygon",
     XUPRA_KYA_BLOCKCHAIN_CHAIN_ID: "137",
     XUPRA_KYA_BLOCKCHAIN_NETWORK: "polygon-mainnet",
-    XUPRA_KYA_BLOCKCHAIN_RPC_PROVIDER: "aws-managed-blockchain-access",
+    XUPRA_KYA_BLOCKCHAIN_RPC_PROVIDER: requestedRpcProvider,
     XUPRA_KYA_BLOCKCHAIN_ANCHOR_TO_ADDRESS: parsedEnv.get("XUPRA_KYA_BLOCKCHAIN_ANCHOR_TO_ADDRESS") || wallet.address,
     XUPRA_KYA_BLOCKCHAIN_EXPLORER_TX_URL_TEMPLATE: "https://polygonscan.com/tx/{transactionHash}",
     XUPRA_KYA_BLOCKCHAIN_CONFIRMATIONS: "1",
@@ -172,8 +178,9 @@ async function main() {
     chainId: 137,
     network: "polygon-mainnet",
     ambRegion,
-    accessorId: accessor.accessorId,
-    accessorReused: accessor.reused,
+    accessorId: accessor?.accessorId ?? null,
+    accessorReused: accessor?.reused ?? null,
+    rpcProvider: requestedRpcProvider,
     nextStep: `Fund ${wallet.address} with a small amount of POL for gas, then redeploy and run npm run aws:anchor-kya-certificate -- <CERTIFICATE_ID> on the production host.`,
   }, null, 2));
 }

@@ -50,7 +50,7 @@ AWS provisioning should be added as a separate script so deployment can create o
 
 ### AWS Hosting Runbook
 
-The implementation path is now wired for AWS-hosted Polygon mainnet anchoring.
+The implementation path is wired for AWS-hosted KYA certificates and Polygon mainnet anchoring. AWS remains the system of record for certificate signing, private key storage, database state, deployment, and public hosting. The active Polygon RPC provider is configurable because AWS Managed Blockchain Access Polygon can be selected when it is healthy, but production can also use a working Polygon mainnet RPC endpoint to broadcast the same real on-chain transaction.
 
 1. Provision AWS blockchain settings:
 
@@ -58,9 +58,23 @@ The implementation path is now wired for AWS-hosted Polygon mainnet anchoring.
 npm run aws:provision-kya-blockchain
 ```
 
-This creates or reuses an AMB Access Polygon billing token, generates or reuses the server-side anchor wallet, stores the private key in AWS Secrets Manager, and updates `xupra-drylake/production/env` with blockchain runtime settings. The private key is not written into source code or browser-visible configuration.
+This generates or reuses the server-side anchor wallet, stores the private key in AWS Secrets Manager, and updates `xupra-drylake/production/env` with blockchain runtime settings. The default active RPC provider is `publicnode-polygon` at `https://polygon-bor-rpc.publicnode.com` because production AMB Polygon valid JSON-RPC calls were timing out after IAM authorization was corrected. To explicitly provision AMB Access instead, run:
+
+```bash
+KYA_BLOCKCHAIN_RPC_PROVIDER=aws-managed-blockchain-access npm run aws:provision-kya-blockchain
+```
+
+AMB SigV4 access requires the production EC2 role to allow `managedblockchain:InvokeRpcPolygonMainnet`. Token-based AMB URLs and SigV4-signed AMB calls should both pass read tests before AMB is made active again.
 
 2. Fund the printed anchor wallet address with a small amount of POL for Polygon gas.
+
+Current production anchor wallet:
+
+```text
+0xea45DD309004F74A65F3C803b00bf18F5710c314
+```
+
+Without POL, the system can create and publish the KYA certificate, but it cannot broadcast a Polygon mainnet transaction.
 
 3. Deploy the app. Production deploy runs `npx prisma migrate deploy`, so the `TrustCertificateBlockchainAnchor` table is created automatically.
 
@@ -78,10 +92,29 @@ npm run aws:create-kya-demo-certificate
 npm run aws:anchor-kya-certificate -- XMKS-KYA-YYYY-NNNNNN
 ```
 
-6. Verify the agent-to-agent MCP flow:
+6. Verify the blockchain RPC and wallet balance:
+
+```bash
+npm run aws:check-kya-blockchain
+```
+
+This must show `configuredAccess.chainId.result = "0x89"` and a non-zero `configuredAccess.balance.pol` before a mainnet broadcast can succeed.
+
+7. Verify the agent-to-agent MCP flow:
 
 ```bash
 npm run aws:smoke-kya-handshake -- XMKS-KYA-YYYY-NNNNNN
 ```
 
-The certificate API exposes the proof at `verification.blockchainProof`. A successful anchor includes the chain, chain ID, certificate hashes, transaction hash, block metadata, and explorer URL. If the wallet is unfunded, the anchor row records `failed` with the failure reason and can be retried after funding.
+The certificate API exposes the proof at `verification.blockchainProof`. A successful anchor includes the chain, chain ID, certificate hashes, transaction hash, block metadata, and explorer URL. If the wallet is unfunded, the anchor row records `failed` with a funding failure reason and can be retried after funding.
+
+### Live Production Status
+
+As of 2026-06-16:
+
+- The KYA certificate API and MCP handshake endpoint are live on `https://xupracorp.com`.
+- The active certificate is `XMKS-KYA-2026-000001`.
+- The production certificate currently has `verification.blockchainProof.status = "failed"` because no Polygon transaction hash has been broadcast.
+- AWS Managed Blockchain Access Polygon accepted malformed requests and SigV4 authorization checks, but valid JSON-RPC reads timed out from both local and production EC2 after the EC2 role received `managedblockchain:InvokeRpcPolygonMainnet`.
+- The active production RPC was switched to `publicnode-polygon`, and `npm run aws:check-kya-blockchain` confirms Polygon mainnet reads work.
+- The anchor wallet balance is `0.0 POL`; funding the wallet is the remaining external requirement before retrying `npm run aws:anchor-kya-certificate -- XMKS-KYA-2026-000001`.

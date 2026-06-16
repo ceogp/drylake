@@ -3,6 +3,7 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
 import { anchorCertificateOnBlockchain } from "@/KYAregistry/services/blockchain-anchor";
+import { prisma } from "@/lib/prisma";
 
 async function main() {
   const certificateId = process.argv[2]?.trim();
@@ -35,5 +36,7 @@ async function main() {
 
 main().catch((error) => {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
+}).finally(async () => {
+  await prisma.$disconnect();
 });

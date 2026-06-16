@@ -1,4 +1,4 @@
-import { JsonRpcProvider, Wallet, hexlify, isAddress, toUtf8Bytes } from "ethers";
+import { JsonRpcProvider, Wallet, formatEther, hexlify, isAddress, toUtf8Bytes } from "ethers";
 
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
@@ -89,6 +89,21 @@ function toExplorerUrl(transactionHash: string | null) {
   }
 
   return template.replace("{transactionHash}", transactionHash);
+}
+
+function sanitizeAnchorErrorMessage(message: string) {
+  return message
+    .replace(/billingtoken=[^&\s)"'}]+/gi, "billingtoken=redacted")
+    .replace(/(XUPRA_KYA_BLOCKCHAIN_RPC_URL=)[^\s]+/gi, "$1redacted")
+    .replace(/https:\/\/[^\s)"'}?]+\/?\?[^\s)"'}]+/gi, (value) => {
+      try {
+        const url = new URL(value);
+        return `${url.origin}${url.pathname}?redacted`;
+      } catch {
+        return "https://redacted";
+      }
+    })
+    .slice(0, 2000);
 }
 
 function sha256Prefixed(value: unknown) {
@@ -203,10 +218,30 @@ export async function anchorCertificateOnBlockchain(certificateId: string) {
   const data = hexlify(toUtf8Bytes(anchorText));
 
   try {
-    const tx = await wallet.sendTransaction({
+    const balance = await provider.getBalance(wallet.address);
+
+    if (balance <= BigInt(0)) {
+      throw new Error(
+        `KYA blockchain anchor wallet ${wallet.address} has ${formatEther(balance)} POL on ${env.XUPRA_KYA_BLOCKCHAIN_NETWORK}; fund it before retrying.`,
+      );
+    }
+
+    const txRequest = {
       to: toAddress,
       value: BigInt(0),
       data,
+    };
+    const estimatedGas = await provider.estimateGas({
+      ...txRequest,
+      from: wallet.address,
+    });
+    const gasLimit = (estimatedGas * BigInt(120)) / BigInt(100);
+    const feeData = await provider.getFeeData();
+    const tx = await wallet.sendTransaction({
+      ...txRequest,
+      gasLimit,
+      maxFeePerGas: feeData.maxFeePerGas ?? undefined,
+      maxPriorityFeePerGas: feeData.maxPriorityFeePerGas ?? undefined,
     });
 
     await prisma.trustCertificateBlockchainAnchor.update({
@@ -243,13 +278,15 @@ export async function anchorCertificateOnBlockchain(certificateId: string) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Blockchain anchor transaction failed.";
+    const message = sanitizeAnchorErrorMessage(
+      error instanceof Error ? error.message : "Blockchain anchor transaction failed.",
+    );
 
     return prisma.trustCertificateBlockchainAnchor.update({
       where: { id: anchor.id },
       data: {
         status: "failed",
-        failureReason: message.slice(0, 2000),
+        failureReason: message,
       },
     });
   }
