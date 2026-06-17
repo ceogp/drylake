@@ -4,10 +4,10 @@ import KyaRegistryLandingPage from "@/KYAregistry/routes/public/registry-landing
 
 export const metadata: Metadata = {
   title: {
-    absolute: "KYA Registry | Xupra",
+    absolute: "KYA for Agents and MCP | Xupra",
   },
   description:
-    "Xupra KYA Registry provides AWS-signed Know Your Agent certificates, blockchain hash anchoring, and online verification for MCP servers and agents.",
+    "Xupra KYA Registry provides AWS-signed Know Your Agent certificates, wallet binding, blockchain hash anchoring, public verification, and MCP trust handshakes for agents and MCP servers.",
 };
 
 export default KyaRegistryLandingPage;

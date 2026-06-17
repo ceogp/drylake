@@ -5,6 +5,8 @@ import {
   createRegistryInvoiceAction,
   createRegistryMonthlySubscriptionAction,
   issueRegistryCertificateAction,
+  probeRegistryMcpEndpointAction,
+  recordRegistryCommercialEventAction,
   recordRegistryEventAction,
   recordRegistryTestRunAction,
   setRegistryCaseListingAction,
@@ -188,6 +190,60 @@ export default async function KyaRegistryAdminPage() {
               </div>
               <Textarea label="Recommendation" name="recommendation" />
               <SubmitButton>Record test run</SubmitButton>
+            </form>
+
+            <form action={probeRegistryMcpEndpointAction} className="grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
+              <h3 className="font-semibold text-stone-950">Probe remote MCP endpoint</h3>
+              <p className="text-sm text-stone-600">
+                Xupra connects from the backend to a public MCP endpoint and records reachability, latency, server identity, capabilities, and public tool metadata where the endpoint allows it. Private, local, and internal network targets are blocked.
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Case ID" name="registryCaseId" required />
+                <Field label="Asset ID" name="registryAssetId" />
+                <Field label="MCP endpoint URL" name="endpointUrl" placeholder="Defaults to recorded asset endpoint" type="url" />
+                <Field label="Timeout ms" name="timeoutMs" placeholder="8000" type="number" />
+              </div>
+              <SubmitButton>Probe MCP connection</SubmitButton>
+            </form>
+
+            <form action={recordRegistryCommercialEventAction} className="grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
+              <h3 className="font-semibold text-stone-950">Record hashed commercial event</h3>
+              <p className="text-sm text-stone-600">
+                Stores hashed references as internal KYA evidence. Raw payment, buyer, amount, and notes values are not stored.
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Case ID" name="registryCaseId" required />
+                <Field label="Asset ID" name="registryAssetId" />
+                <label className="grid gap-1 text-sm font-medium text-stone-800">
+                  Event type
+                  <select className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm" name="commercialEventType">
+                    <option value="paid_usage_reported">Paid usage reported</option>
+                    <option value="verified_sale_receipt">Verified sale receipt</option>
+                    <option value="external_invoice_paid">External invoice paid</option>
+                    <option value="external_subscription_active">External subscription active</option>
+                    <option value="manual_contract_activity">Manual contract activity</option>
+                  </select>
+                </label>
+                <label className="grid gap-1 text-sm font-medium text-stone-800">
+                  Payment rail
+                  <select className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm" name="paymentRail">
+                    <option value="other">Other</option>
+                    <option value="stripe">Stripe</option>
+                    <option value="x402">x402</option>
+                    <option value="crypto">Crypto</option>
+                    <option value="invoice">Invoice</option>
+                    <option value="subscription">Subscription</option>
+                    <option value="manual_contract">Manual contract</option>
+                  </select>
+                </label>
+                <Field label="Tool or capability" name="toolName" />
+                <Field label="Occurred at ISO time" name="occurredAt" placeholder="Defaults to now" />
+                <Field label="Payment reference to hash" name="paymentReference" />
+                <Field label="Buyer reference to hash" name="buyerReference" />
+                <Field label="Amount reference to hash" name="amountReference" />
+              </div>
+              <Textarea label="Notes to hash" name="notes" />
+              <SubmitButton>Record hashed event</SubmitButton>
             </form>
 
             <form action={issueRegistryCertificateAction} className="grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">

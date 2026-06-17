@@ -1,5 +1,9 @@
 import crypto from "node:crypto";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
@@ -24,6 +28,9 @@ import {
   TRUST_REGISTRY_STANDARD_LABEL,
   TRUST_REGISTRY_STANDARD_VERSION,
   formatCertificateId,
+  hashJson,
+  sha256Hex,
+  stableStringify,
 } from "@/KYAregistry/services/registry";
 import { prisma } from "@/lib/prisma";
 import { toSlug } from "@/lib/utils/slug";
@@ -138,6 +145,32 @@ export const recordRegistryTestRunInputSchema = z.object({
   evidence: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
+export const probeRegistryMcpEndpointInputSchema = z.object({
+  registryCaseId: z.string().trim().min(1),
+  registryAssetId: z.string().trim().min(1).optional(),
+  endpointUrl: z.url().optional(),
+  timeoutMs: z.number().int().min(1500).max(15000).default(8000),
+}).strict();
+
+export const recordRegistryCommercialEventInputSchema = z.object({
+  registryCaseId: z.string().trim().min(1),
+  registryAssetId: z.string().trim().min(1).optional(),
+  commercialEventType: z.enum([
+    "paid_usage_reported",
+    "verified_sale_receipt",
+    "external_invoice_paid",
+    "external_subscription_active",
+    "manual_contract_activity",
+  ]),
+  paymentRail: z.enum(["stripe", "x402", "crypto", "invoice", "subscription", "manual_contract", "other"]).default("other"),
+  toolName: z.string().trim().max(200).optional(),
+  paymentReference: z.string().trim().max(1000).optional(),
+  buyerReference: z.string().trim().max(1000).optional(),
+  amountReference: z.string().trim().max(1000).optional(),
+  occurredAt: z.iso.datetime().optional(),
+  notes: z.string().trim().max(2000).optional(),
+}).strict();
+
 export const issueRegistryCertificateInputSchema = z.object({
   registryCaseId: z.string().trim().min(1),
   registryAssetId: z.string().trim().min(1).optional(),
@@ -156,6 +189,253 @@ export const updateRegistryCertificateStatusInputSchema = z.object({
 
 function toJson(value: unknown): Prisma.InputJsonValue {
   return value as Prisma.InputJsonValue;
+}
+
+function hashOptionalReference(value: string | undefined) {
+  return value ? `sha256:${sha256Hex(value)}` : null;
+}
+
+function isPrivateIpv4(address: string) {
+  const parts = address.split(".").map((part) => Number(part));
+  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) {
+    return true;
+  }
+
+  const [first, second] = parts;
+
+  return (
+    first === 0 ||
+    first === 10 ||
+    first === 127 ||
+    (first === 169 && second === 254) ||
+    (first === 172 && second >= 16 && second <= 31) ||
+    (first === 192 && second === 168) ||
+    (first === 100 && second >= 64 && second <= 127) ||
+    (first === 192 && second === 0) ||
+    (first === 192 && second === 0 && parts[2] === 2) ||
+    (first === 198 && (second === 18 || second === 19)) ||
+    (first === 198 && second === 51 && parts[2] === 100) ||
+    (first === 203 && second === 0 && parts[2] === 113) ||
+    first >= 224
+  );
+}
+
+function isPrivateIpv6(address: string) {
+  const normalized = address.toLowerCase();
+  return (
+    normalized === "::1" ||
+    normalized === "::" ||
+    normalized.startsWith("fc") ||
+    normalized.startsWith("fd") ||
+    normalized.startsWith("fe80:") ||
+    normalized.startsWith("::ffff:10.") ||
+    normalized.startsWith("::ffff:127.") ||
+    normalized.startsWith("::ffff:169.254.") ||
+    normalized.startsWith("::ffff:192.168.")
+  );
+}
+
+function endpointHostLooksPrivate(hostname: string) {
+  const normalized = hostname.toLowerCase();
+  return (
+    normalized === "localhost" ||
+    normalized.endsWith(".localhost") ||
+    normalized.endsWith(".local") ||
+    normalized.endsWith(".internal") ||
+    normalized === "169.254.169.254"
+  );
+}
+
+async function assertPublicMcpProbeUrl(endpointUrl: string) {
+  const url = new URL(endpointUrl);
+
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error("MCP endpoint probes only support HTTP and HTTPS URLs.");
+  }
+
+  if (endpointHostLooksPrivate(url.hostname)) {
+    throw new Error("MCP endpoint probes cannot target private, local, or internal hostnames.");
+  }
+
+  const directIpVersion = isIP(url.hostname);
+  const addresses = directIpVersion
+    ? [{ address: url.hostname, family: directIpVersion }]
+    : await lookup(url.hostname, { all: true, verbatim: false });
+
+  if (!addresses.length) {
+    throw new Error("MCP endpoint hostname did not resolve.");
+  }
+
+  for (const address of addresses) {
+    if (address.family === 4 && isPrivateIpv4(address.address)) {
+      throw new Error("MCP endpoint probes cannot target private or reserved IPv4 addresses.");
+    }
+
+    if (address.family === 6 && isPrivateIpv6(address.address)) {
+      throw new Error("MCP endpoint probes cannot target private or reserved IPv6 addresses.");
+    }
+  }
+}
+
+function safeProbeError(error: unknown) {
+  if (error instanceof Error) {
+    const name = error.name || "Error";
+    const message = error.message.slice(0, 700);
+    const normalized = `${name}: ${message}`;
+
+    if (/unauthorized|authorization|401|403|auth/i.test(normalized)) {
+      return { category: "auth_required", message };
+    }
+
+    if (/abort|timeout|timed out|requesttimeout/i.test(normalized)) {
+      return { category: "timeout", message };
+    }
+
+    if (/private|reserved|internal|localhost/i.test(normalized)) {
+      return { category: "blocked_target", message };
+    }
+
+    return { category: "connection_failed", message };
+  }
+
+  return { category: "connection_failed", message: "Unknown MCP probe failure." };
+}
+
+export type McpEndpointProbeResult = {
+  endpointUrl: string;
+  checkedAt: string;
+  ok: boolean;
+  status: "passed" | "needs_auth" | "failed";
+  latencyMs: number;
+  serverVersion: { name?: string; version?: string } | null;
+  capabilities: Record<string, unknown> | null;
+  tools: Array<{ name: string; title?: string; description?: string }>;
+  toolListingStatus: "listed" | "not_supported" | "failed";
+  errorCategory: string | null;
+  errorMessage: string | null;
+  evidenceHash: string;
+};
+
+export async function probeMcpEndpoint(input: {
+  endpointUrl: string;
+  timeoutMs?: number;
+}): Promise<McpEndpointProbeResult> {
+  const timeoutMs = input.timeoutMs ?? 8000;
+  const endpointUrl = new URL(input.endpointUrl).toString();
+  const checkedAt = new Date().toISOString();
+  const startedAt = Date.now();
+
+  try {
+    await assertPublicMcpProbeUrl(endpointUrl);
+  } catch (error) {
+    const safeError = safeProbeError(error);
+    const failed = {
+      endpointUrl,
+      checkedAt,
+      ok: false,
+      status: "failed" as const,
+      latencyMs: Date.now() - startedAt,
+      serverVersion: null,
+      capabilities: null,
+      tools: [],
+      toolListingStatus: "failed" as const,
+      errorCategory: safeError.category,
+      errorMessage: safeError.message,
+    };
+
+    return {
+      ...failed,
+      evidenceHash: hashJson(failed),
+    };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const client = new Client({
+    name: "xupra-kya-mcp-probe",
+    version: "0.1.0",
+  }, {
+    capabilities: {},
+  });
+  const transport = new StreamableHTTPClientTransport(new URL(endpointUrl), {
+    requestInit: {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Xupra-KYA-MCP-Probe/0.1",
+      },
+    },
+  });
+
+  try {
+    await client.connect(transport, {
+      signal: controller.signal,
+      timeout: timeoutMs,
+      maxTotalTimeout: timeoutMs,
+    });
+
+    let tools: McpEndpointProbeResult["tools"] = [];
+    let toolListingStatus: McpEndpointProbeResult["toolListingStatus"] = "not_supported";
+
+    try {
+      const toolResult = await client.listTools(undefined, {
+        signal: controller.signal,
+        timeout: Math.min(timeoutMs, 5000),
+        maxTotalTimeout: Math.min(timeoutMs, 5000),
+      });
+      tools = toolResult.tools.slice(0, 50).map((tool) => ({
+        name: tool.name,
+        ...(tool.title ? { title: tool.title } : {}),
+        ...(tool.description ? { description: tool.description.slice(0, 500) } : {}),
+      }));
+      toolListingStatus = "listed";
+    } catch {
+      toolListingStatus = "failed";
+    }
+
+    const passed = {
+      endpointUrl,
+      checkedAt,
+      ok: true,
+      status: "passed" as const,
+      latencyMs: Date.now() - startedAt,
+      serverVersion: client.getServerVersion() ?? null,
+      capabilities: (client.getServerCapabilities() as Record<string, unknown> | undefined) ?? null,
+      tools,
+      toolListingStatus,
+      errorCategory: null,
+      errorMessage: null,
+    };
+
+    return {
+      ...passed,
+      evidenceHash: hashJson(passed),
+    };
+  } catch (error) {
+    const safeError = safeProbeError(error);
+    const status: McpEndpointProbeResult["status"] = safeError.category === "auth_required" ? "needs_auth" : "failed";
+    const failed = {
+      endpointUrl,
+      checkedAt,
+      ok: false,
+      status,
+      latencyMs: Date.now() - startedAt,
+      serverVersion: null,
+      capabilities: null,
+      tools: [],
+      toolListingStatus: "failed" as const,
+      errorCategory: safeError.category,
+      errorMessage: safeError.message,
+    };
+
+    return {
+      ...failed,
+      evidenceHash: hashJson(failed),
+    };
+  } finally {
+    clearTimeout(timeout);
+    await transport.close().catch(() => undefined);
+    await client.close().catch(() => undefined);
+  }
 }
 
 function newCaseNumber() {
@@ -542,6 +822,130 @@ export async function recordRegistryTestRun(input: unknown) {
   });
 
   return result;
+}
+
+export async function probeRegistryMcpEndpoint(
+  input: unknown,
+  probe: (input: { endpointUrl: string; timeoutMs?: number }) => Promise<McpEndpointProbeResult> = probeMcpEndpoint,
+) {
+  const parsed = probeRegistryMcpEndpointInputSchema.parse(input);
+  const registryCase = await prisma.trustRegistryCase.findUnique({
+    where: { id: parsed.registryCaseId },
+    include: {
+      assets: true,
+    },
+  });
+
+  if (!registryCase) {
+    throw new Error("KYA registry case not found.");
+  }
+
+  const asset = parsed.registryAssetId
+    ? registryCase.assets.find((item) => item.id === parsed.registryAssetId)
+    : registryCase.assets[0] ?? null;
+
+  if (parsed.registryAssetId && !asset) {
+    throw new Error("KYA registry asset does not belong to this case.");
+  }
+
+  const endpointUrl = parsed.endpointUrl ?? asset?.endpointUrl ?? asset?.agentCardUrl ?? asset?.sourceUrl;
+  if (!endpointUrl) {
+    throw new Error("A remote MCP endpoint URL is required before Xupra can probe the connection.");
+  }
+
+  const result = await probe({
+    endpointUrl,
+    timeoutMs: parsed.timeoutMs,
+  });
+
+  await prisma.trustRegistryEvent.create({
+    data: {
+      registryCaseId: registryCase.id,
+      eventType: "mcp_connection_probe",
+      title: result.ok
+        ? "Xupra connected to remote MCP endpoint"
+        : result.status === "needs_auth"
+          ? "Remote MCP endpoint requires authentication"
+          : "Remote MCP endpoint probe failed",
+      detail: result.endpointUrl,
+      metadataJson: toJson({
+        version: "xupra-kya-mcp-probe-v1",
+        registryAssetId: asset?.id ?? null,
+        result,
+      }),
+    },
+  });
+
+  if (asset && parsed.endpointUrl && parsed.endpointUrl !== asset.endpointUrl) {
+    await prisma.trustRegistryAsset.update({
+      where: { id: asset.id },
+      data: {
+        endpointUrl: parsed.endpointUrl,
+        metadataJson: toJson({
+          ...(asset.metadataJson && typeof asset.metadataJson === "object" && !Array.isArray(asset.metadataJson)
+            ? asset.metadataJson as Record<string, unknown>
+            : {}),
+          lastMcpProbe: {
+            checkedAt: result.checkedAt,
+            status: result.status,
+            evidenceHash: result.evidenceHash,
+          },
+        }),
+      },
+    });
+  }
+
+  return result;
+}
+
+export async function recordRegistryCommercialEvent(input: unknown) {
+  const parsed = recordRegistryCommercialEventInputSchema.parse(input);
+  const registryCase = await prisma.trustRegistryCase.findUnique({
+    where: { id: parsed.registryCaseId },
+    include: {
+      assets: {
+        select: { id: true },
+      },
+    },
+  });
+
+  if (!registryCase) {
+    throw new Error("KYA registry case not found.");
+  }
+
+  if (parsed.registryAssetId && !registryCase.assets.some((asset) => asset.id === parsed.registryAssetId)) {
+    throw new Error("KYA registry asset does not belong to this case.");
+  }
+
+  const occurredAt = parsed.occurredAt ?? new Date().toISOString();
+  const commercialRecord = {
+    version: "xupra-kya-commercial-event-v1",
+    registryCaseId: parsed.registryCaseId,
+    registryAssetId: parsed.registryAssetId ?? null,
+    eventType: parsed.commercialEventType,
+    paymentRail: parsed.paymentRail,
+    toolName: parsed.toolName ?? null,
+    paymentReferenceHash: hashOptionalReference(parsed.paymentReference),
+    buyerReferenceHash: hashOptionalReference(parsed.buyerReference),
+    amountReferenceHash: hashOptionalReference(parsed.amountReference),
+    occurredAt,
+    notesHash: hashOptionalReference(parsed.notes),
+  };
+  const recordHash = `sha256:${sha256Hex(stableStringify(commercialRecord))}`;
+
+  return prisma.trustRegistryEvent.create({
+    data: {
+      registryCaseId: parsed.registryCaseId,
+      eventType: "commercial_ledger_event",
+      title: `Commercial event recorded: ${parsed.commercialEventType}`,
+      detail: parsed.toolName ?? parsed.paymentRail,
+      metadataJson: toJson({
+        ...commercialRecord,
+        recordHash,
+        privateDataPolicy: "raw_payment_buyer_amount_and_notes_values_are_not_stored",
+      }),
+    },
+  });
 }
 
 export async function issueHostedAgentCertificate(input: unknown, signer?: CertificateSigner) {

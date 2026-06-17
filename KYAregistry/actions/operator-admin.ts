@@ -8,6 +8,8 @@ import {
   createRegistryCaseMonthlySubscription,
   isUsableRegistryCertificate,
   issueHostedAgentCertificate,
+  probeRegistryMcpEndpoint,
+  recordRegistryCommercialEvent,
   recordRegistryEvent,
   recordRegistryTestRun,
   updateRegistryCertificateStatus,
@@ -130,6 +132,38 @@ export async function recordRegistryTestRunAction(formData: FormData) {
     highFindings: optionalNumber(formData, "highFindings") ?? 0,
     mediumFindings: optionalNumber(formData, "mediumFindings") ?? 0,
     lowFindings: optionalNumber(formData, "lowFindings") ?? 0,
+  });
+
+  revalidateRegistryOperatorViews();
+}
+
+export async function probeRegistryMcpEndpointAction(formData: FormData) {
+  await requireAdminActionAccess();
+
+  await probeRegistryMcpEndpoint({
+    registryCaseId: text(formData, "registryCaseId"),
+    registryAssetId: optionalText(formData, "registryAssetId"),
+    endpointUrl: optionalText(formData, "endpointUrl"),
+    timeoutMs: optionalNumber(formData, "timeoutMs") ?? 8000,
+  });
+
+  revalidateRegistryOperatorViews();
+}
+
+export async function recordRegistryCommercialEventAction(formData: FormData) {
+  await requireAdminActionAccess();
+
+  await recordRegistryCommercialEvent({
+    registryCaseId: text(formData, "registryCaseId"),
+    registryAssetId: optionalText(formData, "registryAssetId"),
+    commercialEventType: text(formData, "commercialEventType"),
+    paymentRail: optionalText(formData, "paymentRail") ?? "other",
+    toolName: optionalText(formData, "toolName"),
+    paymentReference: optionalText(formData, "paymentReference"),
+    buyerReference: optionalText(formData, "buyerReference"),
+    amountReference: optionalText(formData, "amountReference"),
+    occurredAt: optionalText(formData, "occurredAt"),
+    notes: optionalText(formData, "notes"),
   });
 
   revalidateRegistryOperatorViews();

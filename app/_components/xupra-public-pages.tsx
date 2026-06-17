@@ -20,10 +20,10 @@ const xupraPortfolio = [
   },
   {
     eyebrow: "Xupra product",
-    title: "KYA Registry",
-    summary: "Hosted Know Your Agent certificates and public verification.",
+    title: "KYA for Agents and MCP",
+    summary: "Hosted Know Your Agent certificates, wallet binding, and MCP verification.",
     body:
-      "KYA Registry issues hosted credentials, publishes approved company and agent listings, and gives counterpart agents a live verification endpoint before transactions.",
+      "KYA issues hosted credentials, binds approved agents and MCP endpoints to operators, and gives counterpart agents a live verification endpoint before calls or transactions.",
     href: "/kya-registry",
     primaryLabel: "View product",
     secondaryLabel: "Sample certificate",
@@ -583,10 +583,10 @@ export function KyaRegistryProductPage() {
               Xupra product
             </p>
             <h1 className="mt-5 font-[family-name:var(--font-heading)] text-4xl font-semibold leading-[1.02] text-zinc-950 sm:text-6xl lg:text-7xl">
-              KYA Registry
+              KYA for Agents and MCP
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-700">
-              KYA Registry is the Xupra product for AWS-backed Know Your Agent certificates, blockchain hash anchoring, public registry listings, and online verification before agent-to-agent transactions.
+              KYA Registry is the Xupra product for AWS-backed Know Your Agent certificates, operator and asset binding, wallet references, blockchain hash anchoring, public registry listings, and online verification before agent-to-agent transactions.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href="/kya-registry">Open product site</ActionLink>
