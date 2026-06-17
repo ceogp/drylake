@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   findCaseInvoices: vi.fn(),
   updateRegistryCase: vi.fn(),
   createRegistryEvent: vi.fn(),
+  findUniqueSubscription: vi.fn(),
+  updateSubscription: vi.fn(),
 }));
 
 vi.mock("@/lib/env", () => ({
@@ -22,11 +24,18 @@ vi.mock("@/lib/prisma", () => ({
     trustBillingInvoice: {
       findUnique: mocks.findUnique,
     },
+    trustBillingSubscription: {
+      findUnique: mocks.findUniqueSubscription,
+      update: mocks.updateSubscription,
+    },
     $transaction: mocks.transaction,
   },
 }));
 
-import { syncTrustInvoiceFromStripeInvoice } from "@/KYAregistry/services/billing";
+import {
+  syncTrustInvoiceFromStripeInvoice,
+  syncTrustSubscriptionFromStripeSubscription,
+} from "@/KYAregistry/services/billing";
 
 describe("syncTrustInvoiceFromStripeInvoice", () => {
   beforeEach(() => {
@@ -37,6 +46,8 @@ describe("syncTrustInvoiceFromStripeInvoice", () => {
     mocks.findCaseInvoices.mockReset();
     mocks.updateRegistryCase.mockReset();
     mocks.createRegistryEvent.mockReset();
+    mocks.findUniqueSubscription.mockReset();
+    mocks.updateSubscription.mockReset();
 
     mocks.transaction.mockImplementation(async (callback) =>
       callback({
@@ -228,5 +239,74 @@ describe("syncTrustInvoiceFromStripeInvoice", () => {
 
     expect(result).toBeNull();
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("syncs a KYA monthly subscription from Stripe metadata", async () => {
+    const periodEnd = new Date("2026-07-17T00:00:00.000Z");
+
+    mocks.findUniqueSubscription.mockResolvedValue({
+      id: "trust-sub-1",
+    });
+    mocks.updateSubscription.mockResolvedValue({
+      id: "trust-sub-1",
+      status: "active",
+    });
+
+    const result = await syncTrustSubscriptionFromStripeSubscription({
+      stripeSubscription: {
+        id: "sub_123",
+        status: "active",
+        customer: "cus_123",
+        cancel_at_period_end: false,
+        metadata: {
+          trustBillingSubscriptionId: "trust-sub-1",
+        },
+        items: {
+          data: [
+            {
+              current_period_end: Math.floor(periodEnd.getTime() / 1000),
+            },
+          ],
+        },
+      } as never,
+      sourceEventType: "customer.subscription.updated",
+    });
+
+    expect(mocks.findUniqueSubscription).toHaveBeenCalledWith({
+      where: { id: "trust-sub-1" },
+      select: { id: true },
+    });
+    expect(mocks.updateSubscription).toHaveBeenCalledWith({
+      where: { id: "trust-sub-1" },
+      data: {
+        status: "active",
+        stripeCustomerId: "cus_123",
+        stripeSubscriptionId: "sub_123",
+        currentPeriodEndsAt: periodEnd,
+        cancelAtPeriodEnd: false,
+      },
+    });
+    expect(result).toEqual({
+      id: "trust-sub-1",
+      status: "active",
+    });
+  });
+
+  it("ignores non-KYA subscriptions", async () => {
+    mocks.findUniqueSubscription.mockResolvedValue(null);
+
+    const result = await syncTrustSubscriptionFromStripeSubscription({
+      stripeSubscription: {
+        id: "sub_other",
+        status: "active",
+        customer: "cus_other",
+        cancel_at_period_end: false,
+        metadata: {},
+        items: { data: [] },
+      } as never,
+    });
+
+    expect(result).toBeNull();
+    expect(mocks.updateSubscription).not.toHaveBeenCalled();
   });
 });

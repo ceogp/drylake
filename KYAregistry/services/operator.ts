@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import {
   createAndSendTrustInvoice,
+  createTrustMonthlyInvoiceSubscription,
   isTrustInvoicePaid,
   onboardingScanInvoiceLineItems,
   type TrustInvoiceLineItem,
@@ -100,6 +101,13 @@ export const createRegistryInvoiceInputSchema = z.object({
   customerEmail: z.email().optional(),
   amountUsdCents: z.number().int().min(100).max(1_000_000).optional(),
   description: z.string().trim().min(1).max(240).optional(),
+  daysUntilDue: z.number().int().min(1).max(90).optional(),
+}).strict();
+
+export const createRegistryMonthlySubscriptionInputSchema = z.object({
+  registryCaseId: z.string().trim().min(1),
+  customerEmail: z.email().optional(),
+  quantity: z.number().int().min(1).max(500).optional(),
   daysUntilDue: z.number().int().min(1).max(90).optional(),
 }).strict();
 
@@ -410,6 +418,59 @@ export async function createRegistryCaseInvoice(input: unknown) {
   }
 
   return invoice;
+}
+
+export async function createRegistryCaseMonthlySubscription(input: unknown) {
+  const parsed = createRegistryMonthlySubscriptionInputSchema.parse(input);
+  const registryCase = await prisma.trustRegistryCase.findUnique({
+    where: { id: parsed.registryCaseId },
+    include: {
+      company: true,
+      assets: {
+        select: { id: true },
+      },
+    },
+  });
+
+  if (!registryCase) {
+    throw new Error("KYA registry case not found.");
+  }
+
+  const customerEmail = parsed.customerEmail ?? registryCase.primaryContactEmail ?? registryCase.company?.businessContactEmail;
+  if (!customerEmail) {
+    throw new Error("A customer email is required before starting a KYA registry subscription.");
+  }
+
+  const quantity = parsed.quantity ?? Math.max(registryCase.assets.length, 1);
+  const subscription = await createTrustMonthlyInvoiceSubscription({
+    organizationId: registryCase.organizationId,
+    companyId: registryCase.companyId,
+    customerEmail,
+    customerName: registryCase.companyName,
+    quantity,
+    daysUntilDue: parsed.daysUntilDue,
+  });
+
+  if (subscription.configured) {
+    await prisma.trustRegistryEvent.create({
+      data: {
+        registryCaseId: registryCase.id,
+        eventType: "subscription_started",
+        title: "KYA Agent Certificate monthly subscription started",
+        detail: subscription.subscription.stripeSubscriptionId ?? subscription.firstInvoiceId ?? undefined,
+        metadataJson: toJson({
+          subscriptionId: subscription.subscription.id,
+          stripeSubscriptionId: subscription.subscription.stripeSubscriptionId,
+          firstInvoiceId: subscription.firstInvoiceId,
+          firstHostedInvoiceUrl: subscription.firstHostedInvoiceUrl,
+          quantity,
+          unitAmountUsdCents: subscription.subscription.amountUsdCents,
+        }),
+      },
+    });
+  }
+
+  return subscription;
 }
 
 export async function recordRegistryTestRun(input: unknown) {
@@ -812,7 +873,6 @@ export async function updateRegistryCertificateStatus(input: unknown) {
 export async function listRegistryCases() {
   return prisma.trustRegistryCase.findMany({
     include: {
-      company: true,
       standard: true,
       assets: true,
       testRuns: {
@@ -822,6 +882,14 @@ export async function listRegistryCases() {
       billingInvoices: {
         orderBy: { createdAt: "desc" },
         take: 3,
+      },
+      company: {
+        include: {
+          billingSubscriptions: {
+            orderBy: { createdAt: "desc" },
+            take: 3,
+          },
+        },
       },
       certificates: {
         orderBy: { issuedAt: "desc" },

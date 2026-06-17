@@ -322,6 +322,33 @@ function stripeInvoiceIdFromLatestInvoice(value: string | Stripe.Invoice | null 
   return value.id;
 }
 
+async function sendLatestSubscriptionInvoice(stripe: Stripe, value: string | Stripe.Invoice | null | undefined) {
+  const invoiceId = stripeInvoiceIdFromLatestInvoice(value);
+
+  if (!invoiceId) {
+    return {
+      invoiceId: null,
+      hostedInvoiceUrl: null,
+    };
+  }
+
+  const invoice = typeof value === "string" ? await stripe.invoices.retrieve(value) : value;
+
+  if (!invoice) {
+    return {
+      invoiceId,
+      hostedInvoiceUrl: null,
+    };
+  }
+
+  const sent = invoice.status === "open" ? await stripe.invoices.sendInvoice(invoiceId) : invoice;
+
+  return {
+    invoiceId,
+    hostedInvoiceUrl: sent?.hosted_invoice_url ?? invoice.hosted_invoice_url ?? null,
+  };
+}
+
 async function syncRegistryCasePaymentState(input: {
   tx: Prisma.TransactionClient;
   registryCaseId: string;
@@ -461,6 +488,45 @@ export async function syncTrustInvoiceFromStripeInvoice(input: {
   });
 }
 
+export async function syncTrustSubscriptionFromStripeSubscription(input: {
+  stripeSubscription: Stripe.Subscription;
+  sourceEventType?: string;
+}) {
+  const trustBillingSubscriptionId = input.stripeSubscription.metadata?.trustBillingSubscriptionId?.trim() || null;
+  const localSubscription = trustBillingSubscriptionId
+    ? await prisma.trustBillingSubscription.findUnique({
+      where: { id: trustBillingSubscriptionId },
+      select: { id: true },
+    })
+    : await prisma.trustBillingSubscription.findUnique({
+      where: { stripeSubscriptionId: input.stripeSubscription.id },
+      select: { id: true },
+    });
+
+  if (!localSubscription) {
+    return null;
+  }
+
+  const stripeCustomerId =
+    typeof input.stripeSubscription.customer === "string"
+      ? input.stripeSubscription.customer
+      : input.stripeSubscription.customer?.id ?? null;
+  const currentPeriodEndsAt = input.stripeSubscription.items.data[0]?.current_period_end
+    ? new Date(input.stripeSubscription.items.data[0].current_period_end * 1000)
+    : null;
+
+  return prisma.trustBillingSubscription.update({
+    where: { id: localSubscription.id },
+    data: {
+      status: input.stripeSubscription.status,
+      stripeCustomerId,
+      stripeSubscriptionId: input.stripeSubscription.id,
+      currentPeriodEndsAt,
+      cancelAtPeriodEnd: input.stripeSubscription.cancel_at_period_end,
+    },
+  });
+}
+
 export async function createTrustMonthlyInvoiceSubscription(input: {
   organizationId?: string | null;
   companyId?: string | null;
@@ -526,7 +592,7 @@ export async function createTrustMonthlyInvoiceSubscription(input: {
     },
     expand: ["latest_invoice"],
   });
-  const firstInvoiceId = stripeInvoiceIdFromLatestInvoice(stripeSubscription.latest_invoice);
+  const firstInvoice = await sendLatestSubscriptionInvoice(stripe, stripeSubscription.latest_invoice);
   const currentPeriodEndsAt = stripeSubscription.items.data[0]?.current_period_end
     ? new Date(stripeSubscription.items.data[0].current_period_end * 1000)
     : null;
@@ -544,6 +610,7 @@ export async function createTrustMonthlyInvoiceSubscription(input: {
   return {
     configured: true as const,
     subscription: updatedSubscription,
-    firstInvoiceId,
+    firstInvoiceId: firstInvoice.invoiceId,
+    firstHostedInvoiceUrl: firstInvoice.hostedInvoiceUrl,
   };
 }

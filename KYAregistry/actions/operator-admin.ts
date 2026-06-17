@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import {
   createRegistryCase,
   createRegistryCaseInvoice,
+  createRegistryCaseMonthlySubscription,
   isUsableRegistryCertificate,
   issueHostedAgentCertificate,
   recordRegistryEvent,
@@ -93,6 +94,19 @@ export async function createRegistryInvoiceAction(formData: FormData) {
     customerEmail: optionalText(formData, "customerEmail"),
     amountUsdCents: optionalNumber(formData, "amountUsdCents"),
     description: optionalText(formData, "description"),
+    daysUntilDue: optionalNumber(formData, "daysUntilDue"),
+  });
+
+  revalidateRegistryOperatorViews();
+}
+
+export async function createRegistryMonthlySubscriptionAction(formData: FormData) {
+  await requireAdminActionAccess();
+
+  await createRegistryCaseMonthlySubscription({
+    registryCaseId: text(formData, "registryCaseId"),
+    customerEmail: optionalText(formData, "customerEmail"),
+    quantity: optionalNumber(formData, "quantity"),
     daysUntilDue: optionalNumber(formData, "daysUntilDue"),
   });
 

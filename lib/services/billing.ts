@@ -1,6 +1,9 @@
 import Stripe from "stripe";
 
-import { syncTrustInvoiceFromStripeInvoice } from "@/KYAregistry/services/billing";
+import {
+  syncTrustInvoiceFromStripeInvoice,
+  syncTrustSubscriptionFromStripeSubscription,
+} from "@/KYAregistry/services/billing";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { recordAuditEvent } from "@/lib/services/audit";
@@ -375,6 +378,11 @@ export async function handleStripeWebhook(rawBody: string, signature: string) {
       const subscription = event.data.object as Stripe.Subscription;
       const priceId = subscription.items.data[0]?.price?.id ?? null;
 
+      await syncTrustSubscriptionFromStripeSubscription({
+        stripeSubscription: subscription,
+        sourceEventType: event.type,
+      });
+
       const synced = await upsertSubscriptionFromStripe({
         stripeCustomerId: typeof subscription.customer === "string" ? subscription.customer : null,
         stripeSubscriptionId: subscription.id,
@@ -437,6 +445,10 @@ export async function handleStripeWebhook(rawBody: string, signature: string) {
             ? new Date(subscription.items.data[0].current_period_end * 1000)
             : null,
           cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        });
+        await syncTrustSubscriptionFromStripeSubscription({
+          stripeSubscription: subscription,
+          sourceEventType: event.type,
         });
       }
       break;

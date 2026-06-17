@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   createRegistryCaseAction,
   createRegistryInvoiceAction,
+  createRegistryMonthlySubscriptionAction,
   issueRegistryCertificateAction,
   recordRegistryEventAction,
   recordRegistryTestRunAction,
@@ -126,6 +127,18 @@ export default async function KyaRegistryAdminPage() {
               <SubmitButton>Create and email invoice</SubmitButton>
             </form>
 
+            <form action={createRegistryMonthlySubscriptionAction} className="grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
+              <h3 className="font-semibold text-stone-950">Start $10/month KYA subscription</h3>
+              <p className="text-sm text-stone-600">
+                Sends a Stripe email invoice subscription for KYA Agent Certificate hosting and registry maintenance.
+              </p>
+              <Field label="Case ID" name="registryCaseId" required />
+              <Field label="Customer email override" name="customerEmail" type="email" />
+              <Field label="Agent/server quantity" name="quantity" placeholder="Defaults to recorded asset count" type="number" />
+              <Field label="Days until due" name="daysUntilDue" type="number" />
+              <SubmitButton>Start emailed subscription</SubmitButton>
+            </form>
+
             <form action={recordRegistryTestRunAction} className="grid gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
               <h3 className="font-semibold text-stone-950">Record MCP / agent test run</h3>
               <p className="text-sm text-stone-600">
@@ -234,7 +247,7 @@ export default async function KyaRegistryAdminPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 grid gap-4 lg:grid-cols-4">
+                <div className="mt-5 grid gap-4 lg:grid-cols-5">
                   <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
                     <p className="font-mono text-xs uppercase tracking-[0.12em] text-stone-500">Assets</p>
                     <div className="mt-3 grid gap-2 text-sm">
@@ -289,6 +302,27 @@ export default async function KyaRegistryAdminPage() {
                         ))
                       ) : (
                         <span className="text-stone-500">No invoices</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
+                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-stone-500">Subscriptions</p>
+                    <div className="mt-3 grid gap-2 text-sm">
+                      {registryCase.company?.billingSubscriptions.length ? (
+                        registryCase.company.billingSubscriptions.map((subscription) => (
+                          <div key={subscription.id}>
+                            <StatusBadge value={subscription.status} />
+                            <div className="text-stone-600">
+                              {subscription.quantity} x {formatMoneyUsdCents(subscription.amountUsdCents)} / month
+                            </div>
+                            <div className="font-mono text-xs text-stone-500">
+                              {subscription.stripeSubscriptionId ?? subscription.id}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <span className="text-stone-500">No subscriptions</span>
                       )}
                     </div>
                   </div>
