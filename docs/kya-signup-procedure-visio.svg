@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Xupra KYA Seller Signup Procedure</title>
+  <desc id="desc">Procedure diagram for discovering MCP sellers, sending outreach, billing through Stripe, reviewing, issuing a KYA certificate, anchoring proof, and enabling agent-to-agent verification.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7f7f4; }
+      .lane { fill: #ffffff; stroke: #d7d3ca; stroke-width: 2; rx: 18; }
+      .step { fill: #ffffff; stroke: #292524; stroke-width: 2; rx: 10; }
+      .manual { fill: #fff8ed; stroke: #b45309; stroke-width: 2; rx: 10; }
+      .seller { fill: #eef6ff; stroke: #1d4ed8; stroke-width: 2; rx: 10; }
+      .stripe { fill: #f4efff; stroke: #6d28d9; stroke-width: 2; rx: 10; }
+      .cert { fill: #effaf3; stroke: #15803d; stroke-width: 2; rx: 10; }
+      .decision { fill: #fff7ed; stroke: #c2410c; stroke-width: 2; }
+      .title { font: 700 34px Arial, sans-serif; fill: #171717; }
+      .subtitle { font: 400 18px Arial, sans-serif; fill: #57534e; }
+      .laneTitle { font: 700 15px Arial, sans-serif; fill: #78716c; letter-spacing: .06em; }
+      .label { font: 700 17px Arial, sans-serif; fill: #171717; }
+      .small { font: 400 13.5px Arial, sans-serif; fill: #44403c; }
+      .tiny { font: 400 12px Arial, sans-serif; fill: #57534e; }
+      .arrow { stroke: #292524; stroke-width: 2.4; fill: none; marker-end: url(#arrowhead); }
+      .softarrow { stroke: #78716c; stroke-width: 2; stroke-dasharray: 7 6; fill: none; marker-end: url(#arrowheadSoft); }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="8" refX="11" refY="4" orient="auto">
+      <path d="M0,0 L12,4 L0,8 Z" fill="#292524"/>
+    </marker>
+    <marker id="arrowheadSoft" markerWidth="12" markerHeight="8" refX="11" refY="4" orient="auto">
+      <path d="M0,0 L12,4 L0,8 Z" fill="#78716c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1600" height="1100"/>
+  <text class="title" x="60" y="62">Xupra KYA Seller Signup Procedure</text>
+  <text class="subtitle" x="60" y="95">Manual outreach first, Stripe billing, KYA review, hosted certificate, optional blockchain anchor</text>
+
+  <rect class="lane" x="50" y="130" width="360" height="870"/>
+  <text class="laneTitle" x="78" y="165">XUPRA OUTREACH</text>
+
+  <rect class="manual" x="80" y="205" width="300" height="105"/>
+  <text class="label" x="105" y="238">1. Find MCP seller</text>
+  <text class="small" x="105" y="265">Use MCP Registry and ecosystem</text>
+  <text class="small" x="105" y="285">research to identify commercial</text>
+  <text class="small" x="105" y="305">agent/server candidates</text>
+
+  <rect class="manual" x="80" y="360" width="300" height="105"/>
+  <text class="label" x="105" y="393">2. Email company</text>
+  <text class="small" x="105" y="420">Explain KYA certificate, wallet</text>
+  <text class="small" x="105" y="440">binding, live trust handshake,</text>
+  <text class="small" x="105" y="460">$10/month per agent/server</text>
+
+  <rect class="manual" x="80" y="515" width="300" height="105"/>
+  <text class="label" x="105" y="548">3. Create KYA case</text>
+  <text class="small" x="105" y="575">Record company, contact, MCP</text>
+  <text class="small" x="105" y="595">endpoint, agent card, package,</text>
+  <text class="small" x="105" y="615">repository, notes and status</text>
+
+  <rect class="lane" x="450" y="130" width="360" height="870"/>
+  <text class="laneTitle" x="478" y="165">SELLER AND BILLING</text>
+
+  <rect class="seller" x="480" y="205" width="300" height="105"/>
+  <text class="label" x="505" y="238">4. Seller reviews page</text>
+  <text class="small" x="505" y="265">KYA for MCP Sellers explains</text>
+  <text class="small" x="505" y="285">certificate, ledger, wallet,</text>
+  <text class="small" x="505" y="305">MCP handshake and blockchain</text>
+
+  <polygon class="decision" points="630,360 780,425 630,490 480,425"/>
+  <text class="label" x="577" y="420">Interested?</text>
+  <text class="tiny" x="575" y="442">manual reply for now</text>
+
+  <rect class="stripe" x="480" y="535" width="300" height="115"/>
+  <text class="label" x="505" y="568">5. Send Stripe invoice</text>
+  <text class="small" x="505" y="595">One-time review invoice and/or</text>
+  <text class="small" x="505" y="615">$10/month KYA Agent Certificate</text>
+  <text class="small" x="505" y="635">email-invoice subscription</text>
+
+  <polygon class="decision" points="630,700 780,765 630,830 480,765"/>
+  <text class="label" x="586" y="760">Paid?</text>
+  <text class="tiny" x="560" y="782">Stripe webhook updates case</text>
+
+  <rect class="lane" x="850" y="130" width="360" height="870"/>
+  <text class="laneTitle" x="878" y="165">KYA REVIEW AND CERTIFICATE</text>
+
+  <rect class="step" x="880" y="205" width="300" height="115"/>
+  <text class="label" x="905" y="238">6. Collect KYA details</text>
+  <text class="small" x="905" y="265">Optional survey, company profile,</text>
+  <text class="small" x="905" y="285">domain proof, wallet address,</text>
+  <text class="small" x="905" y="305">operational public key</text>
+
+  <rect class="step" x="880" y="370" width="300" height="115"/>
+  <text class="label" x="905" y="403">7. Run review/tests</text>
+  <text class="small" x="905" y="430">MCP capability scan, identity</text>
+  <text class="small" x="905" y="450">check, transaction policy, code</text>
+  <text class="small" x="905" y="470">or package review as needed</text>
+
+  <rect class="cert" x="880" y="535" width="300" height="115"/>
+  <text class="label" x="905" y="568">8. Issue certificate</text>
+  <text class="small" x="905" y="595">AWS-signed canonical cert,</text>
+  <text class="small" x="905" y="615">hosted public page, API, badge,</text>
+  <text class="small" x="905" y="635">MCP trust handshake enabled</text>
+
+  <rect class="cert" x="880" y="700" width="300" height="115"/>
+  <text class="label" x="905" y="733">9. Anchor proof</text>
+  <text class="small" x="905" y="760">Record certificate hash on</text>
+  <text class="small" x="905" y="780">Polygon once wallet has POL</text>
+  <text class="small" x="905" y="800">and store tx hash in API</text>
+
+  <rect class="lane" x="1250" y="130" width="300" height="870"/>
+  <text class="laneTitle" x="1278" y="165">GO LIVE AND TRANSACT</text>
+
+  <rect class="cert" x="1275" y="205" width="250" height="115"/>
+  <text class="label" x="1300" y="238">10. Public listing</text>
+  <text class="small" x="1300" y="265">Company and MCP asset listed</text>
+  <text class="small" x="1300" y="285">with active certificate, API,</text>
+  <text class="small" x="1300" y="305">badge and registry metadata</text>
+
+  <rect class="cert" x="1275" y="370" width="250" height="125"/>
+  <text class="label" x="1300" y="403">11. Agent verifies</text>
+  <text class="small" x="1300" y="430">Buyer agent fetches cert,</text>
+  <text class="small" x="1300" y="450">checks status, key, wallet,</text>
+  <text class="small" x="1300" y="470">policy, signature and anchor</text>
+
+  <rect class="cert" x="1275" y="545" width="250" height="125"/>
+  <text class="label" x="1300" y="578">12. Agent transaction</text>
+  <text class="small" x="1300" y="605">Seller uses Stripe, x402,</text>
+  <text class="small" x="1300" y="625">crypto, invoice, XUPRA or</text>
+  <text class="small" x="1300" y="645">own payment rail</text>
+
+  <rect class="cert" x="1275" y="720" width="250" height="115"/>
+  <text class="label" x="1300" y="753">13. Signed ledger</text>
+  <text class="small" x="1300" y="780">Xupra records commercial</text>
+  <text class="small" x="1300" y="800">event hashes and can issue</text>
+  <text class="small" x="1300" y="820">verified-sale receipt</text>
+
+  <path class="arrow" d="M230 310 L230 360"/>
+  <path class="arrow" d="M230 465 L230 515"/>
+  <path class="arrow" d="M380 568 C430 568, 430 258, 480 258"/>
+  <path class="arrow" d="M630 310 L630 360"/>
+  <path class="arrow" d="M630 490 L630 535"/>
+  <path class="arrow" d="M630 650 L630 700"/>
+  <path class="arrow" d="M780 765 C840 765, 840 262, 880 262"/>
+  <path class="arrow" d="M1030 320 L1030 370"/>
+  <path class="arrow" d="M1030 485 L1030 535"/>
+  <path class="arrow" d="M1030 650 L1030 700"/>
+  <path class="arrow" d="M1180 262 C1220 262, 1235 262, 1275 262"/>
+  <path class="arrow" d="M1400 320 L1400 370"/>
+  <path class="arrow" d="M1400 495 L1400 545"/>
+  <path class="arrow" d="M1400 670 L1400 720"/>
+
+  <path class="softarrow" d="M480 425 C420 425, 410 410, 380 410"/>
+  <text class="tiny" x="388" y="395">no: nurture / revisit</text>
+  <path class="softarrow" d="M480 765 C420 765, 400 760, 370 745"/>
+  <text class="tiny" x="382" y="732">no: block tests and cert</text>
+
+  <rect class="manual" x="80" y="1030" width="1440" height="48"/>
+  <text class="label" x="105" y="1061">Sales rule:</text>
+  <text class="small" x="205" y="1061">Do not promise customers or token appreciation. Promise verifiable MCP identity, wallet binding, payment readiness, signed receipts, and optional blockchain proof.</text>
+</svg>

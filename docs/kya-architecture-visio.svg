@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Xupra KYA Architecture</title>
+  <desc id="desc">Architecture diagram for Xupra KYA commercial MCP trust layer, including MCP sellers, Xupra hosted KYA services, AWS, Stripe, Polygon, and buyer agents.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7f7f4; }
+      .band { fill: #ffffff; stroke: #d7d3ca; stroke-width: 2; }
+      .box { fill: #ffffff; stroke: #2b2a27; stroke-width: 2; rx: 10; }
+      .aws { fill: #fff8ed; stroke: #b45309; stroke-width: 2; rx: 10; }
+      .xupra { fill: #eef6ff; stroke: #1d4ed8; stroke-width: 2; rx: 10; }
+      .chain { fill: #effaf3; stroke: #15803d; stroke-width: 2; rx: 10; }
+      .stripe { fill: #f4efff; stroke: #6d28d9; stroke-width: 2; rx: 10; }
+      .warn { fill: #fff7ed; stroke: #c2410c; stroke-width: 2; rx: 10; }
+      .title { font: 700 34px Arial, sans-serif; fill: #171717; }
+      .subtitle { font: 400 18px Arial, sans-serif; fill: #57534e; }
+      .label { font: 700 18px Arial, sans-serif; fill: #171717; }
+      .small { font: 400 14px Arial, sans-serif; fill: #44403c; }
+      .tiny { font: 400 12px Arial, sans-serif; fill: #57534e; }
+      .section { font: 700 16px Arial, sans-serif; fill: #78716c; letter-spacing: .06em; }
+      .arrow { stroke: #292524; stroke-width: 2.5; fill: none; marker-end: url(#arrowhead); }
+      .softarrow { stroke: #78716c; stroke-width: 2; stroke-dasharray: 7 6; fill: none; marker-end: url(#arrowheadSoft); }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="8" refX="11" refY="4" orient="auto">
+      <path d="M0,0 L12,4 L0,8 Z" fill="#292524"/>
+    </marker>
+    <marker id="arrowheadSoft" markerWidth="12" markerHeight="8" refX="11" refY="4" orient="auto">
+      <path d="M0,0 L12,4 L0,8 Z" fill="#78716c"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="1000"/>
+  <text class="title" x="60" y="62">Xupra KYA Architecture</text>
+  <text class="subtitle" x="60" y="95">Commercial trust layer for MCP servers and agent-to-agent transactions</text>
+
+  <rect class="band" x="50" y="130" width="380" height="760" rx="18"/>
+  <text class="section" x="80" y="165">MARKET AND SELLERS</text>
+
+  <rect class="box" x="80" y="200" width="310" height="95"/>
+  <text class="label" x="105" y="235">Official MCP Registry</text>
+  <text class="small" x="105" y="262">Discovery, metadata, namespace</text>
+  <text class="small" x="105" y="282">and server listing surface</text>
+
+  <rect class="box" x="80" y="345" width="310" height="125"/>
+  <text class="label" x="105" y="380">MCP Seller</text>
+  <text class="small" x="105" y="407">Company, MCP endpoint, tool set,</text>
+  <text class="small" x="105" y="427">agent card, public key, wallet</text>
+  <text class="small" x="105" y="447">and payment rail preference</text>
+
+  <rect class="box" x="80" y="535" width="310" height="115"/>
+  <text class="label" x="105" y="570">Buyer / Counterparty Agent</text>
+  <text class="small" x="105" y="597">Checks certificate, key binding,</text>
+  <text class="small" x="105" y="617">wallet, policy, and live challenge</text>
+
+  <rect class="band" x="470" y="130" width="610" height="760" rx="18"/>
+  <text class="section" x="500" y="165">XUPRA HOSTED KYA PRODUCT</text>
+
+  <rect class="xupra" x="505" y="200" width="250" height="125"/>
+  <text class="label" x="530" y="235">KYA Product Site</text>
+  <text class="small" x="530" y="262">KYA for MCP Sellers</text>
+  <text class="small" x="530" y="282">$10/month per agent/server</text>
+  <text class="small" x="530" y="302">Public cert and trust story</text>
+
+  <rect class="xupra" x="790" y="200" width="250" height="125"/>
+  <text class="label" x="815" y="235">Operator Portal</text>
+  <text class="small" x="815" y="262">Create case, record outreach,</text>
+  <text class="small" x="815" y="282">send Stripe invoice, start</text>
+  <text class="small" x="815" y="302">monthly KYA subscription</text>
+
+  <rect class="xupra" x="505" y="375" width="250" height="135"/>
+  <text class="label" x="530" y="410">KYA Case System</text>
+  <text class="small" x="530" y="437">Company, asset, standards,</text>
+  <text class="small" x="530" y="457">test runs, review status,</text>
+  <text class="small" x="530" y="477">billing status, certificate state</text>
+
+  <rect class="xupra" x="790" y="375" width="250" height="135"/>
+  <text class="label" x="815" y="410">Certificate Service</text>
+  <text class="small" x="815" y="437">Canonical JSON, AWS signature,</text>
+  <text class="small" x="815" y="457">hosted cert page, badge,</text>
+  <text class="small" x="815" y="477">public certificate API</text>
+
+  <rect class="xupra" x="505" y="560" width="250" height="135"/>
+  <text class="label" x="530" y="595">MCP Trust Server</text>
+  <text class="small" x="530" y="622">kya_prepare_handshake</text>
+  <text class="small" x="530" y="642">kya_verify_handshake</text>
+  <text class="small" x="530" y="662">returns trusted true/false</text>
+
+  <rect class="xupra" x="790" y="560" width="250" height="135"/>
+  <text class="label" x="815" y="595">KYA Ledger</text>
+  <text class="small" x="815" y="622">Signed commercial events,</text>
+  <text class="small" x="815" y="642">payment reference hashes,</text>
+  <text class="small" x="815" y="662">future receipts and roots</text>
+
+  <rect class="band" x="1120" y="130" width="430" height="760" rx="18"/>
+  <text class="section" x="1150" y="165">EXTERNAL AND AWS SERVICES</text>
+
+  <rect class="aws" x="1160" y="200" width="340" height="115"/>
+  <text class="label" x="1185" y="235">AWS Production Runtime</text>
+  <text class="small" x="1185" y="262">Next.js app, deployment pipeline,</text>
+  <text class="small" x="1185" y="282">Postgres/RDS, logs and hosting</text>
+
+  <rect class="aws" x="1160" y="355" width="340" height="125"/>
+  <text class="label" x="1185" y="390">AWS Trust Boundary</text>
+  <text class="small" x="1185" y="417">KMS signing, Secrets Manager,</text>
+  <text class="small" x="1185" y="437">S3 certificate publication,</text>
+  <text class="small" x="1185" y="457">anchor wallet private key</text>
+
+  <rect class="stripe" x="1160" y="520" width="340" height="120"/>
+  <text class="label" x="1185" y="555">Stripe</text>
+  <text class="small" x="1185" y="582">Email invoices, $10/month</text>
+  <text class="small" x="1185" y="602">KYA subscriptions, webhook</text>
+  <text class="small" x="1185" y="622">updates payment state</text>
+
+  <rect class="chain" x="1160" y="680" width="340" height="130"/>
+  <text class="label" x="1185" y="715">Polygon Mainnet</text>
+  <text class="small" x="1185" y="742">Public hash anchor for signed</text>
+  <text class="small" x="1185" y="762">certificate and later ledger roots</text>
+  <text class="tiny" x="1185" y="787">Requires POL in anchor wallet</text>
+
+  <path class="arrow" d="M390 248 C435 248, 455 248, 505 248"/>
+  <text class="tiny" x="404" y="236">seller discovered</text>
+
+  <path class="arrow" d="M390 407 C440 407, 455 430, 505 430"/>
+  <text class="tiny" x="395" y="390">manual outreach and case</text>
+
+  <path class="arrow" d="M755 262 C770 262, 775 262, 790 262"/>
+  <path class="arrow" d="M915 325 C915 350, 915 350, 915 375"/>
+  <path class="arrow" d="M755 442 C770 442, 775 442, 790 442"/>
+  <path class="arrow" d="M630 510 C630 535, 630 535, 630 560"/>
+  <path class="arrow" d="M915 510 C915 535, 915 535, 915 560"/>
+
+  <path class="arrow" d="M1040 442 C1100 442, 1100 415, 1160 415"/>
+  <text class="tiny" x="1065" y="400">sign and publish</text>
+
+  <path class="arrow" d="M1040 625 C1095 625, 1105 585, 1160 585"/>
+  <text class="tiny" x="1060" y="606">billing webhook</text>
+
+  <path class="arrow" d="M1040 628 C1100 628, 1100 745, 1160 745"/>
+  <text class="tiny" x="1065" y="717">hash anchor</text>
+
+  <path class="arrow" d="M390 590 C440 590, 455 628, 505 628"/>
+  <text class="tiny" x="398" y="620">live MCP handshake</text>
+
+  <path class="softarrow" d="M505 248 C450 248, 438 545, 390 580"/>
+  <text class="tiny" x="426" y="525">public cert lookup</text>
+
+  <rect class="warn" x="60" y="915" width="1480" height="55"/>
+  <text class="label" x="85" y="948">Readiness note:</text>
+  <text class="small" x="225" y="948">KYA certificate, Stripe billing, AWS signing, public API, and MCP handshake are deployed. Polygon anchor becomes complete after funding the anchor wallet with POL and retrying the certificate anchor.</text>
+</svg>
