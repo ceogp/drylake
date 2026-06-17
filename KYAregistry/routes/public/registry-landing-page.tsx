@@ -25,7 +25,7 @@ const offerItems = [
   },
   {
     title: "Commercial event records",
-    body: "When a seller wants it, Xupra can record hashed commercial references as signed KYA evidence without storing private payment data.",
+    body: "When a seller wants it, Xupra can record hashed commercial references as internal KYA evidence without storing private payment data.",
   },
 ] as const;
 
