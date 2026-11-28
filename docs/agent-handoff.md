@@ -28,7 +28,7 @@ Do not turn free hosted model access back on. Unpaid organizations get HTTP 402 
 - Cognito hosted login: https://drylake-auth-355825201962.auth.ap-northeast-1.amazoncognito.com
 - Extension connect start: `POST https://drylake.xupracorp.com/api/v1/extension/connect/start`
 
-The VS Code listing is still 0.7.8. The repo extension is 0.7.9 and has not been republished.
+The VS Code listing is still 0.7.8, last updated 2026-06-15, titled “Drylake- Agent Control - Free LLM - Free Security Scans - Opensource LLM”. The repo extension is 0.7.9, display name “DryLake: Agentic Security”. Publishing that version is what changes the public Marketplace page and the “last updated” date. This machine has no `VSCE_PAT`. Put a Marketplace Manage personal access token for publisher `xupracorp` in `.env` as `VSCE_PAT` and publish with `npx @vscode/vsce publish` from `extensions/xupra-drylake-vscode`. Do not print the token. The Open VSX token cannot publish to Visual Studio Marketplace.
 
 ## Do not touch
 
