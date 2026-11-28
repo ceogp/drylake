@@ -35,11 +35,11 @@ export function entitlementsForTier(tier: string) {
     case "pro":
       return {
         canUseHostedPlanning: true,
-        canUseFixWithAI: false,
-        canUseApprovedUpload: false,
-        canUseDeepCloudAnalysis: false,
+        canUseFixWithAI: true,
+        canUseApprovedUpload: true,
+        canUseDeepCloudAnalysis: true,
         canUseSuspiciousArtifactScan: true,
-        canUseLocalWatchdog: false,
+        canUseLocalWatchdog: true,
         canCreateTeam: false,
         canUseTeamBaseline: false,
         canUseContinuousWatch: false,

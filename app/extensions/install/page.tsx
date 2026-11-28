@@ -4,20 +4,19 @@ const trustLinks = [
   { label: "99VC", href: "https://ninetynine.vc/" },
   { label: "AWS Startups", href: "https://aws.amazon.com/startups/" },
   { label: "AWS Cloud", href: "https://aws.amazon.com/" },
-  { label: "AWS CodeCommit", href: "https://aws.amazon.com/codecommit/" },
 ];
 
 const installSteps = [
   "Install the DryLake extension from the VS Code Marketplace or from a local VSIX build.",
-  "Run DryLake: Connect so the browser can attach the editor to your account and workspace.",
-  "Start with a free local Guard scan inside the editor and review the report locally.",
-  "Save a report or approve redacted upload only when you want paid remediation and deeper analysis.",
-  "Move into Guard for Teams later for shared reports, baselines, policy, and Continuous Watch.",
+  "Create a DryLake account and start the $10 monthly membership.",
+  "Run DryLake: Connect so the browser can attach the editor to that membership.",
+  "Run Guard against MCP servers, agent rules, extensions, secrets, and blast radius.",
+  "Use hosted planning and Fix with AI on Claude Sonnet 5.5, or bring your own provider key.",
 ];
 
 const flowCards = [
-  ["In the editor", "Install, connect, scan locally, review findings, and decide whether the workflow should stay local or move into paid Guard features."],
-  ["In the browser", "Manage the account, upgrade plans, reopen saved reports, and review shared team security state once the workflow leaves the local-only boundary."],
+  ["In the editor", "Install, connect the membership, scan the agent surface, and review findings before a coding agent edits the repo."],
+  ["In the browser", "Manage the membership, reopen saved reports, and approve deeper cloud analysis from the same account."],
 ];
 
 export default function ExtensionInstallPage() {
@@ -29,11 +28,12 @@ export default function ExtensionInstallPage() {
             Extension Install
           </p>
           <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl">
-            Install DryLake in VS Code and start with Guard.
+            Install DryLake and connect a membership.
           </h1>
           <p className="max-w-3xl text-lg leading-8 text-zinc-300">
-            The extension is where the workflow begins: connect the editor, run a free local Guard scan,
-            review findings, then choose whether you need paid remediation or team-level security state.
+            The extension reviews the agent surface in VS Code or Cursor. Hosted planning and Fix with AI
+            require the DryLake membership. Bring your own Claude, OpenAI, Databricks, or Hermes key if you
+            want those calls on your account.
           </p>
           <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.16em] text-zinc-500">
             <span>Backed by</span>
@@ -126,12 +126,11 @@ export default function ExtensionInstallPage() {
             Security and infrastructure
           </p>
           <h2 className="mt-3 text-3xl font-semibold text-zinc-50">
-            Local-first Guard on top of AWS infrastructure.
+            Guard on AWS, reviewed before agents run.
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-400">
-            DryLake is backed by 99VC and AWS Startups. Credentials and extension tokens are encrypted
-            before storage, runtime secrets can use AWS Secrets Manager, and production deploys run
-            through AWS CodeCommit and CodePipeline validation with environment isolation checks.
+            DryLake is backed by 99VC and AWS Startups. The app runs on AWS in Tokyo. Credentials and
+            extension tokens are encrypted before storage.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             {trustLinks.map((item) => (

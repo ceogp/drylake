@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.9
+
+### Paid agentic security
+
+- Removed the free Claude Haiku planning path. Hosted planning and Fix with AI require a DryLake membership.
+- Hosted planning now targets Claude Sonnet 5.5. Bring-your-own defaults are Claude Sonnet 5.5 and GPT-6.2 Sol.
+- Renamed the extension to DryLake: Agentic Security.
+
 ## 0.7.8
 
 ### Marketplace keywords

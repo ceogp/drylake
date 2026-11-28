@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  freePlanningModel: vi.fn(),
+  foundationPlanningModel: vi.fn(),
   generateAiText: vi.fn(),
 }));
 
 vi.mock("@/lib/services/ai-model-selection", () => ({
-  freePlanningModel: mocks.freePlanningModel,
+  foundationPlanningModel: mocks.foundationPlanningModel,
 }));
 
 vi.mock("@/lib/services/ai-text", () => ({
@@ -108,31 +108,31 @@ const plan = {
 } as const;
 
 beforeEach(() => {
-  mocks.freePlanningModel.mockReset();
+  mocks.foundationPlanningModel.mockReset();
   mocks.generateAiText.mockReset();
-  mocks.freePlanningModel.mockReturnValue("claude-haiku-4-5-20251001");
+  mocks.foundationPlanningModel.mockReturnValue("claude-sonnet-5-5");
   mocks.generateAiText.mockResolvedValue(JSON.stringify(plan));
 });
 
 describe("generateGuardFixPlan", () => {
-  it("uses the supplied Haiku model and returns a validated remediation plan", async () => {
-    const result = await generateGuardFixPlan(input, { model: "claude-haiku-4-5-20251001" });
+  it("uses the supplied model and returns a validated remediation plan", async () => {
+    const result = await generateGuardFixPlan(input, { model: "claude-sonnet-5-5" });
 
     expect(result).toEqual(plan);
     expect(mocks.generateAiText).toHaveBeenCalledWith(expect.objectContaining({
       taskLabel: "Guard Fix with AI",
-      model: "claude-haiku-4-5-20251001",
+      model: "claude-sonnet-5-5",
     }));
     expect(mocks.generateAiText.mock.calls[0][0].userPrompt).toContain("AWS_ACCESS_KEY_ID");
     expect(mocks.generateAiText.mock.calls[0][0].userPrompt).not.toContain("AKIA");
   });
 
-  it("defaults to the free planning model for Guard remediation", async () => {
+  it("defaults to the paid planning model for Guard remediation", async () => {
     await generateGuardFixPlan(input);
 
-    expect(mocks.freePlanningModel).toHaveBeenCalledOnce();
+    expect(mocks.foundationPlanningModel).toHaveBeenCalledOnce();
     expect(mocks.generateAiText).toHaveBeenCalledWith(expect.objectContaining({
-      model: "claude-haiku-4-5-20251001",
+      model: "claude-sonnet-5-5",
     }));
   });
 });

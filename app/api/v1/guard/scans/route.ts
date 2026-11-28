@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof Error && error.message === REQUEST_AUTHENTICATION_REQUIRED_ERROR) {
-      return unauthorized("Register free to use DryLake Guard.");
+      return unauthorized("Sign in to use DryLake Guard.");
     }
 
     if (error instanceof Error && error.message === INVALID_EXTENSION_TOKEN_ERROR) {

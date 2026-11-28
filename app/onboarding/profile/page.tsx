@@ -74,13 +74,13 @@ export default async function OnboardingProfilePage({
             Complete your DryLake profile.
           </h1>
           <p className="mt-4 text-sm leading-7 text-zinc-400">
-            First create the account, then choose whether to continue free or upgrade to paid. This step just collects
-            the profile details DryLake needs before opening the app or checkout.
+            Create the account, then start the membership. This step collects the profile details DryLake needs
+            before checkout.
           </p>
           <div className="mt-6 grid gap-3 text-sm text-zinc-300">
             <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Full name and country</span>
             <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Optional company and contact details</span>
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Next: choose Free or Paid</span>
+            <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Next: $10 monthly membership</span>
           </div>
         </aside>
 
@@ -93,8 +93,7 @@ export default async function OnboardingProfilePage({
               Complete your DryLake profile.
             </h2>
             <p className="mt-3 text-sm leading-7 text-zinc-400">
-              DryLake collects the same profile basics first. After this step, you will choose whether to continue free
-              or go to paid checkout.
+              After this step, checkout starts the $10 monthly membership for hosted planning and Guard.
             </p>
           </div>
 

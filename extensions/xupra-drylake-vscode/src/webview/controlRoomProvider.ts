@@ -22,7 +22,7 @@ import type { GuardReportPaths, GuardScanResult, GuardSeverity } from "../servic
 import type { ApiClient, CloudAnalysisPayload, GuardFixPlan, GuardFixPlanPayload, GuardScanUploadArtifact, GuardScanUploadPayload } from "../services/apiClient";
 const CONTROL_ROOM_VIEW_KEY = "drylake.controlRoomView";
 const CONTROL_ROOM_CHAT_COLLAPSED_KEY = "drylake.controlRoomChatCollapsed";
-const FREE_PLANNING_MODEL_LABEL = "Claude Haiku";
+const HOSTED_PLANNING_MODEL_LABEL = "Claude Sonnet 5.5";
 const TEAM_BASELINE_ROLE_MESSAGE = "Only team owners and admins can create a Guard baseline for this workspace.";
 type ControlRoomView = "pipeline" | "kanban" | "security";
 type HandoffProfilesByAgent = Partial<Record<(typeof XU_PHASE_AGENTS)[number], HandoffProfileSelection[]>>;
@@ -38,7 +38,6 @@ const MODE_CARDS: Array<[string, XuMode, string]> = [
 ];
 
 type PlanningProviderChoiceId =
-  | "xupra-nano"
   | "xupra-foundation"
   | "databricks-api"
   | "claude-api"
@@ -53,16 +52,10 @@ const PLANNING_PROVIDERS: Array<{
   proOnly?: boolean;
 }> = [
   {
-    choiceId: "xupra-nano",
-    providerId: "xupra-pro-ai",
-    label: `Free User - ${FREE_PLANNING_MODEL_LABEL}`,
-    description: "Hosted starter planning",
-  },
-  {
     choiceId: "xupra-foundation",
     providerId: "xupra-pro-ai",
-    label: "Xupra AI - Frontier Models",
-    description: "Advanced Pro planning",
+    label: `Xupra AI · ${HOSTED_PLANNING_MODEL_LABEL}`,
+    description: "Paid hosted planning",
     proOnly: true,
   },
   { choiceId: "databricks-api", providerId: "databricks-api", label: "Databricks API", description: "BYO endpoint" },
@@ -856,7 +849,7 @@ function renderGuardFixPlan(status: GuardFixStatus, plan: GuardFixPlan | null, e
     return `<section class="security-fix-plan" aria-live="polite" aria-busy="true">
       <div>
         <div class="security-eyebrow">Fix with AI</div>
-        <h3>Claude Haiku is preparing a remediation plan</h3>
+        <h3>Preparing a remediation plan</h3>
         <p>DryLake is using the redacted scan report, file paths, risk categories, MCP metadata, extension access signals, and workspace surface. It is not sending secret values and it will not write files automatically.</p>
       </div>
     </section>`;
@@ -1181,29 +1174,25 @@ function renderSecurityPanel(
 }
 
 function renderPlanningModelBanner(
-  modelTier: PlanningModelTier | null,
+  _modelTier: PlanningModelTier | null,
   hasPlan: boolean,
   connection: ConnectionState,
 ) {
-  const shouldShowFreePlanningModel = modelTier === "nano" || (!hasPlan && !hasFoundationPlanningAccess(connection));
-  if (!shouldShowFreePlanningModel) {
+  if (hasFoundationPlanningAccess(connection)) {
     return "";
   }
 
-  if (hasPlan) {
-    return `<section class="model-tier-bar nano" aria-label="Planning model">
-      <span class="model-tier-dot" aria-hidden="true"></span>
-      <strong>${escapeHtml(FREE_PLANNING_MODEL_LABEL)}</strong>
-    </section>`;
-  }
+  const copy = hasPlan
+    ? `Hosted planning on ${HOSTED_PLANNING_MODEL_LABEL} requires a DryLake membership.`
+    : `Hosted planning uses ${HOSTED_PLANNING_MODEL_LABEL} and requires a DryLake membership. Bring your own provider key to plan on your account.`;
 
-  return `<section class="nano-banner" aria-label="Free planning model" data-nano-banner>
-    <span class="nano-banner-text">We are using <strong>${escapeHtml(FREE_PLANNING_MODEL_LABEL)}</strong>. Xupra AI Frontier Models are available on Pro.</span>
-    <button type="button" class="nano-banner-cta" data-command="xupra.openBilling"${billingCommandArgs({
+  return `<section class="membership-banner" aria-label="Membership required" data-membership-banner>
+    <span class="membership-banner-text">${escapeHtml(copy)}</span>
+    <button type="button" class="membership-banner-cta" data-command="xupra.openBilling"${billingCommandArgs({
       required: "pro",
       source: "extension",
       returnPath: "/app",
-    })}>Upgrade to Pro</button>
+    })}>Start membership</button>
   </section>`;
 }
 
@@ -1307,41 +1296,25 @@ function estimateCardGenerationContext(state: ChatState, hasPlan: boolean) {
 
 function activeProviderChoice(
   planningProvider: PlanningProviderInfo | null,
-  modelTier: PlanningModelTier | null,
-  connection: ConnectionState,
+  _modelTier: PlanningModelTier | null,
+  _connection: ConnectionState,
 ): PlanningProviderChoice {
   const activeProviderId = planningProvider?.id ?? "xupra-pro-ai";
   if (activeProviderId !== "xupra-pro-ai") {
     return PLANNING_PROVIDERS.find((provider) => provider.choiceId === activeProviderId) ?? PLANNING_PROVIDERS[0];
   }
 
-  if (modelTier === "foundation" && hasFoundationPlanningAccess(connection)) {
-    return PLANNING_PROVIDERS.find((provider) => provider.choiceId === "xupra-foundation") ?? PLANNING_PROVIDERS[0];
-  }
-
-  if (modelTier === "nano" || !hasFoundationPlanningAccess(connection)) {
-    return PLANNING_PROVIDERS[0];
-  }
-
   return PLANNING_PROVIDERS.find((provider) => provider.choiceId === "xupra-foundation") ?? PLANNING_PROVIDERS[0];
 }
 
 function providerDisplayLabel(provider: PlanningProviderChoice) {
-  if (provider.choiceId === "xupra-nano") {
-    return FREE_PLANNING_MODEL_LABEL;
-  }
-
-  if (provider.choiceId === "xupra-foundation") {
-    return "Xupra AI - Frontier Models";
-  }
-
   return provider.label;
 }
 
 function planningProviderOptionLabel(provider: PlanningProviderChoice, locked: boolean) {
   if (provider.choiceId === "xupra-foundation") {
     return locked
-      ? `${provider.label} - Pro users only`
+      ? `${provider.label} - Membership required`
       : provider.label;
   }
 
@@ -1413,10 +1386,8 @@ function renderPlanningProviderSelect(
   const activeLocked = Boolean(activeProvider.proOnly && !hasFoundationPlanningAccess(connection));
   const activeConfigurable = providerNeedsLocalConfiguration(activeProvider.providerId);
   const note = activeLocked
-    ? "Pro users only. Upgrade to use Xupra AI Frontier Models."
-    : activeProvider.choiceId === "xupra-nano"
-      ? `We are using ${FREE_PLANNING_MODEL_LABEL} for free planning.`
-      : activeProvider.description;
+    ? `Membership required for hosted ${HOSTED_PLANNING_MODEL_LABEL} planning.`
+    : activeProvider.description;
 
   return `<div class="planning-provider-field">
     <label class="planning-provider-label" for="planningProviderSelect">Planning model</label>
@@ -1432,7 +1403,7 @@ function renderPlanningProviderSelect(
       required: "pro",
       source: "extension",
       returnPath: "/app",
-    })}${activeLocked ? "" : " hidden"}>Upgrade to Frontier Models</button>
+    })}${activeLocked ? "" : " hidden"}>Start membership</button>
     ${renderProviderConfigurationPanel(activeProvider, activeConfigurable && !activeLocked)}
   </div>`;
 }
@@ -1466,11 +1437,9 @@ function renderPlannerSetup(
   const activeProviderLocked = Boolean(activeProvider.proOnly && !hasFoundationPlanningAccess(connection));
   const providerStatus = hasPlan
     ? "Locked for this plan"
-    : activeProvider.choiceId === "xupra-nano"
-      ? `Free users use ${FREE_PLANNING_MODEL_LABEL}. Choose up to 12 planning steps, or ask naturally in chat.`
-      : activeProviderLocked
-        ? "Xupra AI Frontier Models are available on Pro."
-        : "Choose the provider and planning step count that will generate the first cards.";
+    : activeProviderLocked
+      ? `Hosted planning on ${HOSTED_PLANNING_MODEL_LABEL} requires a DryLake membership.`
+      : "Choose the provider and planning step count that will generate the first cards.";
   const modeChips = hasPlan
     ? ""
     : `<div class="mode-row" aria-label="Plan type">${MODE_CARDS.map(([title, mode], index) => {
@@ -2256,9 +2225,9 @@ export class ControlRoomProvider {
     .planning-info-text { margin: 0; color: var(--drylake-muted); font-size: 11px; line-height: 1.4; }
     .model-tier-bar { display: inline-flex; align-items: center; gap: 7px; width: max-content; max-width: 100%; padding: 5px 10px; margin: 0 0 12px; border: 1px solid rgba(251, 146, 60, 0.45); border-radius: 999px; color: #fed7aa; background: var(--drylake-orange-soft); font-size: 11px; font-weight: 650; }
     .model-tier-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--drylake-orange); box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.12); }
-    .nano-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; margin: 0 0 14px; border: 1px solid rgba(251, 146, 60, 0.45); border-radius: 6px; background: var(--drylake-orange-soft); font-size: 12px; }
-    .nano-banner-text, .plan-change-eyebrow { color: #fed7aa; }
-    .nano-banner-cta { padding: 4px 10px; font-size: 11px; white-space: nowrap; }
+    .membership-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; margin: 0 0 14px; border: 1px solid rgba(251, 146, 60, 0.45); border-radius: 6px; background: var(--drylake-orange-soft); font-size: 12px; }
+    .membership-banner-text, .plan-change-eyebrow { color: #fed7aa; }
+    .membership-banner-cta { padding: 4px 10px; font-size: 11px; white-space: nowrap; }
     .planning-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin: 0 0 16px; border: 1px solid var(--drylake-line); border-radius: 8px; background: var(--drylake-panel); font-size: 12px; }
     .planning-banner.pro { border-color: rgba(52, 211, 153, 0.5); }
     .planning-banner.fallback { border-color: rgba(251, 146, 60, 0.5); }
@@ -2396,7 +2365,7 @@ export class ControlRoomProvider {
     .security-connection-row.critical, .security-connection-row.high, .security-extension.high { border-color: rgba(248, 113, 113, 0.5); }
     .security-connection-row.medium, .security-extension.medium { border-color: rgba(251, 146, 60, 0.42); }
     .security-empty-line { padding: 10px; border: 1px dashed #3f3f46; border-radius: 6px; color: var(--drylake-muted); font-size: 12px; }
-    @media (max-width: 860px) { .header-brand-row, .nano-banner, .planner-setup-header, .security-consent, .security-upsell, .security-fix-header { align-items: flex-start; flex-direction: column; } .product-tabs, .planning-controls { grid-template-columns: 1fr; } .secondary-tabs { justify-content: flex-start; } .stage-count-label { justify-content: flex-start; } .planner-setup-status { max-width: none; text-align: left; } .kanban { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .header-brand-row, .membership-banner, .planner-setup-header, .security-consent, .security-upsell, .security-fix-header { align-items: flex-start; flex-direction: column; } .product-tabs, .planning-controls { grid-template-columns: 1fr; } .secondary-tabs { justify-content: flex-start; } .stage-count-label { justify-content: flex-start; } .planner-setup-status { max-width: none; text-align: left; } .kanban { grid-template-columns: 1fr; } }
     @media (max-width: 860px) { .security-hero { flex-direction: column; } .security-actions { justify-content: flex-start; } .security-flow, .security-score-row, .security-grid, .security-upsell ul, .security-fix-meta { grid-template-columns: 1fr; } .security-metrics, .security-category-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
@@ -2528,17 +2497,15 @@ export class ControlRoomProvider {
       selectedProvider = option?.dataset.planningProvider || "xupra-pro-ai";
       selectedProviderLocked = option?.dataset.proLocked === "true";
 
-      const nanoBanner = document.querySelector("[data-nano-banner]");
-      if (nanoBanner) {
-        nanoBanner.hidden = planningProviderSelect?.value !== "xupra-nano";
+      const membershipBanner = document.querySelector("[data-membership-banner]");
+      if (membershipBanner) {
+        membershipBanner.hidden = selectedProvider !== "xupra-pro-ai";
       }
 
       const note = document.querySelector("[data-provider-note]");
       if (note && option) {
         if (selectedProviderLocked) {
-          note.textContent = "Pro users only. Upgrade to use Xupra AI Frontier Models.";
-        } else if (planningProviderSelect?.value === "xupra-nano") {
-          note.textContent = "We are using Claude Haiku for free planning.";
+          note.textContent = "Membership required for hosted Claude Sonnet 5.5 planning.";
         } else {
           note.textContent = option.textContent?.split(" - ").slice(1).join(" - ") || "";
         }

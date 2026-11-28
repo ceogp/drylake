@@ -1,9 +1,9 @@
-import { fromZodError, internalError, ok, unauthorized } from "@/lib/api/http";
+import { fromZodError, internalError, membershipRequired, ok, unauthorized } from "@/lib/api/http";
 import {
   refineRunbookArchitecturePrompt,
   runbookGenerationInputSchema,
 } from "@/lib/services/runbook-generation";
-import { resolveRunbookPlanningAccess } from "@/lib/services/runbook-planning-access";
+import { PaidMembershipRequiredError, resolveRunbookPlanningAccess } from "@/lib/services/runbook-planning-access";
 import { recordRunbookPlanningUsage } from "@/lib/services/extension-usage-events";
 import {
   getRequestOrganizationContext,
@@ -46,6 +46,10 @@ export async function POST(request: Request) {
 
     if (error instanceof Error && error.message === INVALID_EXTENSION_TOKEN_ERROR) {
       return unauthorized("The extension token is invalid or expired. Connect the extension again.");
+    }
+
+    if (error instanceof PaidMembershipRequiredError) {
+      return membershipRequired(error.message);
     }
 
     console.error(error);

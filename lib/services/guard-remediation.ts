@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { freePlanningModel } from "@/lib/services/ai-model-selection";
+import { foundationPlanningModel } from "@/lib/services/ai-model-selection";
 import { generateAiText } from "@/lib/services/ai-text";
 
 const guardSeveritySchema = z.enum(["critical", "high", "medium", "low", "info"]);
@@ -191,7 +191,7 @@ function parseJsonObject(rawText: string) {
 }
 
 export async function generateGuardFixPlan(input: GuardFixPlanInput, options?: { model?: string }) {
-  const model = options?.model ?? freePlanningModel();
+  const model = options?.model ?? foundationPlanningModel();
   const rawText = await generateAiText({
     taskLabel: "Guard Fix with AI",
     model,

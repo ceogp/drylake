@@ -1,11 +1,11 @@
-# Drylake- Agent Control - Free LLM - Free Security Scans - Opensource LLM
-Free local security scan for AI coding setups. [AWS GuardDuty service terms](https://aws.amazon.com/service-terms/#87._Amazon_GuardDuty)
+# DryLake: Agentic Security
+Paid security review for AI coding setups. [AWS GuardDuty service terms](https://aws.amazon.com/service-terms/#87._Amazon_GuardDuty)
 
 DryLake Guard ranks your AI coding setup before agents touch your repo. Scan MCP servers, agent skills, IDE extensions, secrets, prompt injection risk, supply-chain risk, token bloat, and workspace blast radius.
 
 DryLake is backed by [99VC](https://ninetynine.vc/) and [AWS Startups](https://aws.amazon.com/startups/).
 
-**Free. No credit card. Connect your DryLake account and run a local Guard scan in under 30 seconds.**
+**Membership required for hosted planning and Fix with AI. $10 per month. Bring your own Claude, OpenAI, Databricks, or Hermes key if you want those calls on your account.**
 
 ![DryLake Guard security workflow](https://drylake.xupracorp.com/marketplace/extension/media/guard-security.gif)
 
@@ -20,7 +20,7 @@ DryLake is backed by [99VC](https://ninetynine.vc/) and [AWS Startups](https://a
 
 ## AWS-backed Active Guard
 
-The free scan runs locally first. After the scan, you can choose whether to upload skills and MCP settings to DryLake for AWS-backed Active Guard.
+The workspace scan runs in the editor. Hosted planning, Fix with AI, and cloud analysis require a DryLake membership. After the scan, you can choose whether to upload skills and MCP settings to DryLake for AWS-backed Active Guard.
 
 Paid Guard features include:
 
@@ -47,7 +47,7 @@ DryLake still includes visual planning and handoff orchestration for coding agen
 
 ![DryLake agent control workflow](https://drylake.xupracorp.com/marketplace/extension/media/agent-control.gif)
 
-- **Free AI planning:** Start with free planning, then upgrade when you want Xupra AI Frontier Models.
+- **Paid hosted planning:** Membership uses Claude Sonnet 5.5. Bring your own API key when you want a different provider.
 - **Save tokens and time:** Visual planning cards allow you to use smaller models with better results.
 - **All agents, one planning workflow:** Plan work for Claude Code, Codex, Cursor, Gemini, Hermes, Copilot, Blackbox, Goose, OpenCode, Qwen, Continue, Cline, Aider, Kilo, Auggie, and more.
 - **Skills for every handoff:** Attach reusable skills/profiles for architecture, implementation, review, testing, and debugging.

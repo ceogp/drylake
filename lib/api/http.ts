@@ -65,6 +65,19 @@ export function forbidden(message = "Forbidden") {
   );
 }
 
+export function membershipRequired(message = "DryLake hosted planning requires a paid membership.") {
+  return NextResponse.json(
+    {
+      ok: false,
+      error: {
+        code: "payment_required",
+        message,
+      },
+    },
+    { status: 402 },
+  );
+}
+
 export function notFound(message: string) {
   return NextResponse.json(
     {

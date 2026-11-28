@@ -360,6 +360,46 @@ server {
 NGINX
 fi
 else
+origin_cert="/etc/ssl/certs/drylake.crt"
+origin_key="/etc/ssl/private/drylake.key"
+if [ -f "$origin_cert" ] && [ -f "$origin_key" ]; then
+cat >/etc/nginx/sites-available/xupra-drylake <<NGINX
+server {
+  listen 80 default_server;
+  server_name $server_names;
+
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto http;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+}
+
+server {
+  listen 443 ssl http2 default_server;
+  server_name $server_names;
+
+  ssl_certificate $origin_cert;
+  ssl_certificate_key $origin_key;
+
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+}
+NGINX
+else
 cat >/etc/nginx/sites-available/xupra-drylake <<NGINX
 server {
   listen 80 default_server;
@@ -377,6 +417,7 @@ server {
   }
 }
 NGINX
+fi
 fi
 
 ln -sfn /etc/nginx/sites-available/xupra-drylake /etc/nginx/sites-enabled/xupra-drylake

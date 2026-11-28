@@ -289,10 +289,10 @@ export default async function BillingPage({
             <p className="mt-2 text-sm leading-7 text-stone-700">Status: {billingStatusLabel(subscription?.status)}</p>
             <p className="text-sm leading-7 text-stone-700">
               {isPaid
-                ? "Paid includes hosted workflow, approved upload, Fix with AI, Deep Cloud Analysis, saved reports, and Local Watchdog."
+                ? "Membership includes hosted planning on Claude Sonnet 5.5, Fix with AI, approved upload, Deep Cloud Analysis, saved reports, and Local Watchdog."
                 : isLegacyPro
-                  ? "Legacy Pro includes hosted planning, but not the paid Guard cloud workflow."
-                  : "Free includes local Agent Control, local Guard scan, and local report review. No card is required."}
+                  ? "Legacy Pro includes hosted planning. Renew the membership to keep Guard remediation."
+                  : "Hosted planning and Guard remediation require the $10 monthly membership."}
             </p>
             {statusCopy ? (
               <div className="mt-5 rounded border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm leading-7 text-stone-800">
@@ -308,10 +308,10 @@ export default async function BillingPage({
               {userCanManageBilling && !isPaid && shouldShowUpgradeOption(requiredPlan, "security_pro") ? (
                 <form action={createCheckoutAction}>
                   <input name="organizationId" type="hidden" value={organizationId} />
-                  <input name="plan" type="hidden" value="security_pro" />
+                  <input name="plan" type="hidden" value="pro" />
                   <input name="returnPath" type="hidden" value={checkoutReturnPath} />
                   <button className="tape-button bg-emerald-400 px-5 py-3 text-sm text-zinc-950 hover:bg-emerald-300" type="submit">
-                    {isLegacyPro ? "Upgrade to Paid Guard ($40/mo)" : "Upgrade to Paid ($40/mo)"}
+                    {isLegacyPro ? "Renew membership ($10/mo)" : "Start membership ($10/mo)"}
                   </button>
                 </form>
               ) : null}

@@ -8,9 +8,9 @@ const xupraPortfolio = [
   {
     eyebrow: "Xupra product",
     title: "DryLake",
-    summary: "Agent Control, free local scans, and Guard security review.",
+    summary: "Paid agentic security for the coding agents already in the editor.",
     body:
-      "DryLake gives teams a real operating surface for coding agents: plan the work, scan the local agent/MCP surface, and decide what can safely move into deeper review.",
+      "DryLake reviews MCP servers, agent rules, extensions, secrets, and blast radius, then plans the handoff on a paid membership.",
     href: "/products/drylake",
     primaryLabel: "View product",
     secondaryLabel: "Open app",
@@ -55,7 +55,7 @@ const dryLakeCapabilities = [
   },
   {
     title: "Guard",
-    body: "Local-first agent and MCP security review with approved upload only when deeper analysis is needed.",
+    body: "Membership review of MCP servers, agent rules, extensions, secrets, prompt injection, and blast radius.",
   },
   {
     title: "Guard for Teams",
@@ -324,9 +324,9 @@ export function XupraCorporateHomePage() {
               <span className="block">the agentic era.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-700">
-              <span className="block">Agent Control, free security scans,</span>
+              <span className="block">Paid Guard reviews for coding agents,</span>
               <span className="block">and hosted Know Your Agent verification</span>
-              <span className="block">for agent-to-agent transactions.</span>
+              <span className="block">before agent-to-agent transactions.</span>
             </p>
 
             <div className="mt-8 grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
@@ -362,7 +362,7 @@ export function XupraCorporateHomePage() {
               </h2>
             </div>
             <p className="max-w-3xl text-base leading-8 text-zinc-600 lg:justify-self-end">
-              DryLake secures the operating workflow. KYA Registry verifies the public counterpart. The site navigation should make that hierarchy obvious from every page.
+              DryLake secures the editor workflow. KYA Registry verifies the public counterpart before an agent calls or transacts.
             </p>
           </div>
 
@@ -441,15 +441,15 @@ export function DryLakeProductPage() {
       body: "Plan the work, assign the right agent, and keep every handoff visible before code changes happen.",
     },
     {
-      title: "Free local Guard scan",
-      eyebrow: "Start local",
+      title: "Guard review before agents run",
+      eyebrow: "Agentic security",
       src: "/marketplace/extension/media/guard-security.gif",
       alt: "DryLake Guard security workflow showing local scan progress, report sections, approved upload, Team Baseline, and Continuous Watch",
-      body: "Scan MCP servers, extensions, secrets, and blast radius locally before deciding whether anything needs cloud review.",
+      body: "Scan MCP servers, extensions, secrets, and blast radius before an agent is allowed to change the workspace.",
     },
     {
-      title: "Paid remediation and cloud analysis",
-      eyebrow: "Go deeper",
+      title: "Membership remediation and cloud analysis",
+      eyebrow: "Paid access",
       src: "/marketplace/extension/media/guard-paid-features.gif",
       alt: "DryLake paid security workflow showing Fix with AI, Deep Cloud Analysis, saved reports, team policy, baseline drift, Continuous Watch, and local Watchdog",
       body: "Approve deeper analysis only when the team needs Fix with AI, saved reports, baseline drift, or recurring watch history.",
@@ -467,10 +467,10 @@ export function DryLakeProductPage() {
               Xupra product
             </p>
             <h1 className="mt-5 max-w-4xl font-[family-name:var(--font-heading)] text-5xl font-semibold leading-[1.02] text-zinc-950 sm:text-6xl lg:text-7xl">
-              DryLake is Agent Control and security in one workflow.
+              Security for the agents already in the editor.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-700">
-              The DryLake product page is the Agent Control page: plan the work, run local Guard scans, and approve deeper security review from one operating surface.
+              Plan the work, review the agent surface, and approve remediation from one membership. Hosted models are Claude Sonnet 5.5. There is no free model tier.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href={openAppHref}>Open DryLake</ActionLink>

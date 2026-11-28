@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof Error && error.message === REQUEST_AUTHENTICATION_REQUIRED_ERROR) {
-      return unauthorized("Register free before using DryLake Guard Fix with AI.");
+      return unauthorized("Sign in before using DryLake Guard Fix with AI.");
     }
 
     if (error instanceof Error && error.message === INVALID_EXTENSION_TOKEN_ERROR) {

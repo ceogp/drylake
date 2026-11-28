@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   env: {
     AI_PROVIDER: "openai",
-    OPENAI_MODEL: "gpt-5.5",
-    OPENAI_FREE_MODEL: "gpt-5.4-nano",
-    ANTHROPIC_MODEL: "claude-sonnet-4-6",
-    ANTHROPIC_FREE_MODEL: "claude-haiku-4-5-20251001",
+    OPENAI_MODEL: "gpt-6.2-sol",
+    OPENAI_FREE_MODEL: "gpt-6.2-sol",
+    ANTHROPIC_MODEL: "claude-sonnet-5-5",
+    ANTHROPIC_FREE_MODEL: "claude-haiku-5-5",
   },
   getEntitlementsForOrganization: vi.fn(),
   findOrganization: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { resolveRunbookPlanningAccess } from "@/lib/services/runbook-planning-access";
+import { PaidMembershipRequiredError, resolveRunbookPlanningAccess } from "@/lib/services/runbook-planning-access";
 
 beforeEach(() => {
   mocks.env.AI_PROVIDER = "openai";
@@ -51,7 +51,7 @@ describe("resolveRunbookPlanningAccess", () => {
 
     await expect(resolveRunbookPlanningAccess("org-pro")).resolves.toEqual({
       tier: "foundation",
-      model: "gpt-5.5",
+      model: "gpt-6.2-sol",
     });
   });
 
@@ -65,7 +65,7 @@ describe("resolveRunbookPlanningAccess", () => {
     try {
       await expect(resolveRunbookPlanningAccess("org-pro")).resolves.toEqual({
         tier: "foundation",
-        model: "gpt-5.5",
+        model: "gpt-6.2-sol",
       });
       expect(warnSpy).toHaveBeenCalledWith(
         "[runbook-planning-access] enabling foundation model via paid-tier fallback",
@@ -83,7 +83,7 @@ describe("resolveRunbookPlanningAccess", () => {
     try {
       await expect(resolveRunbookPlanningAccess("org-enterprise")).resolves.toEqual({
         tier: "foundation",
-        model: "gpt-5.5",
+        model: "gpt-6.2-sol",
       });
       expect(warnSpy).toHaveBeenCalledWith(
         "[runbook-planning-access] enabling foundation model via paid-tier fallback",
@@ -94,20 +94,14 @@ describe("resolveRunbookPlanningAccess", () => {
     }
   });
 
-  it("returns nano for free organizations without entitlement", async () => {
-    await expect(resolveRunbookPlanningAccess("org-free")).resolves.toEqual({
-      tier: "nano",
-      model: "gpt-5.4-nano",
-    });
+  it("rejects free organizations without entitlement", async () => {
+    await expect(resolveRunbookPlanningAccess("org-free")).rejects.toBeInstanceOf(PaidMembershipRequiredError);
   });
 
-  it("uses Haiku for free planning and Sonnet for paid planning when Anthropic is active", async () => {
+  it("uses Sonnet 5.5 for paid planning when Anthropic is active", async () => {
     mocks.env.AI_PROVIDER = "anthropic";
 
-    await expect(resolveRunbookPlanningAccess("org-free")).resolves.toEqual({
-      tier: "nano",
-      model: "claude-haiku-4-5-20251001",
-    });
+    await expect(resolveRunbookPlanningAccess("org-free")).rejects.toBeInstanceOf(PaidMembershipRequiredError);
 
     mocks.getEntitlementsForOrganization.mockResolvedValueOnce({
       subscription: { tier: "pro" },
@@ -116,7 +110,7 @@ describe("resolveRunbookPlanningAccess", () => {
 
     await expect(resolveRunbookPlanningAccess("org-pro")).resolves.toEqual({
       tier: "foundation",
-      model: "claude-sonnet-4-6",
+      model: "claude-sonnet-5-5",
     });
   });
 });

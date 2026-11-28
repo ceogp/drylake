@@ -14,25 +14,25 @@ import {
 
 const showcaseItems = [
   {
-    title: "Free local Guard scan",
-    eyebrow: "Start local",
-    description: "Scan MCP servers, extensions, secrets, and blast radius before agents run.",
+    title: "Guard review before agents run",
+    eyebrow: "Agentic security",
+    description: "Scan MCP servers, agent rules, extensions, secrets, and blast radius before agents run.",
     src: "/marketplace/extension/media/guard-security.gif",
     alt: "DryLake Guard security workflow showing local scan progress, report sections, approved upload, Team Baseline, and Continuous Watch",
     tone: "border-emerald-200 bg-emerald-50 text-emerald-800",
   },
   {
-    title: "Paid remediation and cloud analysis",
-    eyebrow: "Go deeper",
-    description: "Unlock Fix with AI, approved upload, Deep Cloud Analysis, saved reports, and Watchdog.",
+    title: "Membership remediation and cloud analysis",
+    eyebrow: "Paid access",
+    description: "Fix with AI, approved upload, Deep Cloud Analysis, saved reports, and Watchdog are included with membership.",
     src: "/marketplace/extension/media/guard-paid-features.gif",
     alt: "DryLake paid security workflow showing Fix with AI, Deep Cloud Analysis, saved reports, team policy, baseline drift, Continuous Watch, and local Watchdog",
     tone: "border-orange-200 bg-orange-50 text-orange-800",
   },
   {
-    title: "Guard for Teams baselines and watch history",
-    eyebrow: "Teams",
-    description: "Share baselines, policy, and recurring watch history across the team when you are ready.",
+    title: "Visible handoffs for every coding agent",
+    eyebrow: "Agent Control",
+    description: "Turn a task into phase cards, assign the agent, and keep the handoff in view before code changes.",
     src: "/marketplace/extension/media/agent-control.gif",
     alt: "DryLake agent control workflow showing phase cards, agent selection, skills, terminal handoffs, and completed outcomes",
     tone: "border-sky-200 bg-sky-50 text-sky-800",
@@ -42,12 +42,12 @@ const showcaseItems = [
 const productLayers = [
   {
     title: "Agent Control",
-    body: "Plan phases, assign the right coding agent, and keep execution handoffs visible.",
+    body: "Plan phases on Claude Sonnet 5.5, assign the coding agent, and keep each handoff visible.",
     accent: "from-orange-500/30 to-orange-500/5 border-orange-400/20",
   },
   {
     title: "Guard",
-    body: "Review local risk first, then approve cloud analysis only when you need it.",
+    body: "Review MCP servers, rules, extensions, secrets, and blast radius before an agent edits the repo.",
     accent: "from-emerald-500/30 to-emerald-500/5 border-emerald-400/20",
   },
   {
@@ -145,7 +145,7 @@ function ProductLayers() {
         <div className="max-w-3xl">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">One product</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
-            One workflow from planning to security review.
+            Paid security for the agents already in the editor.
           </h2>
         </div>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
@@ -167,7 +167,6 @@ function ProductLayers() {
 function HomeExperience({ marketing }: { marketing: boolean }) {
   const appHref = (pathname: string, search = "") =>
     marketing ? getConfiguredAppUrlForPath(pathname, search) : pathname;
-  const primaryHref = appHref("/sign-up", "redirect_url=%2Fskills");
   const pricingHref = appHref("/pricing");
   const guardHref = appHref("/guard");
   const installHref = appHref("/extensions/install");
@@ -182,18 +181,19 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
           <section className="max-w-3xl pt-4">
             <DryLakeLogo className="mb-8 h-20 w-auto sm:h-24" priority tone="dark" />
             <div className="mb-6 flex flex-wrap gap-2">
-              <HeroChip>Free local Guard scan</HeroChip>
-              <HeroChip>Agent control</HeroChip>
-              <HeroChip>Guard for Teams</HeroChip>
+              <HeroChip>Paid access only</HeroChip>
+              <HeroChip>Claude Sonnet 5.5</HeroChip>
+              <HeroChip>Agentic security</HeroChip>
             </div>
             <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] text-zinc-950 sm:text-6xl lg:text-7xl">
-              DryLake has Agent Control and Security in one product.
+              Security for the agents already in your editor.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-zinc-700 sm:text-lg">
-              The planning surface, the security review, and the extension workflow stay in one place.
+              DryLake reviews MCP servers, agent rules, IDE extensions, secrets, and blast radius before Claude, Cursor,
+              Codex, or Copilot change the repo. Hosted planning is a $10 monthly membership.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ActionLink href={primaryHref}>Get started</ActionLink>
+              <ActionLink href={pricingHref}>View membership</ActionLink>
               <ActionLink href={installHref} variant="secondary">
                 Install extension
               </ActionLink>
@@ -227,7 +227,7 @@ export async function generateMetadata(): Promise<Metadata> {
         absolute: "Xupra",
       },
       description:
-        "DryLake and KYA Registry: security for the agentic era. Agent Control, free security scans, and hosted Know Your Agent verification.",
+        "DryLake and KYA Registry: paid security for the agentic era. Guard reviews coding agents before they change the repo.",
     };
   }
 

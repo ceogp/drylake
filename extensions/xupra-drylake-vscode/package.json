@@ -1,8 +1,8 @@
 {
   "name": "drylake",
-  "displayName": "Drylake- Agent Control - Free LLM - Free Security Scans - Opensource LLM",
-  "description": "Scan MCP servers, agent rules, IDE extensions, secrets, prompt injection risk, and workspace blast radius before Claude, Cursor, Codex, or Copilot agents run.",
-  "version": "0.7.8",
+  "displayName": "DryLake: Agentic Security",
+  "description": "Paid agentic security for coding agents. Review MCP servers, agent rules, IDE extensions, secrets, prompt injection, and blast radius before Claude, Cursor, Codex, or Copilot run.",
+  "version": "0.7.9",
   "private": false,
   "publisher": "xupracorp",
   "license": "SEE LICENSE IN LICENSE.txt",
@@ -58,9 +58,9 @@
     "documentation",
     "explain code",
     "find bugs",
-    "free ai",
-    "free copilot",
-    "free llm",
+    "agent security",
+    "mcp security",
+    "prompt injection",
     "gemini",
     "github copilot",
     "golang",
@@ -191,8 +191,8 @@
         },
         "drylake.openai.model": {
           "type": "string",
-          "default": "gpt-5",
-          "description": "OpenAI model used for DryLake planning."
+          "default": "gpt-6.2-sol",
+          "description": "OpenAI model used for DryLake planning. Bring your own API key."
         },
         "drylake.openai.maxOutputTokens": {
           "type": "number",
@@ -213,8 +213,8 @@
         },
         "drylake.claude.model": {
           "type": "string",
-          "default": "claude-sonnet-4-6",
-          "description": "Claude model used for DryLake planning."
+          "default": "claude-sonnet-5-5",
+          "description": "Claude model used for DryLake planning. Bring your own API key."
         },
         "drylake.claude.maxOutputTokens": {
           "type": "number",

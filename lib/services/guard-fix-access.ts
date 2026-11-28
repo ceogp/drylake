@@ -1,10 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { freePlanningModel } from "@/lib/services/ai-model-selection";
+import { foundationPlanningModel } from "@/lib/services/ai-model-selection";
 import { getEntitlementsForOrganization } from "@/lib/services/entitlements";
 
 export type GuardFixAccess = {
   paid: boolean;
-  modelTier: "nano";
+  modelTier: "foundation" | "nano";
   model: string;
 };
 
@@ -19,13 +19,14 @@ export async function resolveGuardFixAccess(organizationId: string): Promise<Gua
 
   const organizationTier = String(organization?.tier ?? "").toLowerCase();
   const paid = Boolean(resolved.canUseFixWithAI) ||
+    organizationTier === "pro" ||
     organizationTier === "security_pro" ||
     organizationTier === "team_security" ||
     organizationTier === "enterprise";
 
   return {
     paid,
-    modelTier: "nano",
-    model: freePlanningModel(),
+    modelTier: paid ? "foundation" : "nano",
+    model: paid ? foundationPlanningModel() : "",
   };
 }

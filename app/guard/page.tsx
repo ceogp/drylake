@@ -86,17 +86,16 @@ export default function GuardPage() {
           <div className="space-y-6">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Guard Security</p>
             <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl lg:text-6xl">
-              Guard is the security pillar inside DryLake.
+              Guard reviews the agent before it edits the repo.
             </h1>
             <p className="max-w-3xl text-lg leading-8 text-zinc-300">
-              DryLake combines Agent Control and Guard in one workflow. Start with a local scan for MCP servers,
-              extensions, prompt-injection risk, secrets, and blast radius. Upgrade to Paid when you want approved
-              upload, Fix with AI, Deep Cloud Analysis, saved reports, or Local Watchdog.
+              Guard checks MCP servers, agent rules, IDE extensions, prompt-injection risk, secrets, and blast radius.
+              Membership includes approved upload, Fix with AI, Deep Cloud Analysis, saved reports, and Local Watchdog.
             </p>
             <div className="flex flex-wrap gap-3">
-              <ActionLink href={installHref} label="Install extension" />
-              <ActionLink href={pricingHref} label="View pricing" variant="secondary" />
-              <ActionLink href={signUpHref} label="Register free" variant="secondary" />
+              <ActionLink href={pricingHref} label="View membership" />
+              <ActionLink href={installHref} label="Install extension" variant="secondary" />
+              <ActionLink href={signUpHref} label="Create account" variant="secondary" />
             </div>
           </div>
 
@@ -105,14 +104,14 @@ export default function GuardPage() {
               <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3">
                 <div>
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                    Local Guard scan
+                    Guard scan
                   </p>
                   <p className="mt-1 text-sm text-zinc-400">
-                    Free workspace security report inside the VS Code extension.
+                    Workspace security report inside the VS Code extension.
                   </p>
                 </div>
                 <span className="rounded border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200">
-                  Free
+                  Membership
                 </span>
               </div>
               <Image

@@ -102,7 +102,7 @@ describe("agent preflight service", () => {
     expect(result.status).toBe("registered");
     expect(result.agent_id).toMatch(/^ag_/);
     expect(result.agent_token).toMatch(/^dlk_trial_/);
-    expect(result.free_credits).toBe(3);
+    expect(result.free_credits).toBe(0);
     expect(mocks.prisma.agentToken.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         externalId: result.agent_id,
@@ -110,7 +110,7 @@ describe("agent preflight service", () => {
         sourceClient: "cursor",
         tokenHash: expect.any(String),
         tokenPrefix: result.agent_token.slice(0, 18),
-        balanceCredits: 3,
+        balanceCredits: 0,
       }),
     });
     expect(mocks.prisma.agentToken.create.mock.calls[0][0].data.tokenHash).not.toBe(result.agent_token);

@@ -980,9 +980,9 @@ describe("Control Room webview", () => {
     expect(html.indexOf('id="planningProviderSelect"')).toBeLessThan(html.indexOf("Build Plan Chat"));
     expect(html.indexOf("Build Plan Chat")).toBeLessThan(html.indexOf('id="chatInput"'));
     expect(html).toContain('<select id="planningProviderSelect"');
-    expect(html).toContain('option value="xupra-nano"');
+    expect(html).not.toContain('option value="xupra-nano"');
     expect(html).toContain('option value="xupra-foundation"');
-    expect(html).toContain("Pro users only");
+    expect(html).toContain("Membership required");
     expect(html).toContain('option value="databricks-api"');
     expect(html).toContain('option value="claude-api"');
     expect(html).toContain('option value="openai-api"');
@@ -991,7 +991,7 @@ describe("Control Room webview", () => {
     expect(html).toContain("Planning Steps");
     expect(html).toContain('class="planning-info-icon"');
     expect(html).toContain('<option value="12">12</option>');
-    expect(html).toContain("Upgrade to Frontier Models");
+    expect(html).toContain("Start membership");
     expect(html).toContain('data-frontier-upgrade');
     expect(html).toContain('data-provider-config-panel');
     expect(html).toContain('data-provider-secret-input');
@@ -1073,7 +1073,7 @@ describe("Control Room webview", () => {
     expect(html).toContain("Cards generated");
   });
 
-  it("renders Claude Haiku planning banner for free users without locking chat", async () => {
+  it("renders a membership banner for unpaid hosted planning without locking chat", async () => {
     const provider = new ControlRoomProvider(
       { readRunbook: async () => null } as never,
       () => ({ id: "xupra-pro-ai", label: "Xupra AI" }),
@@ -1084,11 +1084,12 @@ describe("Control Room webview", () => {
 
     const html = panel?.webview.html ?? "";
 
-    expect(html).toContain("Claude Haiku");
-    expect(html).toContain("Xupra AI - Frontier Models");
-    expect(html).toContain("Free User - Claude Haiku");
-    expect(html).toContain("Free users use Claude Haiku. Choose up to 12 planning steps");
-    expect(html).toContain("Pro users only");
+    expect(html).toContain("Claude Sonnet 5.5");
+    expect(html).toContain("Xupra AI · Claude Sonnet 5.5");
+    expect(html).toContain("Membership required");
+    expect(html).toContain("requires a DryLake membership");
+    expect(html).not.toContain("Claude Haiku");
+    expect(html).not.toContain("Free User");
     expect(html).not.toContain("GPT-5.4 Nano");
     expect(html).not.toMatch(/GPT\s+5\.5/);
     expect(html).not.toMatch(/Claude\s+Opus/);
@@ -1118,10 +1119,10 @@ describe("Control Room webview", () => {
 
     const html = panel?.webview.html ?? "";
 
-    expect(html).not.toContain('class="nano-banner"');
-    expect(html).not.toContain("We are using <strong>Claude Haiku</strong>");
+    expect(html).not.toContain('class="membership-banner"');
+    expect(html).not.toContain("Claude Haiku");
     expect(html).not.toContain("Free planning model");
-    expect(html).toContain("Xupra AI - Frontier Models");
+    expect(html).toContain("Xupra AI · Claude Sonnet 5.5");
   });
 
   it("renders an inline planning skeleton while plan generation is in progress", async () => {

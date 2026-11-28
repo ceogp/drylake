@@ -6,9 +6,9 @@ import { z } from "zod";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { generateAiText } from "@/lib/services/ai-text";
-import { freePlanningModel } from "@/lib/services/ai-model-selection";
+import { foundationPlanningModel } from "@/lib/services/ai-model-selection";
 
-const TRIAL_CREDITS = 3;
+const TRIAL_CREDITS = 0;
 const TRIAL_EXPIRES_IN_HOURS = 72;
 const TRIAL_REGISTRATION_LIMIT_PER_HOUR = 20;
 
@@ -394,7 +394,7 @@ async function generatePreflight(input: PreflightInput): Promise<PreflightOutput
     ].join(" "),
     userPrompt: buildPreflightPrompt(input),
     taskLabel: "agent preflight planning",
-    model: freePlanningModel(),
+    model: foundationPlanningModel(),
     textFormat: {
       type: "json_schema",
       name: "drylake_agent_preflight",
