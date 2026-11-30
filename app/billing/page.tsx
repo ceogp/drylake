@@ -131,11 +131,11 @@ function getPublicTierLabel(tier: string | null | undefined) {
   const normalized = (tier ?? "free").toLowerCase();
 
   if (normalized === "security_pro") {
-    return "Paid";
+    return "Agent ID";
   }
 
   if (normalized === "pro") {
-    return "Legacy Pro";
+    return "Membership";
   }
 
   if (normalized === "team_security" || normalized === "enterprise") {
@@ -289,10 +289,10 @@ export default async function BillingPage({
             <p className="mt-2 text-sm leading-7 text-stone-700">Status: {billingStatusLabel(subscription?.status)}</p>
             <p className="text-sm leading-7 text-stone-700">
               {isPaid
-                ? "Membership includes hosted planning on Claude Sonnet 5.5, Fix with AI, approved upload, Deep Cloud Analysis, saved reports, and Local Watchdog."
+                ? "Membership includes Fix with AI and approved cloud review. Agent ID is $40 a month and saves an owner and approval record for each MCP server."
                 : isLegacyPro
-                  ? "Legacy Pro includes hosted planning. Renew the membership to keep Guard remediation."
-                  : "Hosted planning and Guard remediation require the $10 monthly membership."}
+                  ? "Membership includes hosted planning. Renew it to keep Fix with AI, or move to Agent ID for $40 a month."
+                  : "Fix with AI is $10 a month. Agent ID is $40 a month."}
             </p>
             {statusCopy ? (
               <div className="mt-5 rounded border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm leading-7 text-stone-800">
@@ -305,13 +305,23 @@ export default async function BillingPage({
                   Ask an organization owner or admin to manage billing.
                 </p>
               ) : null}
-              {userCanManageBilling && !isPaid && shouldShowUpgradeOption(requiredPlan, "security_pro") ? (
+              {userCanManageBilling && planRank(organizationTier) < planRank("pro") && shouldShowUpgradeOption(requiredPlan, "pro") ? (
                 <form action={createCheckoutAction}>
                   <input name="organizationId" type="hidden" value={organizationId} />
                   <input name="plan" type="hidden" value="pro" />
                   <input name="returnPath" type="hidden" value={checkoutReturnPath} />
                   <button className="tape-button bg-emerald-400 px-5 py-3 text-sm text-zinc-950 hover:bg-emerald-300" type="submit">
                     {isLegacyPro ? "Renew membership ($10/mo)" : "Start membership ($10/mo)"}
+                  </button>
+                </form>
+              ) : null}
+              {userCanManageBilling && planRank(organizationTier) < planRank("security_pro") && shouldShowUpgradeOption(requiredPlan, "security_pro") ? (
+                <form action={createCheckoutAction}>
+                  <input name="organizationId" type="hidden" value={organizationId} />
+                  <input name="plan" type="hidden" value="security_pro" />
+                  <input name="returnPath" type="hidden" value={checkoutReturnPath} />
+                  <button className="tape-button bg-sky-400 px-5 py-3 text-sm text-zinc-950 hover:bg-sky-300" type="submit">
+                    Start Agent ID ($40/mo)
                   </button>
                 </form>
               ) : null}

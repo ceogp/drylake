@@ -1,8 +1,8 @@
 {
   "name": "drylake",
-  "displayName": "DryLake: Agentic Security",
-  "description": "Paid agentic security for coding agents. Review MCP servers, agent rules, IDE extensions, secrets, prompt injection, and blast radius before Claude, Cursor, Codex, or Copilot run.",
-  "version": "0.7.9",
+  "displayName": "DryLake: Secrets and MCP Security",
+  "description": "Scan MCP servers and secret-like values for prompt injection, leaked keys, and risky tool access before coding agents run.",
+  "version": "0.7.10",
   "private": false,
   "publisher": "xupracorp",
   "license": "SEE LICENSE IN LICENSE.txt",
@@ -240,6 +240,18 @@
           "default": "cursor-agent",
           "description": "Command or full executable path DryLake uses to launch Cursor CLI handoffs."
         },
+        "drylake.audit.interval": {
+          "type": "string",
+          "enum": ["off", "5m", "10m", "30m", "1h"],
+          "default": "1h",
+          "description": "How often DryLake reruns the local secrets and MCP scan and asks Claude or Codex to review the redacted result."
+        },
+        "drylake.audit.agent": {
+          "type": "string",
+          "enum": ["claude", "codex"],
+          "default": "claude",
+          "description": "CLI used for the scheduled redacted audit. DryLake sends the brief only, not secret values."
+        },
         "xupra.baseUrl": {
           "type": "string",
           "default": "https://drylake.xupracorp.com",
@@ -371,11 +383,27 @@
       },
       {
         "command": "drylake.openSecurityDashboard",
-        "title": "DryLake: Open DryLake Guard"
+        "title": "DryLake: Scan Secrets and MCP"
       },
       {
         "command": "drylake.scanAiCodingSetup",
-        "title": "DryLake: Run Guard Scan"
+        "title": "DryLake: Scan MCP and Secrets"
+      },
+      {
+        "command": "drylake.sealSecret",
+        "title": "DryLake: Seal Secret"
+      },
+      {
+        "command": "drylake.runSecurityAudit",
+        "title": "DryLake: Run Secrets Audit"
+      },
+      {
+        "command": "drylake.updateAgentIdentity",
+        "title": "DryLake: Update Agent Identity"
+      },
+      {
+        "command": "drylake.saveAgentIdentity",
+        "title": "DryLake: Save Agent ID Record"
       },
       {
         "command": "drylake.configurePlanningProvider",

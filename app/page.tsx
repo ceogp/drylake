@@ -1,10 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { XupraCorporateHomePage } from "@/app/_components/xupra-public-pages";
 import { DryLakeLogo } from "@/components/drylake-logo";
 import {
   getConfiguredAppUrlForPath,
@@ -14,46 +12,63 @@ import {
 
 const showcaseItems = [
   {
-    title: "Guard review before agents run",
-    eyebrow: "Agentic security",
-    description: "Scan MCP servers, agent rules, extensions, secrets, and blast radius before agents run.",
-    src: "/marketplace/extension/media/guard-security.gif",
-    alt: "DryLake Guard security workflow showing local scan progress, report sections, approved upload, Team Baseline, and Continuous Watch",
+    title: "Scan MCP configs and secret names",
+    eyebrow: "Local scan",
+    description: "DryLake reads MCP servers, skills, and secret-like names before a coding agent runs. The report keeps the name and the path.",
+    src: "/marketplace/extension/media/guard-security.gif?v=20261130b",
+    video: "/marketplace/extension/media/guard-security.mp4?v=20261130b",
+    alt: "DryLake scan of MCP servers and secret names",
     tone: "border-emerald-200 bg-emerald-50 text-emerald-800",
   },
   {
-    title: "Membership remediation and cloud analysis",
-    eyebrow: "Paid access",
-    description: "Fix with AI, approved upload, Deep Cloud Analysis, saved reports, and Watchdog are included with membership.",
-    src: "/marketplace/extension/media/guard-paid-features.gif",
-    alt: "DryLake paid security workflow showing Fix with AI, Deep Cloud Analysis, saved reports, team policy, baseline drift, Continuous Watch, and local Watchdog",
+    title: "Seal the value out of the project",
+    eyebrow: "AES-256-GCM",
+    description: "A sealed secret becomes a placeholder in the file. The value is sealed outside the workspace. RSA is not used.",
+    src: "/marketplace/extension/media/guard-paid-features.gif?v=20261130b",
+    video: "/marketplace/extension/media/guard-paid-features.mp4?v=20261130b",
+    alt: "DryLake seal flow for a workspace secret",
     tone: "border-orange-200 bg-orange-50 text-orange-800",
   },
   {
-    title: "Visible handoffs for every coding agent",
-    eyebrow: "Agent Control",
-    description: "Turn a task into phase cards, assign the agent, and keep the handoff in view before code changes.",
-    src: "/marketplace/extension/media/agent-control.gif",
-    alt: "DryLake agent control workflow showing phase cards, agent selection, skills, terminal handoffs, and completed outcomes",
+    title: "Recheck on your timer",
+    eyebrow: "Your Claude or Codex",
+    description: "Every 5 minutes, 10 minutes, or hour, DryLake runs the scan again and asks the Claude or Codex already on your machine to review the redacted result.",
+    src: "/marketplace/extension/media/agent-control.gif?v=20261130b",
+    video: "/marketplace/extension/media/agent-control.mp4?v=20261130b",
+    alt: "DryLake scheduled security audit",
     tone: "border-sky-200 bg-sky-50 text-sky-800",
+  },
+  {
+    title: "Name the owner of each agent",
+    eyebrow: "Agent ID",
+    description: "Every MCP server DryLake finds gets an owner. A high-risk server waits until you approve it. The $40 plan saves that record.",
+    src: "/marketplace/extension/media/agent-id.gif?v=20261130b",
+    video: "/marketplace/extension/media/agent-id.mp4?v=20261130b",
+    alt: "DryLake Agent ID owner and approval list",
+    tone: "border-violet-200 bg-violet-50 text-violet-800",
   },
 ] as const;
 
 const productLayers = [
   {
-    title: "Agent Control",
-    body: "Plan phases on Claude Sonnet 5.5, assign the coding agent, and keep each handoff visible.",
-    accent: "from-orange-500/30 to-orange-500/5 border-orange-400/20",
-  },
-  {
-    title: "Guard",
-    body: "Review MCP servers, rules, extensions, secrets, and blast radius before an agent edits the repo.",
+    title: "Scan",
+    body: "Find MCP servers, skills, and secret-like names on this machine.",
     accent: "from-emerald-500/30 to-emerald-500/5 border-emerald-400/20",
   },
   {
-    title: "Guard for Teams",
-    body: "Add baseline drift, policy, and watch history when security becomes a shared workflow.",
+    title: "Seal",
+    body: "Move a secret out of the file and seal it with AES-256-GCM.",
+    accent: "from-orange-500/30 to-orange-500/5 border-orange-400/20",
+  },
+  {
+    title: "Scheduled audit",
+    body: "Ask your Claude or Codex, on the interval you set, whether anything new is at risk.",
     accent: "from-sky-500/30 to-sky-500/5 border-sky-400/20",
+  },
+  {
+    title: "Agent ID",
+    body: "Name an owner for each MCP server and approve the high-risk ones. The $40 plan saves the record.",
+    accent: "from-violet-500/30 to-violet-500/5 border-violet-400/20",
   },
 ] as const;
 
@@ -102,7 +117,7 @@ function WorkflowShowcase() {
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
             VS Code + Cursor workflow
           </p>
-          <h2 className="mt-2 text-xl font-semibold text-zinc-950">Agent Control + Guard</h2>
+          <h2 className="mt-2 text-xl font-semibold text-zinc-950">Scan, seal, and recheck</h2>
         </div>
       </div>
 
@@ -120,16 +135,17 @@ function WorkflowShowcase() {
                 <h3 className="mt-3 text-lg font-semibold text-zinc-950">{item.title}</h3>
               </div>
             </div>
-            <Image
-              src={item.src}
-              alt={item.alt}
-              width={1280}
-              height={720}
-              priority
-              unoptimized
-              sizes="100vw"
-              className="aspect-video w-full object-cover object-top transition duration-500 group-hover:scale-[1.01]"
-            />
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={item.src}
+              aria-label={item.alt}
+              className="aspect-video w-full bg-[#080b0a] object-cover object-top"
+            >
+              <source src={item.video} type="video/mp4" />
+            </video>
             <p className="px-4 py-4 text-sm leading-7 text-zinc-600">{item.description}</p>
           </article>
         ))}
@@ -145,10 +161,10 @@ function ProductLayers() {
         <div className="max-w-3xl">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">One product</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
-            Paid security for the agents already in the editor.
+            One product. Scan the agent setup, then keep the secrets out of it.
           </h2>
         </div>
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {productLayers.map((item) => (
             <article
               key={item.title}
@@ -181,16 +197,16 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
           <section className="max-w-3xl pt-4">
             <DryLakeLogo className="mb-8 h-20 w-auto sm:h-24" priority tone="dark" />
             <div className="mb-6 flex flex-wrap gap-2">
-              <HeroChip>Paid access only</HeroChip>
-              <HeroChip>Claude Sonnet 5.5</HeroChip>
-              <HeroChip>Agentic security</HeroChip>
+              <HeroChip>Local scan</HeroChip>
+              <HeroChip>AES-256-GCM</HeroChip>
+              <HeroChip>$10 or $40</HeroChip>
             </div>
             <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] text-zinc-950 sm:text-6xl lg:text-7xl">
-              Security for the agents already in your editor.
+              Secrets and MCP security for coding agents.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-zinc-700 sm:text-lg">
-              DryLake reviews MCP servers, agent rules, IDE extensions, secrets, and blast radius before Claude, Cursor,
-              Codex, or Copilot change the repo. Hosted planning is a $10 monthly membership.
+              DryLake scans MCP configs and secret-like names on your machine, seals the values out of the project, and
+              asks your Claude or Codex on a timer whether anything new leaked. Fix with AI is $10 a month. Agent ID is $40 a month and names an owner for each MCP server.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href={pricingHref}>View membership</ActionLink>
@@ -216,22 +232,13 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const requestHeaders = await headers();
-  const requestHost = normalizeHost(
-    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host"),
-  );
-
-  if (isConfiguredMarketingHost(requestHost)) {
-    return {
-      title: {
-        absolute: "Xupra",
-      },
-      description:
-        "DryLake and KYA Registry: paid security for the agentic era. Guard reviews coding agents before they change the repo.",
-    };
-  }
-
-  return {};
+  return {
+    title: {
+      absolute: "DryLake",
+    },
+    description:
+      "DryLake scans MCP servers and secrets, seals values with AES-256-GCM, and rechecks on a timer with your Claude or Codex.",
+  };
 }
 
 export default async function Home() {
@@ -240,9 +247,5 @@ export default async function Home() {
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host"),
   );
 
-  if (isConfiguredMarketingHost(requestHost)) {
-    return <XupraCorporateHomePage />;
-  }
-
-  return <HomeExperience marketing={false} />;
+  return <HomeExperience marketing={isConfiguredMarketingHost(requestHost)} />;
 }

@@ -186,24 +186,19 @@ function buildProducts(appOrigin: string, marketingOrigin: string): ProductMenu[
     {
       title: "DryLake",
       href: hrefFor(marketingOrigin, "/products/drylake"),
-      tagline: "Agent Control, local security scans, Guard reports, and team posture.",
-      signal: "Plan. Scan. Control.",
+      tagline: "Scan MCP configs and secrets, seal the values, and recheck on a timer.",
+      signal: "Scan. Seal. Recheck.",
       accent: "drylake",
       links: [
         {
           label: "Overview",
-          href: hrefFor(marketingOrigin, "/products/drylake"),
-          description: "The DryLake product page.",
+          href: hrefFor(marketingOrigin, "/"),
+          description: "Secrets and MCP security for coding agents.",
         },
         {
-          label: "Agent Control",
-          href: hrefFor(appOrigin, "/"),
-          description: "Plan phases and run agent handoffs.",
-        },
-        {
-          label: "Guard",
+          label: "Security scan",
           href: hrefFor(appOrigin, "/guard"),
-          description: "Free local scan and AWS-backed review.",
+          description: "Local scan of MCP servers and secret names.",
         },
         {
           label: "Install Extension",
@@ -213,36 +208,7 @@ function buildProducts(appOrigin: string, marketingOrigin: string): ProductMenu[
         {
           label: "Pricing",
           href: hrefFor(appOrigin, "/pricing"),
-          description: "DryLake billing is separate from KYA.",
-        },
-      ],
-    },
-    {
-      title: "KYA Registry",
-      href: hrefFor(marketingOrigin, "/kya-registry"),
-      tagline: "Hosted Know Your Agent certificates and online verification.",
-      signal: "Certify. Publish. Verify.",
-      accent: "kya",
-      links: [
-        {
-          label: "Overview",
-          href: hrefFor(marketingOrigin, "/kya-registry"),
-          description: "What KYA Registry offers.",
-        },
-        {
-          label: "Standards",
-          href: hrefFor(marketingOrigin, "/kya-registry/standards"),
-          description: "Review criteria and certificate rules.",
-        },
-        {
-          label: "Sample Certificate",
-          href: hrefFor(marketingOrigin, "/kya-registry/sample-certificate"),
-          description: "Hosted verification credential model.",
-        },
-        {
-          label: "Contact",
-          href: "mailto:registry@xupracorp.com",
-          description: "Start a registry conversation.",
+          description: "$10 or $40 a month. Agent ID is the $40 plan.",
         },
       ],
     },

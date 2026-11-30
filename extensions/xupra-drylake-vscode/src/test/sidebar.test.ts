@@ -69,18 +69,17 @@ describe("sidebar reshape", () => {
     expect(html).not.toContain('<details class="disclosure nested" open');
   });
 
-  it("shows the Control Room as the first plan action and demotes legacy actions into Advanced", () => {
+  it("shows the secrets and MCP scan as the first action and demotes legacy actions into Advanced", () => {
     const html = sidebarHtml();
     const renderBuildSession = html.slice(html.indexOf("function renderBuildSession"), html.indexOf("function formatPlatform"));
-    const noSessionBranch = renderBuildSession.slice(renderBuildSession.indexOf("No active plan"), renderBuildSession.indexOf("const sessionName"));
+    const noSessionBranch = renderBuildSession.slice(renderBuildSession.indexOf("Scan this workspace"), renderBuildSession.indexOf("const sessionName"));
 
-    expect(html).toContain("No active plan");
+    expect(html).toContain("Scan this workspace");
     expect(html).toContain('data-action="openControlRoom"');
-    expect(html).toContain("Open Control Room");
+    expect(html).toContain("Open saved plan");
     expect(html).toContain('data-action="openSecurityDashboard"');
-    expect(html).toContain("Open DryLake Guard");
-    expect(html).toContain("DryLake Guard");
-    expect(noSessionBranch.indexOf('data-action="openControlRoom"')).toBeGreaterThan(-1);
+    expect(html).toContain("Scan MCP and secrets");
+    expect(noSessionBranch).not.toContain('data-action="openControlRoom"');
     expect(noSessionBranch.indexOf('data-action="openSecurityDashboard"')).toBeGreaterThan(-1);
     expect(html).toContain('data-action="newSession"');
     expect(html).toContain('data-action="archiveCurrentPlan"');

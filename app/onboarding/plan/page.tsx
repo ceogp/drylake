@@ -39,12 +39,13 @@ export default async function OnboardingPlanPage({
     redirect(`/onboarding/profile?returnTo=${encodeURIComponent(returnTo)}`);
   }
 
-  const { entitlements } = await getEntitlementsForOrganization(context.organization.id, { userId: context.user.id });
+  const { entitlements, resolved } = await getEntitlementsForOrganization(context.organization.id, { userId: context.user.id });
   const paidActive =
     Boolean(entitlements.canUseFixWithAI) ||
     Boolean(entitlements.canUseApprovedUpload) ||
     Boolean(entitlements.canUseDeepCloudAnalysis) ||
     Boolean(entitlements.canUseLocalWatchdog);
+  const agentIdActive = resolved.plan === "security_pro" || resolved.plan === "team_security" || resolved.plan === "enterprise";
   const continueHref = returnTo;
 
   return (
@@ -55,37 +56,64 @@ export default async function OnboardingPlanPage({
             Membership
           </p>
           <h1 className="mt-4 font-[family-name:var(--font-heading)] text-5xl font-semibold leading-tight text-zinc-50">
-            Start DryLake for $10 a month.
+            Choose $10 or $40 a month.
           </h1>
           <p className="mt-4 text-lg leading-8 text-zinc-300">
-            Hosted planning uses Claude Sonnet 5.5. Guard remediation, approved upload, and saved reports are included.
-            There is no free model tier.
+            Membership is Fix with AI. Agent ID adds a named owner and an approval record for each MCP server.
+            Hosted planning uses Claude Sonnet 5.5.
           </p>
         </header>
 
-        <article className="rounded-2xl border border-emerald-400/50 bg-zinc-950 p-8 shadow-2xl shadow-emerald-900/20">
-          <div className="grid gap-3 text-sm text-zinc-300">
-            <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Claude Sonnet 5.5 hosted planning</div>
-            <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Guard review and Fix with AI</div>
-            <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Deep Cloud Analysis, saved reports, and Watchdog</div>
-          </div>
-          <div className="mt-8">
-            {paidActive ? (
-              <Link className="inline-flex rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300" href={continueHref}>
-                Membership is active
-              </Link>
-            ) : (
-              <form action={createCheckoutAction}>
-                <input name="organizationId" type="hidden" value={context.organization.id} />
-                <input name="plan" type="hidden" value="pro" />
-                <input name="returnPath" type="hidden" value={returnTo} />
-                <button className="inline-flex rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300" type="submit">
-                  Continue to checkout
-                </button>
-              </form>
-            )}
-          </div>
-        </article>
+        <div className="grid gap-6 md:grid-cols-2">
+          <article className="rounded-2xl border border-emerald-400/50 bg-zinc-950 p-8 shadow-2xl shadow-emerald-900/20">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">$10 / month</p>
+            <h2 className="mt-3 text-2xl font-semibold text-zinc-50">Membership</h2>
+            <div className="mt-4 grid gap-3 text-sm text-zinc-300">
+              <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Fix with AI</div>
+              <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Approved cloud review and saved reports</div>
+            </div>
+            <div className="mt-8">
+              {paidActive ? (
+                <Link className="inline-flex rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300" href={continueHref}>
+                  Membership is active
+                </Link>
+              ) : (
+                <form action={createCheckoutAction}>
+                  <input name="organizationId" type="hidden" value={context.organization.id} />
+                  <input name="plan" type="hidden" value="pro" />
+                  <input name="returnPath" type="hidden" value={returnTo} />
+                  <button className="inline-flex rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300" type="submit">
+                    Continue for $10
+                  </button>
+                </form>
+              )}
+            </div>
+          </article>
+          <article className="rounded-2xl border border-sky-400/50 bg-zinc-950 p-8 shadow-2xl shadow-sky-900/20">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">$40 / month</p>
+            <h2 className="mt-3 text-2xl font-semibold text-zinc-50">Agent ID</h2>
+            <div className="mt-4 grid gap-3 text-sm text-zinc-300">
+              <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Everything in membership</div>
+              <div className="rounded border border-zinc-800 bg-[#111414] px-4 py-3">Owner and approval record for each MCP server</div>
+            </div>
+            <div className="mt-8">
+              {agentIdActive ? (
+                <Link className="inline-flex rounded-md bg-sky-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-sky-300" href={continueHref}>
+                  Agent ID is active
+                </Link>
+              ) : (
+                <form action={createCheckoutAction}>
+                  <input name="organizationId" type="hidden" value={context.organization.id} />
+                  <input name="plan" type="hidden" value="security_pro" />
+                  <input name="returnPath" type="hidden" value={returnTo} />
+                  <button className="inline-flex rounded-md bg-sky-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-sky-300" type="submit">
+                    Continue for $40
+                  </button>
+                </form>
+              )}
+            </div>
+          </article>
+        </div>
       </section>
     </main>
   );

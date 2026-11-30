@@ -17,6 +17,15 @@ import type { DryLakeProviderId } from "../ai/DryLakeAiProvider";
 import type { ConnectionState } from "../types/package";
 import type { ApplicationBuildRunbook, XuMode, XuPhase, XuStepStatus } from "../xu/types";
 import type { PendingPlanChangeSet } from "../xu/pendingPlanChanges";
+import {
+  agentIdentityKey,
+  buildAgentRegistry,
+  defaultAgentIdentityDir,
+  hasAgentIdentityPlan,
+  readStoredAgentIdentity,
+  writeAgentIdentityRecord,
+  type StoredAgentIdentity,
+} from "../services/agentIdentity";
 import { collectGuardUploadArtifacts, renderSafeDeveloperSummary, runSecurityScan, writeSecurityScanReports } from "../services/securityScanner";
 import type { GuardReportPaths, GuardScanResult, GuardSeverity } from "../services/securityScanner";
 import type { ApiClient, CloudAnalysisPayload, GuardFixPlan, GuardFixPlanPayload, GuardScanUploadArtifact, GuardScanUploadPayload } from "../services/apiClient";
@@ -178,7 +187,11 @@ function billingCommandArgs(args: { required?: string; source?: string; returnPa
 }
 
 function controlRoomViewFrom(value: unknown): ControlRoomView {
-  return value === "kanban" || value === "security" ? value : "pipeline";
+  if (value === "kanban" || value === "pipeline" || value === "security") {
+    return value;
+  }
+
+  return "security";
 }
 
 function modeFrom(value: unknown): XuMode {
@@ -229,6 +242,8 @@ function guardScanUploadPayload(
   scan: GuardScanResult,
   consentMode: GuardScanUploadPayload["consentMode"],
   artifacts: GuardScanUploadArtifact[] = [],
+  identity: Record<string, StoredAgentIdentity> = {},
+  includeIdentity = false,
 ): GuardScanUploadPayload {
   return {
     workspaceHash: workspaceHash(),
@@ -255,17 +270,21 @@ function guardScanUploadPayload(
         capabilityTags: limited(extension.capabilityTags, 40),
         riskFlags: limited(extension.riskFlags, 40),
       })),
-      mcpServers: scan.mcpServers.map((server) => ({
-        configPath: server.configPath,
-        name: server.name,
-        command: server.command,
-        args: limited(server.args, 40),
-        envKeys: limited(server.envKeys, 40),
-        capabilities: limited(server.capabilities, 40),
-        riskFlags: limited(server.riskFlags, 40),
-        severity: server.severity,
-        blastRadius: server.blastRadius,
-      })),
+      mcpServers: scan.mcpServers.map((server) => {
+        const saved = includeIdentity ? identity[agentIdentityKey(server.name, server.configPath)] : undefined;
+        return {
+          configPath: server.configPath,
+          name: server.name,
+          command: server.command,
+          args: limited(server.args, 40),
+          envKeys: limited(server.envKeys, 40),
+          capabilities: limited(server.capabilities, 40),
+          riskFlags: limited(server.riskFlags, 40),
+          severity: server.severity,
+          blastRadius: server.blastRadius,
+          ...(saved ? { owner: saved.owner, approval: saved.approved ? "approved" : "owned" } : {}),
+        };
+      }),
       workspaceSurface: {
         deploymentFiles: limited(scan.workspaceSurface.deploymentFiles, 100),
         iacFiles: limited(scan.workspaceSurface.iacFiles, 100),
@@ -769,15 +788,15 @@ function renderGuardPaidUpsell(visible: boolean) {
   return `<section class="security-upsell" aria-label="DryLake Guard paid features">
     <div>
       <div class="security-eyebrow">Paid</div>
-      <h3>AWS-backed Active Guard</h3>
-      <p>Upgrade to use DryLake Guard as an active security layer for agentic IDE setups.</p>
+      <h3>Fix with AI</h3>
+      <p>A membership turns a redacted MCP or secret finding into a remediation plan. The scan itself stays on this machine.</p>
     </div>
     <ul>${paidFeatures.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul>
     <button type="button" data-command="xupra.openBilling"${billingCommandArgs({
       required: "security_pro",
       source: "extension",
       returnPath: "/app",
-    })}>Upgrade for Guard</button>
+    })}>Start membership</button>
   </section>`;
 }
 
@@ -915,22 +934,23 @@ function renderSecurityEmptyState(loading: boolean, paidUpsellVisible: boolean) 
   return `<section class="security-panel" aria-label="DryLake Guard security scan">
     <div class="security-hero">
       <div>
-        <div class="security-eyebrow">DryLake Guard</div>
-        <h2>Agentic Security Posture</h2>
-        <p>Map this IDE's agentic setup: installed extensions, agent files, skills, MCP servers, env references, deploy surfaces, and connected-tool blast radius.</p>
+        <div class="security-eyebrow">DryLake</div>
+        <h2>Secrets and MCP</h2>
+        <p>Scan MCP server configs and secret-like values before a coding agent runs. The scan stays on this machine and does not store secret values.</p>
       </div>
       <div class="security-actions">
-        <button type="button" data-command="drylake.runSecurityScan"${loading ? " disabled" : ""}>${loading ? "Scanning..." : "Run Guard Scan"}</button>
+        <button type="button" data-command="drylake.runSecurityScan"${loading ? " disabled" : ""}>${loading ? "Scanning..." : "Scan MCP and secrets"}</button>
+        <button type="button" class="secondary" data-command="drylake.runSecurityAudit">Run secrets audit</button>
       </div>
     </div>
     ${renderGuardPaidUpsell(paidUpsellVisible)}
     ${loading ? renderSecurityScanInProgress() : ""}
     <div class="security-flow">
-      <div><strong>1</strong><span>Register, then scan local IDE and workspace metadata</span></div>
-      <div><strong>2</strong><span>Review inferred extension and MCP access</span></div>
-      <div><strong>3</strong><span>Open the local report or copy a redacted summary</span></div>
+      <div><strong>1</strong><span>Scan MCP configs for VS Code, Cursor, and Claude</span></div>
+      <div><strong>2</strong><span>Flag leaked key names, unpinned servers, and broad tool access</span></div>
+      <div><strong>3</strong><span>Copy a redacted summary. Secret values stay off the report</span></div>
     </div>
-    <div class="security-note">Extension access is inferred from installed extension manifests, activation events, commands, contribution points, and local MCP/config files. VS Code does not expose a complete runtime permission list for third-party extensions.</div>
+    <div class="security-note">The scan reads MCP config files and looks for secret-like names and token patterns. It records the name and location, not the secret value.</div>
   </section>`;
 }
 
@@ -1017,16 +1037,48 @@ function renderMcpRows(scan: GuardScanResult) {
   </div>`).join("");
 }
 
+function renderAgentIdentityRows(scan: GuardScanResult, identity: Record<string, StoredAgentIdentity>) {
+  const rows = buildAgentRegistry(scan.mcpServers, identity);
+  if (rows.length === 0) {
+    return `<div class="security-empty-line">No MCP servers were found to name. Run a scan after an agent config is added.</div>`;
+  }
+  return rows.slice(0, 12).map((row) => {
+    const ownArgs = ` data-command-args="${escapeHtml(JSON.stringify({ name: row.name, configPath: row.configPath, action: "own" }))}"`;
+    const approveArgs = ` data-command-args="${escapeHtml(JSON.stringify({ name: row.name, configPath: row.configPath, action: "approve" }))}"`;
+    const status = row.approval === "approved" ? "Approved" : row.approval === "owned" ? "Owned" : "Unassigned";
+    const approveButton = row.needsApproval && row.approval !== "approved"
+      ? `<button type="button" data-command="drylake.updateAgentIdentity"${approveArgs}>Approve</button>`
+      : "";
+    return `<div class="security-connection-row ${row.needsApproval ? "high" : "medium"}">
+      <strong>${escapeHtml(row.name)}</strong>
+      <span>${escapeHtml(status)} · ${escapeHtml(row.owner)} · ${escapeHtml(row.risk)}</span>
+      <small>${escapeHtml(row.configPath)}</small>
+      <button type="button" data-command="drylake.updateAgentIdentity"${ownArgs}>I own this</button>
+      ${approveButton}
+    </div>`;
+  }).join("");
+}
+
 function renderSecretRows(scan: GuardScanResult) {
   if (scan.secrets.length === 0) {
     return `<div class="security-empty-line">No secret-like workspace references were detected. Values are never stored.</div>`;
   }
 
-  return scan.secrets.slice(0, 14).map((secret) => `<div class="security-connection-row ${escapeHtml(secret.severity)}">
+  return scan.secrets.slice(0, 14).map((secret) => {
+    const canSeal = Boolean(secret.variableName && secret.line);
+    const sealArgs = canSeal
+      ? ` data-command-args="${escapeHtml(JSON.stringify({ path: secret.path, line: secret.line, variableName: secret.variableName }))}"`
+      : "";
+    const sealButton = canSeal
+      ? `<button type="button" data-command="drylake.sealSecret"${sealArgs}>Seal</button>`
+      : "";
+    return `<div class="security-connection-row ${escapeHtml(secret.severity)}">
     <strong>${escapeHtml(secret.type)}</strong>
     <span>${escapeHtml(secret.variableName ?? "pattern match")}</span>
     <small>${escapeHtml(secret.path)}${secret.line ? `:${escapeHtml(secret.line)}` : ""}</small>
-  </div>`).join("");
+    ${sealButton}
+  </div>`;
+  }).join("");
 }
 
 function renderWorkspaceSurfaceRows(scan: GuardScanResult) {
@@ -1085,6 +1137,7 @@ function renderSecurityPanel(
     fixStatus: GuardFixStatus;
     fixPlan: GuardFixPlan | null;
     fixError?: string;
+    agentIdentity: Record<string, StoredAgentIdentity>;
   },
 ) {
   if (!scan) {
@@ -1103,12 +1156,15 @@ function renderSecurityPanel(
   return `<section class="security-panel" aria-label="DryLake Guard security scan">
     <div class="security-hero">
       <div>
-        <div class="security-eyebrow">DryLake Guard</div>
+        <div class="security-eyebrow">Secrets and MCP</div>
         <h2>Safe Developer Rank: ${escapeHtml(scan.rank)} - ${escapeHtml(scan.score)}/100</h2>
         <p>${topFinding ? escapeHtml(topFinding.title) : "No critical findings in the local scan."}</p>
       </div>
       <div class="security-actions">
-        <button type="button" data-command="drylake.runSecurityScan"${loading ? " disabled" : ""}>${loading ? "Scanning..." : "Run Guard Scan"}</button>
+        <button type="button" data-command="drylake.runSecurityScan"${loading ? " disabled" : ""}>${loading ? "Scanning..." : "Scan MCP and secrets"}</button>
+        <button type="button" class="secondary" data-command="drylake.sealSecret">Seal secret</button>
+        <button type="button" class="secondary" data-command="drylake.runSecurityAudit">Run secrets audit</button>
+        <button type="button" class="secondary" data-command="drylake.saveAgentIdentity">Save Agent ID</button>
         <button type="button" class="secondary" data-command="drylake.openSecurityReport">Open Report</button>
         <button type="button" class="secondary" data-command="drylake.copySecuritySummary">Copy Summary</button>
         <button type="button" class="secondary paid" data-command="drylake.guardFixWithAi"${fixButtonDisabled}>${escapeHtml(fixButtonLabel)}</button>
@@ -1124,44 +1180,37 @@ function renderSecurityPanel(
         <small>${escapeHtml(scan.rank)}</small>
       </div>
       <div class="security-metrics">
-        ${renderSummaryMetric("Agent files", scan.summary.agentFiles)}
-        ${renderSummaryMetric("Extensions", scan.summary.extensions)}
-        ${renderSummaryMetric("Active extensions", scan.summary.activeExtensions)}
-        ${renderSummaryMetric("MCP servers", scan.summary.mcpServers)}
+        ${renderSummaryMetric("MCP servers", scan.summary.mcpServers, scan.summary.mcpServers ? "caution" : "good")}
+        ${renderSummaryMetric("Secret references", scan.secrets.length, scan.secrets.length ? "warn" : "good")}
         ${renderSummaryMetric("High-impact paths", scan.summary.highImpactConnections, scan.summary.highImpactConnections ? "warn" : "")}
-        ${renderSummaryMetric("Risky files", scan.summary.riskyFiles)}
-        ${renderSummaryMetric("Workspace surface", scan.summary.workspaceSurface)}
         ${renderSummaryMetric("Findings", scan.summary.findings, scan.summary.critical || scan.summary.high ? "warn" : "")}
       </div>
     </div>
     <div class="security-category-row">
       ${renderSecurityScoreMetric("MCP Risk", scan.categoryScores.mcpRisk)}
-      ${renderSecurityScoreMetric("Agent Reliability", scan.categoryScores.agentReliability)}
       ${renderSecurityScoreMetric("Secret Hygiene", scan.categoryScores.secretHygiene)}
-      ${renderSecurityScoreMetric("IDE Bloat", scan.categoryScores.ideBloat)}
-      ${renderSecurityScoreMetric("Token Waste", scan.categoryScores.tokenWaste)}
-      ${renderSecurityScoreMetric("Blast Radius", scan.categoryScores.blastRadius)}
     </div>
     <div class="security-grid">
+      <section class="security-section">
+        <h3>Agent ID</h3>
+        <p>Each MCP server has an owner. A high-risk server waits until you approve it. The $40 plan saves this record with the scan.</p>
+        ${renderAgentIdentityRows(scan, options.agentIdentity)}
+      </section>
+      <section class="security-section">
+        <h3>MCP servers</h3>
+        ${renderMcpRows(scan)}
+      </section>
+      <section class="security-section">
+        <h3>Secrets</h3>
+        ${renderSecretRows(scan)}
+      </section>
       <section class="security-section">
         <h3>Top Findings</h3>
         ${renderFindingRows({ ...scan, findings: sortedFindings })}
       </section>
       <section class="security-section">
-        <h3>Agentic Connection Map</h3>
-        ${renderConnectionMapRows(scan)}
-      </section>
-      <section class="security-section">
         <h3>Extension Access Review</h3>
         ${renderExtensionRows(scan)}
-      </section>
-      <section class="security-section">
-        <h3>MCP And Tool Access</h3>
-        ${renderMcpRows(scan)}
-      </section>
-      <section class="security-section">
-        <h3>Secrets And Env References</h3>
-        ${renderSecretRows(scan)}
       </section>
       <section class="security-section">
         <h3>Deploy / CI / Workspace Surface</h3>
@@ -1662,7 +1711,13 @@ export class ControlRoomProvider {
             );
           }
 
-          const result = await this.apiClient.recordGuardScan(guardScanUploadPayload(this.securityScan, "baseline_upload", artifacts));
+          const result = await this.apiClient.recordGuardScan(guardScanUploadPayload(
+            this.securityScan,
+            "baseline_upload",
+            artifacts,
+            this.agentIdentityState(),
+            this.includeAgentIdentity(),
+          ));
           const baseline = await this.apiClient.markGuardScanBaseline(result.guardScan.id);
           this.lastGuardScanId = result.guardScan.id;
           this.guardUploadStatus = "uploaded";
@@ -2005,7 +2060,13 @@ export class ControlRoomProvider {
     }
 
     try {
-      const result = await this.apiClient.recordGuardScan(guardScanUploadPayload(this.securityScan, "local"));
+      const result = await this.apiClient.recordGuardScan(guardScanUploadPayload(
+        this.securityScan,
+        "local",
+        [],
+        this.agentIdentityState(),
+        this.includeAgentIdentity(),
+      ));
       this.lastGuardScanId = result.guardScan.id;
       const connection = this.readConnection();
 
@@ -2030,6 +2091,34 @@ export class ControlRoomProvider {
         }`,
       );
     }
+  }
+
+  private agentIdentityState() {
+    return readStoredAgentIdentity(this.context?.workspaceState.get("drylake.agentIdentity"));
+  }
+
+  private includeAgentIdentity() {
+    return hasAgentIdentityPlan(this.readConnection().organizationTier);
+  }
+
+  async saveAgentIdentity() {
+    if (!this.includeAgentIdentity()) {
+      await vscode.commands.executeCommand("xupra.openBilling", {
+        required: "security_pro",
+        source: "extension",
+        returnPath: "/billing",
+      });
+      return;
+    }
+    if (!this.securityScan) {
+      void vscode.window.showWarningMessage("Scan MCP and secrets before saving the Agent ID record.");
+      return;
+    }
+    const rows = buildAgentRegistry(this.securityScan.mcpServers, this.agentIdentityState());
+    const hash = workspaceHash() ?? "workspace";
+    writeAgentIdentityRecord(defaultAgentIdentityDir(), hash, rows);
+    await this.recordGuardScanMetadata();
+    void vscode.window.showInformationMessage("Agent ID record saved. Owners and approvals are included. Secret values are not.");
   }
 
   private chatCollapsed(): boolean {
@@ -2059,6 +2148,7 @@ export class ControlRoomProvider {
         fixStatus: this.guardFixStatus,
         fixPlan: this.guardFixPlan,
         fixError: this.guardFixError,
+        agentIdentity: this.agentIdentityState(),
       })
       : runbook
       ? (view === "kanban"
@@ -2069,11 +2159,11 @@ export class ControlRoomProvider {
         : renderKanbanEmptyState();
     const executionToggle = renderExecutionModeToggle(runbook);
     const runNextButton = runbook?.phases.length ? '<button class="secondary" data-command="drylake.runNextPhase">Run Next Phase</button>' : "";
-    const headerTitle = isSecurityView ? "Security" : "Agent Control";
-    const headerSubtitle = "DryLake Control Plane";
+    const headerTitle = isSecurityView ? "Secrets and MCP" : "Agent Control";
+    const headerSubtitle = isSecurityView ? "DryLake" : "DryLake Control Plane";
     const controlRoomTabs = isSecurityView
       ? `<div class="toggle-group compact" role="tablist" aria-label="Security section">
-          <button class="toggle-btn active" type="button" aria-current="page">DryLake Security Scan</button>
+          <button class="toggle-btn active" type="button" aria-current="page">MCP and secrets</button>
         </div>`
       : `<div class="toggle-group compact" role="tablist" aria-label="Agent Control section">
           <button class="toggle-btn${view === "pipeline" ? " active" : ""}" data-view="pipeline">Pipeline</button>
@@ -2332,8 +2422,8 @@ export class ControlRoomProvider {
     .security-score.operator { border-color: rgba(251, 146, 60, 0.62); }
     .security-score.operator small { color: var(--drylake-orange); }
     .security-score.guardian, .security-score.sentinel { border-color: rgba(52, 211, 153, 0.6); }
-    .security-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .security-category-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .security-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .security-category-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .security-metric { display: grid; gap: 5px; min-height: 70px; padding: 12px; border: 1px solid var(--drylake-line); border-radius: 6px; background: var(--drylake-panel); }
     .security-metric strong { color: var(--drylake-text); font-size: 22px; line-height: 1; }
     .security-metric.warn { border-color: rgba(248, 113, 113, 0.55); }
@@ -2377,18 +2467,18 @@ export class ControlRoomProvider {
         <div class="eyebrow">${escapeHtml(headerSubtitle)}</div>
         <h1>${escapeHtml(headerTitle)}</h1>
         </div>
-        ${isSecurityView ? '<span class="guard-header-pill">AWS-backed Active Guard</span>' : ""}
+        ${isSecurityView ? '<span class="guard-header-pill">Local scan</span>' : ""}
       </div>
-      <div class="product-tabs" role="tablist" aria-label="DryLake product surface">
-        <button class="product-tab${isSecurityView ? "" : " active"}" data-product-view="control-room" type="button">
+      ${isSecurityView ? "" : `<div class="product-tabs" role="tablist" aria-label="DryLake product surface">
+        <button class="product-tab active" data-product-view="control-room" type="button">
           <strong>Agent Control</strong>
           <span>Plan and run agent handoffs</span>
         </button>
-        <button class="product-tab${isSecurityView ? " active" : ""}" data-product-view="guard" type="button">
-          <strong>Security</strong>
-          <span>Guard agentic posture</span>
+        <button class="product-tab" data-product-view="guard" type="button">
+          <strong>Secrets and MCP</strong>
+          <span>Scan servers and leaked keys</span>
         </button>
-      </div>
+      </div>`}
       <div class="secondary-tabs">
         ${controlRoomTabs}
         ${controlRoomActions}

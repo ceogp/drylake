@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.10
+
+### Secrets and MCP
+
+- The extension opens on a local secrets and MCP scan. MCP servers and secret references are the first results.
+- Marketplace name is DryLake: Secrets and MCP Security.
+- Saved plans can still be opened. The Kanban and pipeline stay off the default screen.
+
 ## 0.7.9
 
 ### Paid agentic security

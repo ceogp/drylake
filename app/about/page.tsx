@@ -6,17 +6,17 @@ import { getConfiguredAppOrigin, getConfiguredAppUrlForPath } from "@/lib/site-h
 export const metadata: Metadata = {
   title: "About DryLake",
   description:
-    "DryLake combines agent control and Guard security so teams can plan, review, and execute AI coding work with clearer operational boundaries.",
+    "DryLake scans MCP configs and secrets, seals values with AES-256-GCM, and rechecks on a timer.",
 };
 
 const principles = [
   [
     "Why DryLake exists",
-    "Teams using coding agents need more than prompts. They need a control surface for phase planning and a security surface for reviewing what those agents can touch.",
+    "Coding agents read the files on your machine. DryLake finds MCP configs and secret-like names before those agents run.",
   ],
   [
-    "Why Guard belongs here",
-    "Security is not a separate afterthought. The same team that routes work to agents also needs to see MCP risk, extensions, secrets, and blast radius before execution.",
+    "What the product does",
+    "The scan stays on the machine. Seal replaces a value with a placeholder. A timer asks your Claude or Codex to review the redacted result.",
   ],
   [
     "Why local-first matters",
@@ -58,18 +58,18 @@ export default function AboutPage() {
             <div className="flex flex-wrap items-center gap-5">
               <DryLakeLogo className="h-16 w-auto" priority tone="dark" />
               <div>
-                <p className="mt-1 text-sm text-zinc-500">Agent control and Guard security in one product surface.</p>
+                <p className="mt-1 text-sm text-zinc-500">Secrets and MCP security for coding agents.</p>
               </div>
             </div>
 
             <div className="space-y-5">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">About</p>
               <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl lg:text-6xl">
-                DryLake is an operator surface for AI coding work.
+                DryLake is security for the coding agents on your machine.
               </h1>
               <p className="max-w-3xl text-lg leading-8 text-zinc-300">
-                DryLake helps teams plan coding work, route it to the right agent, and review Guard security state
-                before deeper automation or remediation begins.
+                It scans MCP configs and secret-like names, seals the values out of the project, and rechecks on the
+                interval you set. Fix with AI is a $10 monthly membership.
               </p>
             </div>
 

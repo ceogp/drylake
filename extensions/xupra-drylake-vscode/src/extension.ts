@@ -53,6 +53,8 @@ import {
 import { installGeneratedFilesToRuntimeHome } from "./services/runtimeInstall";
 import { StateStore } from "./services/stateStore";
 import { recordExtensionUsageEvent } from "./services/usageEvents";
+import { nextAgentIdentity, parseAgentIdentityRequest, readStoredAgentIdentity } from "./services/agentIdentity";
+import { runSecurityAudit, sealWorkspaceSecret, startSecurityAuditTimer } from "./services/secretBrokerHost";
 import { runSecurityScan, writeSecurityScanReports } from "./services/securityScanner";
 import { scanWorkspaceFiles } from "./services/workspaceScanner";
 import type { PackageVersionDetail } from "./types/api";
@@ -896,6 +898,37 @@ export async function activate(context: vscode.ExtensionContext) {
     void vscode.window.showInformationMessage(`DryLake Safe Developer Rank: ${scan.rank} (${scan.score}/100).`);
   });
 
+  register("drylake.sealSecret", async (...args: unknown[]) => {
+    await sealWorkspaceSecret(context, args[0]);
+  });
+
+  const agentIdentityKeyName = "drylake.agentIdentity";
+  register("drylake.updateAgentIdentity", async (...args: unknown[]) => {
+    const request = parseAgentIdentityRequest(args[0]);
+    if (!request) {
+      void vscode.window.showWarningMessage("Choose an MCP server in the Agent ID list.");
+      return;
+    }
+    const current = readStoredAgentIdentity(context.workspaceState.get(agentIdentityKeyName));
+    const owner = stateStore.getConnection().userEmail || "This account";
+    await context.workspaceState.update(agentIdentityKeyName, nextAgentIdentity(current, request, owner));
+    await controlRoom.refresh();
+    void vscode.window.showInformationMessage(
+      request.action === "approve"
+        ? `Approved ${request.name}. The record names you as the owner.`
+        : `You own ${request.name}.`,
+    );
+  });
+  register("drylake.saveAgentIdentity", async () => {
+    await controlRoom.saveAgentIdentity();
+  });
+
+  const auditOutput = vscode.window.createOutputChannel("DryLake Audit");
+  context.subscriptions.push(auditOutput);
+  register("drylake.runSecurityAudit", async () => {
+    await runSecurityAudit(auditOutput);
+  });
+
   register("drylake.requireRegistration", async () => {
     await requireRegisteredUser(stateStore, apiClient);
     await controlRoom.refresh();
@@ -1651,6 +1684,8 @@ export async function activate(context: vscode.ExtensionContext) {
   if (configuration.get<boolean>("autoScanOnOpen")) {
     void vscode.commands.executeCommand("xupra.importWorkspace");
   }
+
+  context.subscriptions.push(startSecurityAuditTimer(auditOutput));
 }
 
 export function deactivate() {}

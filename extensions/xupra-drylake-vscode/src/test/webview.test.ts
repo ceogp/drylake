@@ -264,7 +264,7 @@ beforeEach(() => {
   executed.length = 0;
   messageHandler = undefined;
   panel = undefined;
-  storedView = undefined;
+  storedView = "pipeline";
   storedChatCollapsed = undefined;
 });
 
@@ -354,8 +354,8 @@ describe("Control Room webview", () => {
     expect(html).toContain("This plan keeps the planning step count chosen when the session started.");
     expect(html).toContain('data-product-view="guard"');
     expect(html).toContain("<strong>Agent Control</strong>");
-    expect(html).toContain("<strong>Security</strong>");
-    expect(html).toContain("Guard agentic posture");
+    expect(html).toContain("<strong>Secrets and MCP</strong>");
+    expect(html).toContain("Scan servers and leaked keys");
   });
 
   it("renders DryLake Guard as an IDE firewall scan surface", async () => {
@@ -365,18 +365,18 @@ describe("Control Room webview", () => {
 
     const html = panel?.webview.html ?? "";
 
-    expect(html).toContain("Agentic Security Posture");
-    expect(html).toContain("Run Guard Scan");
+    expect(html).toContain("Secrets and MCP");
+    expect(html).toContain("Scan MCP and secrets");
     expect(html).toContain('aria-label="Security section"');
-    expect(html).toContain('aria-current="page">DryLake Security Scan</button>');
+    expect(html).toContain('aria-current="page">MCP and secrets</button>');
     expect(html).not.toContain('class="toggle-btn active" data-command="drylake.runSecurityScan"');
     expect(html).not.toContain(">Active Guard</button>");
     expect(html).not.toContain(">Reports</button>");
-    expect(html).toContain("installed extensions, agent files, skills, MCP servers");
-    expect(html).toContain("connected-tool blast radius");
-    expect(html).toContain("Register, then scan local IDE and workspace metadata");
-    expect(html).toContain("Review inferred extension and MCP access");
-    expect(html).toContain("VS Code does not expose a complete runtime permission list");
+    expect(html).not.toContain("<strong>Agent Control</strong>");
+    expect(html).toContain("Scan MCP server configs and secret-like values");
+    expect(html).toContain("does not store secret values");
+    expect(html).toContain("Scan MCP configs for VS Code, Cursor, and Claude");
+    expect(html).toContain("Flag leaked key names, unpinned servers, and broad tool access");
     expect(html).not.toContain("Build Plan Chat");
   });
 
@@ -419,11 +419,13 @@ describe("Control Room webview", () => {
     expect(html).toContain("Upload Guard Baseline");
     expect(html).toContain("Keep Scan Local");
     expect(html).toContain("High-impact paths");
-    expect(html).toContain("Blast Radius");
-    expect(html).toContain("Agentic Connection Map");
+    expect(html).toContain("MCP servers");
+    expect(html).toContain("Secret references");
+    expect(html).toContain(">Secrets</h3>");
     expect(html).toContain("Extension Access Review");
-    expect(html).toContain("MCP And Tool Access");
-    expect(html).toContain("Secrets And Env References");
+    expect(html).not.toContain("Agentic Connection Map");
+    expect(html).not.toContain("MCP And Tool Access");
+    expect(html).not.toContain("Secrets And Env References");
     expect(html).toContain("Deploy / CI / Workspace Surface");
     expect(html).toContain("Agent Runner");
     expect(html).toContain("high access");
@@ -729,20 +731,21 @@ describe("Control Room webview", () => {
         returnPath: "/app",
       }],
     });
-    expect(panel?.webview.html ?? "").toContain("AWS-backed Active Guard");
+    expect(panel?.webview.html ?? "").toContain("Local scan");
   });
 
-  it("opens the Control Room directly on DryLake Guard from the sidebar command", async () => {
+  it("opens the panel directly on Secrets and MCP from the sidebar command", async () => {
     const provider = new ControlRoomProvider({ readRunbook: async () => ({ runbook: runbook() }) } as never);
 
     await provider.openSecurityDashboard(context() as never);
 
     const html = panel?.webview.html ?? "";
     expect(storedView).toBe("security");
-    expect(html).toContain("<strong>Security</strong>");
-    expect(html).toContain("DryLake Security Scan");
-    expect(html).toContain("Agentic Security Posture");
+    expect(html).toContain("Secrets and MCP");
+    expect(html).toContain('aria-current="page">MCP and secrets</button>');
+    expect(html).toContain("Scan MCP and secrets");
     expect(html).not.toContain("Build Plan Chat");
+    expect(html).not.toContain("<strong>Agent Control</strong>");
   });
 
   it("renders generated task-specific card previews", async () => {

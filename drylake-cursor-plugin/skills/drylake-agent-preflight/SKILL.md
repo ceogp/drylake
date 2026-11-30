@@ -1,39 +1,31 @@
 ---
 name: drylake-agent-preflight
-description: Use DryLake Agent Preflight to create a structured phase plan, token budget, and handoff before coding.
+description: Use DryLake to scan MCP configs and secrets, seal values out of the project, and recheck on a timer.
 ---
 
-# DryLake Agent Preflight
+# DryLake secrets and MCP
 
-Use this skill before starting non-trivial coding work.
+Use this skill before a coding agent reads a workspace that may contain MCP configs or secrets.
 
 ## When To Use
 
-- Feature implementation
-- Bug fixing
-- Refactoring
-- Test generation
-- Security review
-- GitHub issue implementation
-- Jira ticket implementation
-- Sentry issue repair
-- Product spec implementation
+- A repo has `.env`, MCP config, or API key names
+- An agent is about to run with tool access
+- A scheduled recheck should look for new leaks
 
 ## Workflow
 
-1. Call the `drylake_preflight` MCP tool with the task summary and target agent.
-2. Read the returned phase plan, token budget, next-phase contract, and focused handoff.
-3. Implement only the active phase.
-4. Do not begin future phases unless DryLake marks them active.
-5. Report phase completion, blockers, and validation results back to DryLake when the tool is available.
+1. Scan MCP configs, skills, and secret-like names. Record the name and the path. Do not copy secret values into the chat.
+2. Seal a confirmed secret. The file should show `${drylake:NAME}`. The value stays outside the workspace, sealed with AES-256-GCM.
+3. On the interval the user set (5 minutes, 10 minutes, 30 minutes, or 1 hour), run the scan again and review only the redacted brief.
+4. Do not print secret values, tokens, or private keys.
 
 ## Output Discipline
 
 When reporting back to the user, include:
 
-- active phase completed
-- files changed
-- commands/tests run
-- remaining risks
-- blocker if any
+- secret names and file paths found
+- which names are sealed
+- whether the redacted brief changed
+- remaining risk if a value is still in a file the agent can read
 

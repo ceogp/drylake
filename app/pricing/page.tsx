@@ -5,16 +5,15 @@ import { getConfiguredAppUrlForPath } from "@/lib/site-hosts";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "DryLake membership is $10 per month. Paid agentic security for MCP servers, agent rules, IDE extensions, secrets, and blast radius.",
+    "DryLake is $10 per month for Fix with AI, or $40 per month for Agent ID. The scan, seal, and timer stay on your machine.",
 };
 
 const included = [
-  "Hosted planning on Claude Sonnet 5.5",
-  "Guard review of MCP servers, agent rules, extensions, secrets, and blast radius",
-  "Fix with AI remediation plans",
+  "Fix with AI remediation plans from redacted findings",
   "Approved upload and Deep Cloud Analysis",
   "Saved security reports and Local Watchdog",
-  "Bring your own Claude, OpenAI, Databricks, or Hermes key",
+  "Bring your own Claude or Codex CLI for the scheduled audit",
+  "Agent ID on the $40 plan: an owner and an approval record for each MCP server",
 ] as const;
 
 function ActionLink({
@@ -50,11 +49,11 @@ export default function PricingPage() {
           <div className="max-w-4xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Membership</p>
             <h1 className="mt-4 font-[family-name:var(--font-heading)] text-5xl font-semibold leading-tight text-zinc-50 sm:text-6xl">
-              Agentic security, paid access only.
+              Security membership for MCP and secrets.
             </h1>
             <p className="mt-5 text-lg leading-8 text-zinc-300">
-              DryLake checks the agents already in the editor before they touch the repo. Membership is the only way
-              to use hosted planning and Guard remediation. There is no free model tier.
+              The scan, the seal, and the timer run on your machine. Membership is $10 a month. Agent ID is $40 a
+              month and adds a named owner and an approval record for each MCP server.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ActionLink href={joinHref} label="Start membership" />
@@ -63,11 +62,11 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <section className="grid gap-6 lg:grid-cols-2">
           <article className="rounded-xl border border-emerald-400/60 bg-zinc-950 p-6 shadow-xl shadow-emerald-900/20 md:p-8">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">DryLake</p>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Membership</p>
             <div className="mt-4 flex flex-wrap items-end gap-3">
-              <h2 className="font-[family-name:var(--font-heading)] text-4xl font-semibold text-zinc-50">Membership</h2>
+              <h2 className="font-[family-name:var(--font-heading)] text-4xl font-semibold text-zinc-50">Fix with AI</h2>
               <div className="flex items-end gap-2">
                 <span className="text-5xl font-semibold text-zinc-50">$10</span>
                 <span className="pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
@@ -76,14 +75,34 @@ export default function PricingPage() {
               </div>
             </div>
             <p className="mt-4 text-base font-semibold text-zinc-200">
-              One plan for the editor workflow and the hosted security review.
+              Hosted remediation and the cloud review you approve.
             </p>
             <p className="mt-3 text-sm leading-7 text-zinc-400">
-              Hosted models run on Claude Sonnet 5.5. Bring your own provider key when you want the call to stay on
-              your account.
+              Hosted models run on Claude Sonnet 5.5. The local scan, seal, and timer stay included.
             </p>
             <div className="mt-6">
-              <ActionLink href={joinHref} label="Continue to checkout" />
+              <ActionLink href={joinHref} label="Start for $10" />
+            </div>
+          </article>
+          <article className="rounded-xl border border-sky-400/60 bg-zinc-950 p-6 shadow-xl shadow-sky-900/20 md:p-8">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">Agent ID</p>
+            <div className="mt-4 flex flex-wrap items-end gap-3">
+              <h2 className="font-[family-name:var(--font-heading)] text-4xl font-semibold text-zinc-50">Named agents</h2>
+              <div className="flex items-end gap-2">
+                <span className="text-5xl font-semibold text-zinc-50">$40</span>
+                <span className="pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                  per month
+                </span>
+              </div>
+            </div>
+            <p className="mt-4 text-base font-semibold text-zinc-200">
+              Everything in membership, plus an owner and an approval record for each MCP server.
+            </p>
+            <p className="mt-3 text-sm leading-7 text-zinc-400">
+              DryLake names the agents it finds on this machine. A high-risk server waits until you approve it.
+            </p>
+            <div className="mt-6">
+              <ActionLink href={joinHref} label="Start Agent ID for $40" />
             </div>
           </article>
 
