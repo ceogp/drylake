@@ -7,16 +7,16 @@ const trustLinks = [
 ];
 
 const installSteps = [
-  "Install the DryLake extension from the VS Code Marketplace or from a local VSIX build.",
-  "Create a DryLake account and start the $10 monthly membership.",
-  "Run DryLake: Connect so the browser can attach the editor to that membership.",
-  "Run Guard against MCP servers, agent rules, extensions, secrets, and blast radius.",
-  "Use hosted planning and Fix with AI on Claude Sonnet 5.5, or bring your own provider key.",
+  "Install drylake-0.7.10.vsix from this repo. The Marketplace listing is still 0.7.8 until that file is uploaded.",
+  "Open a workspace folder, then run DryLake: Connect and register a free account.",
+  "Finish the profile. On the plan page, choose Continue free, $10, or $40.",
+  "Approve the editor in the browser. The extension polls until that approval arrives.",
+  "Scan MCP and secrets. Seal a named value, or leave the one-hour timer on.",
 ];
 
 const flowCards = [
-  ["In the editor", "Install, connect the membership, scan the agent surface, and review findings before a coding agent edits the repo."],
-  ["In the browser", "Manage the membership, reopen saved reports, and approve deeper cloud analysis from the same account."],
+  ["In the editor", "Install 0.7.10, connect the free account, scan MCP configs and secret names, and seal a value before a coding agent runs."],
+  ["In the browser", "Approve the editor, continue free, or start Fix with AI at $10 or Agent ID at $40."],
 ];
 
 export default function ExtensionInstallPage() {
@@ -28,12 +28,11 @@ export default function ExtensionInstallPage() {
             Extension Install
           </p>
           <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl">
-            Install DryLake and connect a membership.
+            Install DryLake 0.7.10, then connect a free account.
           </h1>
           <p className="max-w-3xl text-lg leading-8 text-zinc-300">
-            The extension reviews the agent surface in VS Code or Cursor. Hosted planning and Fix with AI
-            require the DryLake membership. Bring your own Claude, OpenAI, Databricks, or Hermes key if you
-            want those calls on your account.
+            The scan, the seal, and the timer run on your machine. Fix with AI is $10 a month. Agent ID is $40 a month.
+            The public Marketplace listing is still the older 0.7.8 build until the new VSIX is uploaded.
           </p>
           <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.16em] text-zinc-500">
             <span>Backed by</span>
@@ -70,11 +69,11 @@ export default function ExtensionInstallPage() {
             VS Code Marketplace
           </p>
           <h2 className="mt-3 text-3xl font-semibold text-zinc-50">
-            Install from the public listing
+            Install the 0.7.10 VSIX
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-400">
-            Use the marketplace listing for the normal install flow. After installation,
-            open VS Code and run <span className="font-mono text-xs text-zinc-200">DryLake: Connect</span>.
+            Use Extensions: Install from VSIX and choose drylake-0.7.10.vsix. The Marketplace item
+            xupracorp.drylake is still version 0.7.8, so a gallery install will not include the seal, the timer, or Agent ID.
           </p>
           <a
             className="mt-5 inline-flex rounded border border-emerald-400 bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300"
@@ -91,7 +90,7 @@ export default function ExtensionInstallPage() {
                 Install via command line
               </p>
               <div className="mt-3 rounded border border-zinc-800 bg-black px-5 py-4 font-mono text-xs leading-6 text-zinc-300">
-                &amp; &quot;$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd&quot; --install-extension xupracorp.drylake
+                &amp; &quot;$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd&quot; --install-extension &quot;C:\Users\ibm\Documents\drylake\extensions\xupra-drylake-vscode\drylake-0.7.10.vsix&quot;
               </div>
               <p className="mt-3 text-sm leading-7 text-zinc-500">
                 Use the full Microsoft VS Code path if Cursor owns the <span className="font-mono text-xs">code</span>{" "}

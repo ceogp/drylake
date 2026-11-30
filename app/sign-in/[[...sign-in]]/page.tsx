@@ -50,7 +50,7 @@ export default async function SignInPage({
             Sign in to DryLake
           </h1>
           <p className="mt-3 text-sm leading-7 text-zinc-600">
-            Use your account to open Agent Control, Guard, and your Skills library.
+            Use your account to connect the editor. The scan, seal, and timer stay on your machine.
           </p>
           <a
             className="xupra-button-primary mt-8 inline-flex w-full items-center justify-center rounded-md px-5 py-3 text-sm transition"

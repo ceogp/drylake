@@ -237,6 +237,7 @@ export async function createCheckoutSession(params: {
     where: { organizationId: params.organizationId },
   });
 
+  const existingCustomerId = subscription?.stripeCustomerId ?? undefined;
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [
@@ -245,7 +246,7 @@ export async function createCheckoutSession(params: {
         quantity: 1,
       },
     ],
-    customer_email: params.userEmail,
+    ...(existingCustomerId ? { customer: existingCustomerId } : { customer_email: params.userEmail }),
     success_url: params.successUrl ?? `${env.APP_BASE_URL}/billing?success=1`,
     cancel_url: params.cancelUrl ?? `${env.APP_BASE_URL}/billing?canceled=1`,
     metadata: {
@@ -257,7 +258,6 @@ export async function createCheckoutSession(params: {
       return_to: params.returnTo ?? "",
       extension_return_uri: params.extensionReturnUri ?? "",
     },
-    customer: subscription?.stripeCustomerId ?? undefined,
   });
 
   return {

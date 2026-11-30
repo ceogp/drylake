@@ -54,7 +54,7 @@ function shouldShowUpgradeOption(requiredPlan: string | null, plan: BillingPlan)
 }
 
 const ENTITLEMENT_ITEMS: Array<{ key: EntitlementKey; label: string }> = [
-  { key: "canUseHostedPlanning", label: "Hosted Agent Control" },
+  { key: "canUseHostedPlanning", label: "Hosted planning" },
   { key: "canUseFixWithAI", label: "Fix with AI" },
   { key: "canUseApprovedUpload", label: "Approved upload" },
   { key: "canUseDeepCloudAnalysis", label: "Deep Cloud Analysis" },

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     default: "DryLake",
     template: "%s | DryLake",
   },
-  description: "DryLake has Agent Control and Security in one product.",
+  description: "DryLake scans MCP servers and secrets, seals values with AES-256-GCM, and rechecks on a timer.",
   icons: {
     icon: [
       { url: `/favicon.ico?v=${iconVersion}`, sizes: "any" },

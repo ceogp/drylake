@@ -114,6 +114,14 @@ export default async function OnboardingPlanPage({
             </div>
           </article>
         </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-[#111414] p-6">
+          <p className="max-w-xl text-sm leading-7 text-zinc-300">
+            The scan, the seal, and the timer stay on this machine without a card.
+          </p>
+          <Link className="inline-flex rounded-md border border-zinc-600 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-emerald-300 hover:text-emerald-200" href={continueHref}>
+            Continue free
+          </Link>
+        </div>
       </section>
     </main>
   );

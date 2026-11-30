@@ -186,7 +186,19 @@ function buildEditorBillingReturnUrl(extensionId: string, returnPath?: string) {
 }
 
 function formatTierLabel(tier: string | undefined): string {
-  return tier ? tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase() : "Free";
+  if (tier === "security_pro") {
+    return "Agent ID";
+  }
+  if (tier === "pro") {
+    return "Membership";
+  }
+  if (tier === "team_security") {
+    return "Team";
+  }
+  if (tier === "enterprise") {
+    return "Enterprise";
+  }
+  return "Free";
 }
 
 function inferSourcePlatformFromPath(logicalPath?: string) {
@@ -1618,7 +1630,7 @@ export async function activate(context: vscode.ExtensionContext) {
   register("xupra.openSettings", async () => {
     await vscode.commands.executeCommand(
       "workbench.action.openSettings",
-      "@ext:xupra.drylake xupra"
+      "@ext:xupracorp.drylake drylake"
     );
   });
 
