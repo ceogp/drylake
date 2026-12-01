@@ -2,7 +2,7 @@
   "name": "drylake",
   "displayName": "DryLake: AI Agent & MCP Security Scanner",
   "description": "Free security scanner for AI coding that learns from you: finds leaked API keys, vulnerable code and poisoned MCP servers. Always-on agent with local LLMs (Ollama, Hermes). AI auto-fix: 7-day free trial.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "pricing": "Free",
   "publisher": "xupracorp",
   "license": "SEE LICENSE IN LICENSE.txt",

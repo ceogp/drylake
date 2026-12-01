@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Cleaner Marketplace page: plain headings without emoji.
+
 ## 1.1.1
 
 - Marketplace listing: categories now Linters, Machine Learning, AI, Testing, and Programming Languages, chosen from Marketplace traffic data. The keywords now cover the languages and infrastructure DryLake scans.

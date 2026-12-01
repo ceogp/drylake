@@ -13,7 +13,7 @@ import { resolveGuardFixAccess } from "@/lib/services/guard-fix-access";
 import { listSecurityAuditEvents } from "@/lib/services/security-audit";
 import { securityPlanForTier } from "@/lib/services/security-plan";
 
-export const MCP_SERVER_INFO = { name: "drylake", title: "DryLake Security", version: "1.1.1" };
+export const MCP_SERVER_INFO = { name: "drylake", title: "DryLake Security", version: "1.1.2" };
 const MAX_CODE = 200_000;
 
 export const MCP_TOOLS = [

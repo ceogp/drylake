@@ -133,7 +133,7 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
               <source src="/drylake/drylake-demo.mp4" type="video/mp4" />
             </video>
             <p className="border-t border-zinc-800 px-4 py-3 text-xs text-zinc-400">
-              ▶ 2:50 live demo with narration: a real VS Code session, from sign-up to a fix written by DryLake AI.
+              2:50 live demo with narration: a real VS Code session, from sign-up to a fix written by DryLake AI.
             </p>
           </div>
         </div>

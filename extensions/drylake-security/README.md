@@ -8,9 +8,9 @@
 
 ![DryLake demo: code review, MCP security and agent security in VS Code](https://drylake.xupracorp.com/drylake/drylake-tour.gif)
 
-### [▶ Watch the 3-minute narrated demo (real VS Code session)](https://drylake.xupracorp.com/drylake/drylake-demo.mp4)
+### [Watch the 3-minute narrated demo (real VS Code session)](https://drylake.xupracorp.com/drylake/drylake-demo.mp4)
 
-## 🧠 It improves every time you use it
+## It improves every time you use it
 
 DryLake learns from every decision you make: each fix, ignore, approval, and agent review.
 
@@ -21,7 +21,7 @@ DryLake learns from every decision you make: each fix, ignore, approval, and age
 - **Teaches the AI.** Your past decisions are given to the agent as examples, so its reviews match how you work.
 - **Stays on your machine.** Learning data lives in `~/.drylake/learning.json`, shared by the extension and the DryLake MCP server.
 
-## 🤖 Always-on agent with local LLMs (Ollama, LM Studio, Hermes 3)
+## Always-on agent with local LLMs (Ollama, LM Studio, Hermes 3)
 
 Turn on the **DryLake Agent** and it runs continuously while you code. It watches your saves and your MCP and agent configs, and re-scans in the background. Your **local model** reviews each new finding (real or false positive) and drafts a fix that you approve in an inbox.
 
@@ -31,7 +31,7 @@ Turn on the **DryLake Agent** and it runs continuously while you code. It watche
 
 ![DryLake agent inbox and learning](https://drylake.xupracorp.com/drylake/screens/agent-learning-card.png)
 
-## 🔌 Works with Hermes Agent, Claude Code, and Cursor (MCP)
+## Works with Hermes Agent, Claude Code, and Cursor (MCP)
 
 **DryLake: Connect DryLake to Hermes Agent / Cursor / Claude Code** adds the DryLake MCP server to your agent. The agent can then call DryLake's tools itself:
 
@@ -47,14 +47,14 @@ Results use what DryLake has learned from you. All of this requires a free DryLa
 ## Quick start
 
 1. **Install:** `code --install-extension xupracorp.drylake`. Cursor and Windsurf install from Open VSX: search "DryLake".
-2. **Create a free account:** click the 🛡 DryLake icon in the activity bar, then **Create free account**.
+2. **Create a free account:** click the DryLake icon in the activity bar, then **Create free account**.
 3. **Click _Scan everything_.** Findings appear in the dashboard, as squiggles in your code, and in the Problems panel. Use **Fix with my AI** (free) or **AI Fix** (Pro).
 
 ---
 
 ## Three tabs, one scan
 
-### 🔍 Code Review
+### Code Review
 60+ security rules that run on your whole workspace, on just your Git changes, or on every save, with results inline and in the Problems panel.
 
 | Area | Examples |
@@ -70,7 +70,7 @@ JavaScript/TypeScript, Python, Go, Java/Kotlin, C#, PHP, Ruby, shell, Dockerfile
 
 ![Code Review](https://drylake.xupracorp.com/drylake/screens/code-review-card.png)
 
-### 🧩 MCP Security
+### MCP Security
 Every MCP server configured for **VS Code, Cursor, Claude Code, Claude Desktop, Windsurf, Codex, Gemini CLI, and Cline**, both user-level and per-project.
 
 - **Inventory:** command or URL, transport, config file, what the server can touch (files, shell, network, cloud, payments).
@@ -80,7 +80,7 @@ Every MCP server configured for **VS Code, Cursor, Claude Code, Claude Desktop, 
 
 ![MCP Security](https://drylake.xupracorp.com/drylake/screens/mcp-security-card.png)
 
-### 🤖 Agent Security
+### Agent Security
 - **Claude Code:** `bypassPermissions`, `Bash(*)` allow rules, `enableAllProjectMcpServers`, hooks that `curl` data out, secrets in `settings.json`.
 - **Codex:** `approval_policy = "never"`, `sandbox_mode = "danger-full-access"`, sandbox network access (including profiles).
 - **Copilot / VS Code agent:** `chat.tools.autoApprove`, wildcard terminal auto-approve.

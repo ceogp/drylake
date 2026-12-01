@@ -12,7 +12,7 @@ import { parseJsonc, serversFromCodexToml, serversFromJson, userConfigLocations 
 import { claudeSettingsFindings, codexConfigFindings, instructionFileFindings, isInstructionFile } from "../agent/checks";
 import { applyLearning, emptyState, type LearningState } from "../learn/engine";
 
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const DRYLAKE_DIR = path.join(os.homedir(), ".drylake");
 const CREDS = path.join(DRYLAKE_DIR, "credentials.json");
 const LEARNING = path.join(DRYLAKE_DIR, "learning.json");
