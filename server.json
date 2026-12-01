@@ -3,10 +3,10 @@
   "name": "com.xupracorp/drylake",
   "title": "DryLake Security",
   "description": "Security checks for AI agents: scan code, MCP configs and agent settings; AI fixes on Pro.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "websiteUrl": "https://drylake.xupracorp.com/mcp",
   "repository": {
-    "url": "https://github.com/gmkdigitalmedia/drylake",
+    "url": "https://github.com/ceogp/drylake",
     "source": "github"
   },
   "remotes": [
