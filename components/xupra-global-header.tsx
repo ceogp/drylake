@@ -201,6 +201,11 @@ function buildProducts(appOrigin: string, marketingOrigin: string): ProductMenu[
           description: "VS Code Marketplace and Open VSX (Cursor, Windsurf).",
         },
         {
+          label: "Free Scanner",
+          href: hrefFor(appOrigin, "/scan"),
+          description: "Paste an MCP config or code and get a security report. No install.",
+        },
+        {
           label: "MCP Server",
           href: hrefFor(appOrigin, "/mcp"),
           description: "Security checks and AI fixes for Hermes, Claude Code and Cursor.",

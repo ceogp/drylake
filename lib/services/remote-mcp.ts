@@ -52,7 +52,7 @@ export const MCP_TOOLS = [
 type Ctx = { organizationId: string; userId: string };
 type ToolResult = { text: string; isError?: boolean };
 
-function report(findings: Finding[]) {
+export function report(findings: Finding[]) {
   const sorted = sortFindings(findings);
   return {
     score: scoreFindings(sorted),
@@ -64,7 +64,7 @@ function report(findings: Finding[]) {
   };
 }
 
-function checkConfig(filename: string, content: string): Finding[] {
+export function checkConfig(filename: string, content: string): Finding[] {
   const name = filename.toLowerCase();
   const loc = { client: "Workspace" as const, configPath: filename, scope: "workspace" as const };
   if (name.endsWith(".toml")) {

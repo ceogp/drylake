@@ -14,6 +14,7 @@ export const PUBLIC_PAGES: Array<{ path: string; origin: string; priority: numbe
   { path: "/extensions/install", origin: APP_ORIGIN, priority: 0.9, changeFrequency: "weekly" },
   { path: "/pricing", origin: APP_ORIGIN, priority: 0.8, changeFrequency: "weekly" },
   { path: "/mcp", origin: APP_ORIGIN, priority: 0.8, changeFrequency: "weekly" },
+  { path: "/scan", origin: APP_ORIGIN, priority: 0.9, changeFrequency: "weekly" },
 ];
 
 export function canonical(path: string) {

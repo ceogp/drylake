@@ -13,6 +13,7 @@ export function SiteFooter({ appOrigin, marketingOrigin }: FooterProps) {
       links: [
         { label: "DryLake overview", href: site("/") },
         { label: "Install the extension", href: app("/extensions/install") },
+        { label: "Free online scanner", href: app("/scan") },
         { label: "MCP server", href: app("/mcp") },
         { label: "Pricing", href: app("/pricing") },
         { label: "VS Code Marketplace", href: "https://marketplace.visualstudio.com/items?itemName=xupracorp.drylake" },

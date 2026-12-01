@@ -72,6 +72,12 @@ export default function McpPage() {
           Prefer to stay fully local? The DryLake VS Code extension also ships a local MCP server (stdio) that scans your workspace on your machine,
           and connects to Hermes, Cursor and Claude Code with one command.
         </p>
+        <p className="text-sm text-zinc-500">
+          Listed in the{" "}
+          <a className="text-emerald-300 underline" href="https://registry.modelcontextprotocol.io/v0.1/servers?search=com.xupracorp/drylake">official MCP Registry</a>{" "}
+          (com.xupracorp/drylake) and on{" "}
+          <a className="text-emerald-300 underline" href="https://glama.ai/mcp/connectors/com.xupracorp/drylake">Glama</a>.
+        </p>
       </section>
     </main>
   );
