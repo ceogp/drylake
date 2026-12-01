@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { setActiveOrganizationAction } from "@/app/actions";
 import { OrganizationSwitcher } from "@/components/organization-switcher";
+import { SiteFooter } from "@/components/site-footer";
 import { XupraGlobalHeader } from "@/components/xupra-global-header";
 import {
   XUPRA_PUBLIC_SECTION_HEADER,
@@ -95,6 +96,7 @@ export default async function RootLayout({
         signedIn={Boolean(appContext)}
       />
       {children}
+      {operatorPortalHostRequest ? null : <SiteFooter appOrigin={dryLakeOrigin} marketingOrigin={xupraHomepage} />}
     </>
   );
 

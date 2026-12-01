@@ -186,32 +186,36 @@ function buildProducts(appOrigin: string, marketingOrigin: string): ProductMenu[
     {
       title: "DryLake",
       href: hrefFor(marketingOrigin, "/products/drylake"),
-      tagline: "Scan MCP configs and secrets, seal the values, and recheck on a timer.",
-      signal: "Scan. Seal. Recheck.",
+      tagline: "Security review for code, MCP servers, and AI coding agents, inside VS Code and Cursor.",
+      signal: "Find it. Fix it. Prove it.",
       accent: "drylake",
       links: [
         {
           label: "Overview",
           href: hrefFor(marketingOrigin, "/"),
-          description: "Secrets and MCP security for coding agents.",
-        },
-        {
-          label: "Security scan",
-          href: hrefFor(appOrigin, "/guard"),
-          description: "Local scan of MCP servers and secret names.",
+          description: "Code review, MCP security, and agent security.",
         },
         {
           label: "Install Extension",
           href: hrefFor(appOrigin, "/extensions/install"),
-          description: "VS Code and Cursor install path.",
+          description: "VS Code Marketplace and Open VSX (Cursor, Windsurf).",
         },
         {
           label: "Pricing",
           href: hrefFor(appOrigin, "/pricing"),
-          description: "$10 or $40 a month. Agent ID is the $40 plan.",
+          description: "Free with an account. Pro $10, Enterprise $40.",
         },
       ],
     },
+  ];
+}
+
+function companyLinks(appOrigin: string, marketingOrigin: string): NavItem[] {
+  return [
+    { label: "Pricing", href: hrefFor(appOrigin, "/pricing") },
+    { label: "About", href: hrefFor(marketingOrigin, "/about") },
+    { label: "Careers", href: hrefFor(marketingOrigin, "/careers") },
+    { label: "Contact", href: hrefFor(marketingOrigin, "/contact") },
   ];
 }
 
@@ -324,6 +328,15 @@ export function XupraGlobalHeader({
                   </div>
                 );
               })}
+              {companyLinks(appOrigin, marketingOrigin).map((item) => (
+                <PlainLink
+                  className="inline-flex h-10 items-center rounded px-4 text-sm font-semibold text-zinc-300 transition hover:bg-[#252d2c] hover:text-white"
+                  href={item.href}
+                  key={item.label}
+                >
+                  {item.label}
+                </PlainLink>
+              ))}
             </div>
           </nav>
         </div>
@@ -337,6 +350,13 @@ export function XupraGlobalHeader({
             {products.map((product) => (
               <MobileProductSection key={product.title} product={product} />
             ))}
+            <div className="grid gap-1 border-t border-zinc-800 py-3">
+              {companyLinks(appOrigin, marketingOrigin).map((item) => (
+                <PlainLink className="rounded-md px-3 py-2 text-sm font-semibold text-zinc-200 hover:bg-[#202626]" href={item.href} key={item.label}>
+                  {item.label}
+                </PlainLink>
+              ))}
+            </div>
             <div className="border-t border-zinc-800 py-3">
               {portalLabel ? (
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
@@ -356,6 +376,14 @@ export function XupraGlobalHeader({
         </details>
 
         <div className="ml-auto hidden items-center gap-3 md:flex">
+          {!portalLabel ? (
+            <a
+              className="hidden rounded-md bg-emerald-400 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300 lg:inline-flex"
+              href={hrefFor(appOrigin, "/extensions/install")}
+            >
+              Install free
+            </a>
+          ) : null}
           {portalLabel ? (
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
               {portalLabel}

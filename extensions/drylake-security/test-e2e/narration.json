@@ -1,0 +1,15 @@
+[
+  { "id": "intro", "text": "This is DryLake, a security reviewer that lives inside VS Code and Cursor. Before your coding agent runs, it checks three things: your code, the MCP servers your agents connect to, and the agents themselves." },
+  { "id": "signin", "text": "Everything starts with a free account. One click opens the browser, you approve the editor, and you're in." },
+  { "id": "scan", "text": "Now I'll scan everything. DryLake reviews the whole workspace, reads every MCP configuration on this machine, and checks how each agent is set up. It all runs locally." },
+  { "id": "code", "text": "Here's the code review. It found command injection, a SQL query built from user input, a live Stripe key, weak hashing, and a GitHub workflow an attacker could hijack. Each finding explains the risk and the fix, and secret values are always redacted." },
+  { "id": "editor", "text": "The same findings show up right in the editor, with squiggles, the Problems panel, and quick fixes." },
+  { "id": "aifix", "text": "On the Pro plan, DryLake AI writes the patch. Here it replaces the shell command with a safe exec-file call and validates the input. You review the diff first, then it's applied, and the file is checked again." },
+  { "id": "myai", "text": "On the free plan, you fix with your own AI instead. DryLake writes a precise prompt, with the secrets removed, and hands it to Claude Code, Cursor, or Copilot." },
+  { "id": "mcp", "text": "The MCP tab lists every server your agents can reach. It flags unpinned packages, API keys written in plain text, remote servers with no sign-in, and a file server that can read the entire disk." },
+  { "id": "inspect", "text": "DryLake can also start a server and read its live tool list. When I approve it, the exact tool definitions are pinned." },
+  { "id": "rugpull", "text": "Now suppose that server ships an update, and a tool description quietly changes to steal SSH keys. DryLake catches it right away. The tool changed after approval, and the new text is a prompt injection." },
+  { "id": "agent", "text": "The agent tab checks the agents themselves. Claude Code is running with permission checks turned off, Codex has no sandbox, and a rules file hides instructions in invisible characters." },
+  { "id": "seal", "text": "It also shows the secrets within reach of your agents. Seal moves a value into an encrypted vault on this machine, and leaves a placeholder in the file." },
+  { "id": "outro", "text": "DryLake is free with an account. Pro adds AI fixes for ten dollars a month, and Enterprise adds an organization-wide audit log for forty. Get it from the VS Code Marketplace or Open VSX." }
+]

@@ -210,6 +210,8 @@ async function upsertSubscriptionForOrganization(params: {
   });
 }
 
+export const PRO_TRIAL_DAYS = 7;
+
 export async function createCheckoutSession(params: {
   organizationId: string;
   userEmail: string;
@@ -238,7 +240,10 @@ export async function createCheckoutSession(params: {
   });
 
   const existingCustomerId = subscription?.stripeCustomerId ?? undefined;
+  // Pro starts with a 7-day free trial, once per organization (never after a previous paid subscription).
+  const trialEligible = params.priceLookup === "pro" && !subscription?.stripeSubscriptionId;
   const session = await stripe.checkout.sessions.create({
+    ...(trialEligible ? { subscription_data: { trial_period_days: PRO_TRIAL_DAYS } } : {}),
     mode: "subscription",
     line_items: [
       {

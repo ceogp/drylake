@@ -1,0 +1,14 @@
+src/**
+scripts/**
+node_modules/**
+.preview/**
+.test-dist/**
+media/screens/**
+**/*.map
+**/*.ts
+tsconfig.json
+esbuild.mjs
+package-lock.json
+.gitignore
+media/video/**
+test-e2e/**

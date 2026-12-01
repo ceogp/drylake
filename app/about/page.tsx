@@ -1,150 +1,99 @@
 import type { Metadata } from "next";
 
-import { DryLakeLogo } from "@/components/drylake-logo";
-import { getConfiguredAppOrigin, getConfiguredAppUrlForPath } from "@/lib/site-hosts";
+import { getConfiguredAppUrlForPath } from "@/lib/site-hosts";
 
 export const metadata: Metadata = {
-  title: "About DryLake",
-  description:
-    "DryLake scans MCP configs and secrets, seals values with AES-256-GCM, and rechecks on a timer.",
+  title: "About",
+  description: "Xupra builds security tools for AI-assisted software development. Our first product is DryLake.",
 };
 
-const principles = [
-  [
-    "Why DryLake exists",
-    "Coding agents read the files on your machine. DryLake finds MCP configs and secret-like names before those agents run.",
-  ],
-  [
-    "What the product does",
-    "The scan stays on the machine. Seal replaces a value with a placeholder. A timer asks your Claude or Codex to review the redacted result.",
-  ],
-  [
-    "Why local-first matters",
-    "Free local Guard scan is meant to be genuinely useful on its own. Paid cloud analysis starts only when the operator explicitly approves a redacted upload.",
-  ],
-];
-
-const trustPoints = [
-  "Local scan before paid upload",
-  "Approved redacted metadata for Deep Cloud Analysis",
-  "Saved reports for personal and shared team history",
-  "AWS-backed runtime with CodeCommit delivery",
-  "Operator review before remediation and policy changes",
-];
-
-const contactCards = [
+const beliefs = [
   {
-    label: "Contact",
-    email: "ceo@xupracorp.com",
-    body: "Company, investor, and partnership notes.",
+    title: "Agents are a new attack surface",
+    body: "Coding agents read your files, run commands, and call MCP servers on your behalf. A poisoned tool description or a rules file with hidden instructions can steer them as easily as a person typing. Security tooling has to look at those inputs, not just at the code.",
   },
   {
-    label: "Support",
-    email: "support@xupracorp.com",
-    body: "Account, extension, Guard, billing, and product help.",
+    title: "Security belongs in the editor",
+    body: "Issues are cheapest to fix while you are still writing the code. DryLake runs where developers already work: VS Code, Cursor, and Windsurf. It re-checks files on save and fixes them with the AI the developer already uses.",
   },
+  {
+    title: "Your code stays yours",
+    body: "Scans run locally. Secret values are never displayed or uploaded. When our AI writes a fix, it sees only the redacted lines around one finding, and nothing changes until you approve the diff.",
+  },
+  {
+    title: "Free should be genuinely useful",
+    body: "Finding problems is free with an account. People pay when they want DryLake AI to write the fix, or when a team needs an audit trail. They don't pay to find out whether they have a problem.",
+  },
+];
+
+const stats = [
+  ["3", "areas covered: code, MCP servers, AI agents"],
+  ["8", "MCP clients understood out of the box"],
+  ["60+", "security rules across 12 languages and formats"],
+  ["0", "secret values ever uploaded"],
 ];
 
 export default function AboutPage() {
-  const dryLakeOrigin = getConfiguredAppOrigin();
-  const guardHref = getConfiguredAppUrlForPath("/guard");
-  const pricingHref = getConfiguredAppUrlForPath("/pricing");
+  const installHref = getConfiguredAppUrlForPath("/extensions/install");
 
   return (
-    <main className="min-h-screen bg-[#090a0a] px-5 py-12 text-zinc-100 md:px-8 lg:py-16">
-      <section className="mx-auto flex w-full max-w-7xl flex-col gap-10">
-        <section className="grid gap-8 rounded-lg border border-zinc-800 bg-[#111414] p-6 md:p-8 lg:grid-cols-[1fr_0.78fr] lg:p-10">
-          <div className="space-y-8">
-            <div className="flex flex-wrap items-center gap-5">
-              <DryLakeLogo className="h-16 w-auto" priority tone="dark" />
-              <div>
-                <p className="mt-1 text-sm text-zinc-500">Secrets and MCP security for coding agents.</p>
-              </div>
-            </div>
-
-            <div className="space-y-5">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">About</p>
-              <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl lg:text-6xl">
-                DryLake is security for the coding agents on your machine.
-              </h1>
-              <p className="max-w-3xl text-lg leading-8 text-zinc-300">
-                It scans MCP configs and secret-like names, seals the values out of the project, and rechecks on the
-                interval you set. Fix with AI is a $10 monthly membership.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <a className="rounded border border-emerald-400 bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300" href={dryLakeOrigin}>
-                Open DryLake
-              </a>
-              <a className="rounded border border-zinc-700 bg-zinc-950 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-orange-400 hover:text-orange-200" href={guardHref}>
-                Learn about Guard
-              </a>
-              <a className="rounded border border-zinc-700 bg-zinc-950 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-orange-400 hover:text-orange-200" href={pricingHref}>
-                View pricing
-              </a>
-            </div>
+    <main className="bg-[#f6f7f3] text-zinc-950">
+      <section className="border-b border-zinc-300 bg-[radial-gradient(circle_at_12%_18%,rgba(0,201,139,0.13),transparent_30%),linear-gradient(180deg,#f6f7f3_0%,#ffffff_100%)] px-5 py-20 md:px-8">
+        <div className="mx-auto max-w-5xl">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">About Xupra</p>
+          <h1 className="mt-4 max-w-4xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+            We make AI-assisted development safe to rely on.
+          </h1>
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-zinc-700">
+            Software is increasingly written with coding agents that read files, run commands, and connect to outside tools.
+            That makes developers faster, and it opens new ways for things to go wrong. Xupra builds the security layer for
+            this new workflow. Our first product is DryLake. It reviews your code, the MCP servers your agents connect to, and
+            how those agents are configured, right inside the editor.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a className="xupra-button-primary rounded-md px-5 py-3 text-sm" href={installHref}>Try DryLake free</a>
+            <a className="xupra-button-secondary rounded-md px-5 py-3 text-sm" href="/contact">Contact us</a>
           </div>
+        </div>
+      </section>
 
-          <div className="grid content-between gap-6 rounded-lg border border-zinc-800 bg-zinc-950 p-5">
-            <div className="grid gap-3">
-              {trustPoints.map((label, index) => (
-                <div key={label} className="flex items-center justify-between rounded border border-zinc-800 bg-[#0d0f0f] px-4 py-3">
-                  <span className="font-mono text-xs text-zinc-500">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="text-sm font-semibold text-zinc-200">{label}</span>
-                </div>
-              ))}
+      <section className="px-5 py-16 md:px-8">
+        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map(([n, label]) => (
+            <div key={label} className="rounded-2xl border border-zinc-300 bg-white p-6">
+              <p className="text-4xl font-semibold tracking-tight text-zinc-950">{n}</p>
+              <p className="mt-2 text-sm leading-6 text-zinc-600">{label}</p>
             </div>
-            <div className="rounded border border-orange-400/30 bg-orange-400/10 p-4">
-              <p className="text-sm leading-6 text-orange-100">
-                DryLake is designed so the operator can keep the first security decision local and explicit.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid gap-6 lg:grid-cols-3">
-          {principles.map(([title, body]) => (
-            <article key={title} className="rounded-lg border border-zinc-800 bg-zinc-950 p-6">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-orange-300">{title}</p>
-              <p className="mt-4 text-base leading-8 text-zinc-300">{body}</p>
-            </article>
           ))}
-        </section>
+        </div>
+      </section>
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-          <article className="rounded-lg border border-zinc-800 bg-[#111414] p-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Founder</p>
-            <h2 className="mt-4 text-3xl font-semibold text-zinc-50">Gopal Shangari</h2>
-            <p className="mt-4 text-base leading-8 text-zinc-300">
-              DryLake is built by Gopal Shangari through Xupra KK, based between Japan and the US.
-            </p>
-            <p className="mt-3 text-base leading-8 text-zinc-300">Cornell AB, Computational Neuroscience.</p>
-            <a
-              className="mt-6 inline-flex rounded border border-emerald-400 bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-300"
-              href="https://www.linkedin.com/in/gpshangari/"
-              rel="noreferrer"
-              target="_blank"
-            >
-              LinkedIn Profile
-            </a>
-          </article>
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            {contactCards.map((card) => (
-              <article className="min-w-0 rounded-lg border border-zinc-800 bg-[#111414] p-5" key={card.email}>
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{card.label}</p>
-                <a
-                  className="mt-4 block break-words text-xl font-semibold leading-snug text-zinc-50 transition hover:text-orange-200"
-                  href={`mailto:${card.email}`}
-                >
-                  {card.email}
-                </a>
-                <p className="mt-4 text-sm leading-7 text-zinc-400">{card.body}</p>
+      <section className="border-t border-zinc-300 bg-white px-5 py-16 md:px-8">
+        <div className="mx-auto max-w-5xl">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">What we believe</p>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {beliefs.map((b) => (
+              <article key={b.title} className="rounded-2xl border border-zinc-200 bg-[#f6f7f3] p-7">
+                <h2 className="text-xl font-semibold text-zinc-950">{b.title}</h2>
+                <p className="mt-3 text-sm leading-7 text-zinc-600">{b.body}</p>
               </article>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
+
+      <section className="border-t border-zinc-300 px-5 py-16 md:px-8">
+        <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1fr_1.2fr] md:items-center">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Where we run</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">Built on AWS, backed by 99VC and AWS Startups.</h2>
+          </div>
+          <p className="text-base leading-8 text-zinc-600">
+            The DryLake service runs on AWS in Tokyo. Credentials and extension tokens are encrypted at rest, and paid AI fixes
+            use Claude through Anthropic&apos;s API with redacted input only. Enterprise customers get an organization audit log of
+            every scan, fix, and approval, which they can export for their own compliance review.
+          </p>
+        </div>
       </section>
     </main>
   );

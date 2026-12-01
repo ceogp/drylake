@@ -143,7 +143,9 @@ export async function buildCognitoAuthorizeUrl(input: {
   };
   await setCognitoAuthStateCookie(authState);
 
-  const url = new URL("/oauth2/authorize", config.domain);
+  // The classic Cognito hosted UI ignores screen_hint, so "Register" landed on the sign-in form.
+  // /signup takes the same OAuth parameters and opens the sign-up form directly.
+  const url = new URL(input.mode === "sign-up" ? "/signup" : "/oauth2/authorize", config.domain);
   url.searchParams.set("client_id", config.clientId);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", "openid email profile");

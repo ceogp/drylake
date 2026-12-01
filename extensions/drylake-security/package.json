@@ -1,0 +1,382 @@
+{
+  "name": "drylake",
+  "displayName": "DryLake: AI Agent & MCP Security Scanner",
+  "description": "Free security scanner for AI coding that learns from you: finds leaked API keys, vulnerable code and poisoned MCP servers. Always-on agent with local LLMs (Ollama, Hermes). AI auto-fix: 7-day free trial.",
+  "version": "1.1.1",
+  "pricing": "Free",
+  "publisher": "xupracorp",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "icon": "media/icon.png",
+  "homepage": "https://drylake.xupracorp.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ceogp/drylake.git"
+  },
+  "bugs": {
+    "url": "https://xupracorp.com/contact"
+  },
+  "galleryBanner": {
+    "color": "#0b1416",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Linters",
+    "Machine Learning",
+    "AI",
+    "Testing",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "security",
+    "ai",
+    "agent",
+    "mcp",
+    "ai agent",
+    "agentic",
+    "llm",
+    "claude",
+    "anthropic",
+    "openai",
+    "codex",
+    "copilot",
+    "github copilot",
+    "gemini",
+    "cursor",
+    "windsurf",
+    "ollama",
+    "hermes",
+    "model context protocol",
+    "vulnerability",
+    "vulnerability scanner",
+    "static code analysis",
+    "static analysis",
+    "sast",
+    "lint",
+    "linter",
+    "code quality",
+    "code review",
+    "owasp",
+    "cwe",
+    "secrets",
+    "secret scanner",
+    "credentials",
+    "devsecops",
+    "supply chain",
+    "prompt injection",
+    "mcp security",
+    "python",
+    "javascript",
+    "typescript",
+    "java",
+    "php",
+    "go",
+    "docker",
+    "kubernetes",
+    "terraform",
+    "github actions"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "drylake",
+          "title": "DryLake Security",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "drylake": [
+        {
+          "type": "webview",
+          "id": "drylake.sidebar",
+          "name": "Security"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "drylake.openDashboard",
+        "title": "Open Security Dashboard",
+        "category": "DryLake",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "drylake.scanAll",
+        "title": "Scan Everything",
+        "category": "DryLake",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "drylake.reviewWorkspace",
+        "title": "Review Code (Whole Workspace)",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.reviewChanges",
+        "title": "Review My Changes",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.reviewFile",
+        "title": "Review Current File",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.scanMcp",
+        "title": "Scan MCP Servers",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.inspectMcpTools",
+        "title": "Inspect MCP Server Tools",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.scanAgents",
+        "title": "Scan Agent Security",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.fixWithMyAi",
+        "title": "Fix with My AI (Claude Code / Cursor / Copilot)",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.fixWithDryLakeAi",
+        "title": "Fix with DryLake AI",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.ignoreFinding",
+        "title": "Ignore This Finding",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.sealSecret",
+        "title": "Seal Secret",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.runAudit",
+        "title": "Run Agent Audit Now",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.exportReport",
+        "title": "Export Report",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.signIn",
+        "title": "Sign In / Create Free Account",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.signOut",
+        "title": "Sign Out",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.upgrade",
+        "title": "Upgrade Plan",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.openAuditLog",
+        "title": "Open Enterprise Audit Log",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.agent.setup",
+        "title": "Set Up Local AI Agent (Ollama, LM Studio, Hermes 3)",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.agent.toggle",
+        "title": "Turn Always-On Agent On/Off",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.agent.runNow",
+        "title": "Run Agent Now",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.connectAgents",
+        "title": "Connect DryLake to Hermes Agent / Cursor / Claude Code (MCP)",
+        "category": "DryLake"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "drylake.scanAll",
+          "when": "view == drylake.sidebar",
+          "group": "navigation@1"
+        },
+        {
+          "command": "drylake.openDashboard",
+          "when": "view == drylake.sidebar",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "drylake.reviewFile",
+          "group": "9_drylake@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "drylake.reviewWorkspace",
+          "group": "9_drylake@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "drylake.ignoreFinding",
+          "when": "false"
+        },
+        {
+          "command": "drylake.fixWithMyAi",
+          "when": "false"
+        },
+        {
+          "command": "drylake.fixWithDryLakeAi",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DryLake",
+      "properties": {
+        "drylake.apiBaseUrl": {
+          "type": "string",
+          "default": "https://drylake.xupracorp.com",
+          "description": "DryLake service URL. Change only for self-hosted Enterprise."
+        },
+        "drylake.review.onSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Re-check a file for security issues each time you save it."
+        },
+        "drylake.review.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra glob patterns to skip during code review (node_modules, dist, build and .git are always skipped)."
+        },
+        "drylake.review.maxFiles": {
+          "type": "number",
+          "default": 4000,
+          "description": "Upper limit on files read in one workspace review."
+        },
+        "drylake.fix.assistant": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "claude-code",
+            "hermes",
+            "cursor",
+            "copilot",
+            "clipboard"
+          ],
+          "enumDescriptions": [
+            "Ask each time",
+            "Open Claude Code in a terminal with the fix prompt",
+            "Open Hermes Agent in a terminal with the fix prompt",
+            "Send the prompt to Cursor's chat",
+            "Send the prompt to GitHub Copilot Chat (agent mode)",
+            "Copy the prompt to the clipboard"
+          ],
+          "default": "ask",
+          "description": "Where 'Fix with My AI' sends the fix prompt."
+        },
+        "drylake.audit.interval": {
+          "type": "string",
+          "enum": [
+            "off",
+            "5m",
+            "10m",
+            "30m",
+            "1h"
+          ],
+          "default": "off",
+          "description": "Re-run the scan on a timer and send a redacted brief (names, paths, severities 窶・no file contents or secret values) to the Claude or Codex CLI on this machine. Requires a signed-in account."
+        },
+        "drylake.audit.agent": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex"
+          ],
+          "default": "claude",
+          "description": "Which local CLI receives the scheduled audit brief."
+        },
+        "drylake.enterprise.auditLog": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enterprise plan: send scan, fix, approval and seal events (never code or secret values) to your organization's audit log."
+        },
+        "drylake.agent.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Always-on agent: watches saves and AI-agent/MCP configs, re-scans in the background, and has your local model triage new findings and draft fixes for review. Requires a signed-in DryLake account."
+        },
+        "drylake.agent.llm.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434/v1",
+          "description": "OpenAI-compatible endpoint of your local model (Ollama, LM Studio, llama.cpp, vLLM). Only local or private-network endpoints are used."
+        },
+        "drylake.agent.llm.model": {
+          "type": "string",
+          "default": "hermes3",
+          "description": "Model name, e.g. hermes3 (Nous Research Hermes 3 via `ollama pull hermes3`), qwen2.5-coder, llama3.1."
+        },
+        "drylake.agent.intervalMinutes": {
+          "type": "number",
+          "default": 15,
+          "description": "How often the agent does a full background scan."
+        },
+        "drylake.agent.maxTriagePerRun": {
+          "type": "number",
+          "default": 5,
+          "description": "Maximum new findings the local model reviews per run."
+        },
+        "drylake.agent.hermesCommand": {
+          "type": "string",
+          "default": "hermes",
+          "description": "Command that starts Hermes Agent (for 'Fix with my AI → Hermes')."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "test:node": "node --test --experimental-strip-types src/scan/*.test.ts",
+    "make-images": "node scripts/make-images.mjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^3.9.1",
+    "esbuild": "^0.25.3",
+    "sharp": "^0.34.5",
+    "typescript": "^5.8.3"
+  }
+}

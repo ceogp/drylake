@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DryLake scenes</title>
+<style>
+  :root { --bg: #1f1f1f; --fg: #d4d4d4; --muted: #9d9d9d; --accent: #2dd4bf; --accent2: #38bdf8; --crit: #ff4d6d; --high: #ff8a3d; --ok: #34d399; --border: #2f3336; --card: #252526; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.on { display: block; }
+  .mono { font-family: Consolas, "Cascadia Code", monospace; }
+  .caption { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 50; max-width: 80%; padding: 16px 28px; border-radius: 14px;
+    background: rgba(6, 12, 14, .9); border: 1px solid rgba(45, 212, 191, .45); box-shadow: 0 20px 60px rgba(0,0,0,.55);
+    color: #f1f5f9; font: 600 26px/1.35 "Segoe UI", system-ui, sans-serif; text-align: center; }
+  .caption small { display: block; margin-top: 4px; font-size: 17px; font-weight: 500; color: #9fb3b8; }
+  .caption b { color: var(--accent); }
+
+  /* title / end */
+  .hero { display: grid; place-items: center; height: 100%; text-align: center;
+    background: radial-gradient(900px 500px at 20% 10%, rgba(45,212,191,.18), transparent 60%), radial-gradient(800px 500px at 85% 90%, rgba(167,139,250,.16), transparent 60%), #0b1012; }
+  .hero svg.logo { width: 120px; height: 120px; filter: drop-shadow(0 0 40px rgba(45,212,191,.55)); }
+  .hero h1 { font-size: 64px; margin: 22px 0 10px; color: #f8fafc; letter-spacing: -.5px; }
+  .hero p { font-size: 26px; color: #a7b4b8; margin: 0 0 34px; }
+  .pillars { display: flex; gap: 18px; justify-content: center; }
+  .pillar { padding: 16px 26px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); font-size: 22px; font-weight: 600; color: #e2e8f0; display: flex; gap: 12px; align-items: center; }
+  .pillar i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
+  .url { margin-top: 30px; font-size: 24px; color: var(--accent); font-weight: 600; }
+  .prices { display: flex; gap: 16px; justify-content: center; margin-top: 26px; }
+  .price { padding: 14px 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); font-size: 20px; color: #cbd5e1; }
+  .price b { color: #fff; font-size: 26px; margin-right: 6px; }
+
+  /* editor */
+  .win { position: absolute; inset: 0; display: grid; grid-template-columns: 48px 320px 1fr; grid-template-rows: 36px 1fr 210px; }
+  .titlebar { grid-column: 1 / -1; background: #181818; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: var(--muted); }
+  .activity { background: #181818; border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 22px; grid-row: 2 / 4; }
+  .activity span { width: 24px; height: 24px; border-radius: 6px; background: #333; }
+  .activity span.on { background: none; border-left: 2px solid #fff; border-radius: 0; width: 46px; height: 30px; display: grid; place-items: center; }
+  .side { grid-row: 2 / 4; border-right: 1px solid var(--border); background: #1f1f1f; overflow: hidden; }
+  .side iframe { border: 0; width: 320px; height: 100%; }
+  .editor { position: relative; background: #1f1f1f; overflow: hidden; }
+  .tabs { height: 35px; background: #181818; border-bottom: 1px solid var(--border); display: flex; }
+  .tabs div { padding: 9px 16px; font-size: 13px; border-right: 1px solid var(--border); }
+  .tabs div.on { background: #1f1f1f; color: #fff; border-top: 1px solid var(--accent); }
+  .code { padding: 14px 0; font-size: 17px; line-height: 27px; }
+  .ln { display: grid; grid-template-columns: 64px 1fr; }
+  .ln .n { text-align: right; padding-right: 20px; color: #6e7681; }
+  .ln.hl { background: rgba(255,77,109,.07); }
+  .sq { text-decoration: underline wavy var(--crit); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .k { color: #c586c0; } .s { color: #ce9178; } .f { color: #dcdcaa; } .v { color: #9cdcfe; } .c { color: #6a9955; }
+  .hover { position: absolute; left: 260px; top: 300px; width: 640px; background: #252526; border: 1px solid #454545; border-radius: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.6); font-size: 15px; }
+  .hover .h { padding: 12px 14px; border-bottom: 1px solid #3a3a3a; line-height: 1.5; }
+  .hover .h b { color: var(--crit); }
+  .menu { padding: 6px 0; }
+  .menu div { padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+  .menu div.sel { background: #04395e; outline: 1px solid #2b79d0; }
+  .pro { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #e5e7eb; color: #111; }
+  .bulb { color: #ffcc00; }
+  .panel { grid-column: 3; background: #181818; border-top: 1px solid var(--border); padding: 8px 16px; font-size: 14px; }
+  .panel .t { display: flex; gap: 22px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 8px; }
+  .panel .t b { color: #fff; border-bottom: 1px solid #fff; padding-bottom: 4px; }
+  .prob { padding: 4px 0; display: flex; gap: 10px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-top: 3px; }
+
+  /* prompt + diff + audit */
+  .stage { position: absolute; inset: 0; padding: 70px 120px; background: radial-gradient(900px 500px at 10% 0%, rgba(45,212,191,.12), transparent 60%), #141618; }
+  .stage h2 { margin: 0 0 6px; font-size: 34px; color: #f8fafc; }
+  .stage .sub { color: var(--muted); font-size: 19px; margin-bottom: 26px; }
+  .cardx { border: 1px solid #333a3d; background: #1b1e20; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .cardx .bar { padding: 12px 18px; background: #23272a; font-size: 15px; color: #cbd5e1; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #333a3d; }
+  .cardx pre { margin: 0; padding: 20px 24px; font-size: 16px; line-height: 1.55; white-space: pre-wrap; color: #d6dde0; max-height: 640px; overflow: hidden; }
+  .diff { display: grid; grid-template-columns: 1fr 1fr; }
+  .diff pre { font-size: 17px; }
+  .diff .l { border-right: 1px solid #333a3d; }
+  .del { background: rgba(255,77,109,.16); display: block; }
+  .add { background: rgba(52,211,153,.16); display: block; }
+  .apply { display: flex; gap: 12px; justify-content: flex-end; padding: 16px 20px; border-top: 1px solid #333a3d; }
+  .btnx { padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 16px; border: 1px solid #3a4245; color: #e2e8f0; }
+  .btnx.p { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #042f2e; border: 0; }
+  table.a { width: 100%; border-collapse: collapse; font-size: 16px; }
+  table.a th { text-align: left; color: #7c8b90; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; padding: 12px 18px; border-bottom: 1px solid #333a3d; }
+  table.a td { padding: 13px 18px; border-bottom: 1px solid #262b2e; color: #cbd5e1; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; border: 1px solid; }
+  .tg { color: #6ee7b7; border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.1); }
+  .tr { color: #fda4af; border-color: rgba(255,77,109,.6); background: rgba(255,77,109,.12); }
+  .ts { color: #7dd3fc; border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.1); }
+  .tz { color: #cbd5e1; border-color: #3a4245; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .tile { border: 1px solid #333a3d; background: #1b1e20; border-radius: 12px; padding: 16px 18px; }
+  .tile span { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #7c8b90; } .tile b { display: block; font-size: 34px; color: #f8fafc; margin-top: 4px; }
+</style>
+</head>
+<body>
+<script src="../../.preview/states.js"></script>
+
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+<symbol id="logo" viewBox="0 0 32 32"><path d="M16 2 4 7v8.5c0 7.2 5 12.6 12 14.5 7-1.9 12-7.3 12-14.5V7L16 2Z" fill="url(#lg)" opacity=".18"/><path d="M16 2 4 7v8.5c0 7.2 5 12.6 12 14.5 7-1.9 12-7.3 12-14.5V7L16 2Z" stroke="url(#lg)" stroke-width="1.8" fill="none"/><path d="M9 18c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0M9 13.5c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol></defs></svg>
+
+<div class="scene" id="title"><div class="hero"><div>
+  <svg class="logo"><use href="#logo"/></svg>
+  <h1>DryLake Security</h1>
+  <p>Security review for code, MCP servers, and AI coding agents</p>
+  <div class="pillars">
+    <div class="pillar" style="--c:#2dd4bf"><i></i>Code Review</div>
+    <div class="pillar" style="--c:#38bdf8"><i></i>MCP Security</div>
+    <div class="pillar" style="--c:#a78bfa"><i></i>Agent Security</div>
+  </div>
+  <div class="url">VS Code · Cursor · Windsurf</div>
+</div></div></div>
+
+<div class="scene" id="end"><div class="hero"><div>
+  <svg class="logo"><use href="#logo"/></svg>
+  <h1>Install DryLake</h1>
+  <p>Find it free. Fix it with your AI, or let DryLake AI write the patch.</p>
+  <div class="prices"><div class="price"><b>Free</b>with an account</div><div class="price"><b>$10</b>Pro · AI Fix</div><div class="price"><b>$40</b>Enterprise</div></div>
+  <div class="url">drylake.xupracorp.com</div>
+</div></div></div>
+
+<div class="scene" id="editor"><div class="win">
+  <div class="titlebar">users.ts — shop — Visual Studio Code</div>
+  <div class="activity"><span></span><span></span><span class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e5e7eb" stroke-width="1.7"><path d="M12 2.5 4.5 5.6v5.9c0 5 3.4 8.8 7.5 10 4.1-1.2 7.5-5 7.5-10V5.6L12 2.5Z"/><path d="M8 13.2c1.3-1 2.7-1 4 0s2.7 1 4 0M8 9.8c1.3-1 2.7-1 4 0s2.7 1 4 0"/></svg></span><span></span></div>
+  <div class="side"><iframe src="preview.html?view=sidebar"></iframe></div>
+  <div class="editor"><div class="tabs"><div class="on">users.ts</div><div>session.ts</div><div>report.py</div></div><div class="code" id="code"></div>
+    <div class="hover"><div class="h"><b>Shell command built from variables</b> — exec() passes the string to a shell. Interpolated values can inject extra commands. <span class="mono" style="color:#9d9d9d">DryLake(js.command-injection · CWE-78)</span></div>
+      <div class="menu"><div class="sel"><span class="bulb">💡</span>DryLake AI: fix "Shell command built from variables"</div><div><span class="bulb">💡</span>Fix with my AI (Claude / Cursor / Copilot)</div><div><span class="bulb">💡</span>Ignore "Shell command built from variables" here</div></div></div>
+  </div>
+  <div class="panel"><div class="t"><b>Problems 20</b><span>Output</span><span>Terminal</span></div>
+    <div class="prob"><span class="dot" style="background:var(--crit)"></span>Shell command built from variables: exec() passes the string to a shell… <span style="color:#6e7681">DryLake(js.command-injection) [Ln 9]</span></div>
+    <div class="prob"><span class="dot" style="background:var(--crit)"></span>SQL query built with string interpolation: User-controlled values… <span style="color:#6e7681">DryLake(js.sql-injection) [Ln 5]</span></div>
+    <div class="prob"><span class="dot" style="background:var(--crit)"></span>File path from request input: A request value builds a file path… <span style="color:#6e7681">DryLake(js.path-traversal) [Ln 10]</span></div>
+    <div class="prob"><span class="dot" style="background:#f5c542"></span>Redirect to a user-supplied URL: Attackers can send users to a phishing site… <span style="color:#6e7681">DryLake(js.open-redirect) [Ln 12]</span></div>
+  </div>
+</div></div>
+
+<div class="scene" id="prompt"><div class="stage">
+  <h2>Fix with my AI <span style="font-size:18px;color:#34d399;vertical-align:middle;margin-left:8px">FREE</span></h2>
+  <div class="sub">DryLake writes the fix prompt, with secrets redacted, and hands it to Claude Code, Cursor, or Copilot.</div>
+  <div class="cardx"><div class="bar"><span style="color:#2dd4bf">●</span> DryLake → Claude &nbsp;<span class="mono" style="color:#7c8b90">claude "Read .drylake/fix-prompts/js-command-injection-src-api-users-ts-9.md and fix the security issue it describes."</span></div><pre class="mono" id="promptText"></pre></div>
+</div></div>
+
+<div class="scene" id="diff"><div class="stage">
+  <h2>Fix with DryLake AI <span style="font-size:14px;font-weight:800;padding:3px 8px;border-radius:6px;background:linear-gradient(90deg,#14b8a6,#0ea5e9);color:#00151a;vertical-align:middle;margin-left:8px">PRO</span></h2>
+  <div class="sub">DryLake AI writes the patch. You see the diff, and nothing changes until you click Apply.</div>
+  <div class="cardx"><div class="bar">src/api/users.ts ↔ DryLake AI fix: Shell command built from variables (high confidence)</div>
+    <div class="diff"><pre class="mono l" id="before"></pre><pre class="mono" id="after"></pre></div>
+    <div class="apply"><span style="flex:1;color:#9fb3b8;font-size:15px;align-self:center">Replaced exec() with execFile() and an argument array, and validated the folder against an allowlist.</span><span class="btnx">Discard</span><span class="btnx p">Apply fix</span></div></div>
+</div></div>
+
+<div class="scene" id="audit"><div class="stage">
+  <h2>Enterprise audit log <span style="font-size:14px;font-weight:800;padding:3px 8px;border-radius:6px;background:linear-gradient(90deg,#a78bfa,#f472b6);color:#1a0014;vertical-align:middle;margin-left:8px">ENTERPRISE</span></h2>
+  <div class="sub">Every scan, fix, approval and seal across your organization. Export to CSV or JSON. Code and secret values are never recorded.</div>
+  <div class="tiles"><div class="tile"><span>Events · 30 days</span><b>1,284</b></div><div class="tile"><span>People</span><b>23</b></div><div class="tile"><span>Fixes</span><b>311</b></div><div class="tile"><span>Tool changes caught</span><b>4</b></div></div>
+  <div class="cardx"><table class="a"><tr><th>Time (UTC)</th><th>Who</th><th>Event</th><th>Subject</th><th>Details</th></tr>
+    <tr><td class="mono">Nov 30, 14:02</td><td>maya@acme.io</td><td><span class="tag tr">MCP tool changed after approval</span></td><td class="mono">notes-helper</td><td>tool: search_notes · client: Claude Code</td></tr>
+    <tr><td class="mono">Nov 30, 13:57</td><td>dev@acme.io</td><td><span class="tag tg">Fixed with DryLake AI</span></td><td class="mono">js.command-injection</td><td>severity: critical · tab: code</td></tr>
+    <tr><td class="mono">Nov 30, 13:41</td><td>sam@acme.io</td><td><span class="tag ts">Secret sealed</span></td><td class="mono">STRIPE_SECRET_KEY</td><td>name: STRIPE_SECRET_KEY</td></tr>
+    <tr><td class="mono">Nov 30, 13:12</td><td>platform-team@acme.io</td><td><span class="tag tg">MCP tools approved</span></td><td class="mono">github</td><td>tools: 3 · owner: platform-team@acme.io</td></tr>
+    <tr><td class="mono">Nov 30, 12:48</td><td>dev@acme.io</td><td><span class="tag tz">Scan completed</span></td><td class="mono">agent</td><td>score: 31 · critical: 3 · high: 5</td></tr>
+    <tr><td class="mono">Nov 30, 12:30</td><td>lee@acme.io</td><td><span class="tag tz">Fix sent to own AI</span></td><td class="mono">py.shell-true</td><td>method: own-ai · severity: high</td></tr>
+  </table></div>
+</div></div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const id = params.get("scene") || "title";
+  document.getElementById(id).classList.add("on");
+  const X = window.DRYLAKE_EXTRAS;
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function hl(line) {
+    return esc(line)
+      .replace(/(\/\/.*)$/, '<span class="c">$1</span>')
+      .replace(/(`[^`]*`|'[^']*')/g, '<span class="s">$1</span>')
+      .replace(/\b(import|from|const|async|await|return|export)\b/g, '<span class="k">$1</span>')
+      .replace(/\b(exec|query|json|sendFile|redirect|get|join)\(/g, '<span class="f">$1</span>(');
+  }
+  if (id === "editor") {
+    const lines = X.file.split("\n");
+    document.getElementById("code").innerHTML = lines.map((l, i) => {
+      let html = hl(l);
+      if (i + 1 === X.finding.line) html = html.replace(/<span class="f">exec<\/span>\(.*$/, (m) => `<span class="sq">${m}</span>`);
+      if (i + 1 === 5 || i + 1 === 10) html = `<span class="sq" style="text-decoration-color:#ff8a3d">${html}</span>`;
+      return `<div class="ln ${i + 1 === X.finding.line ? "hl" : ""}"><span class="n">${i + 1}</span><span>${html}</span></div>`;
+    }).join("");
+  }
+  if (id === "prompt") document.getElementById("promptText").textContent = X.prompt;
+  if (id === "diff") {
+    const before = ["app.get('/export', (req, res) => {", "  exec(`tar -czf out.tgz ${req.query.dir}`);", "  res.sendFile(path.join(__dirname, req.query.file));", "});"];
+    const after = ["const EXPORT_DIRS = new Set(['reports', 'invoices']);", "app.get('/export', (req, res) => {", "  const dir = String(req.query.dir);", "  if (!EXPORT_DIRS.has(dir)) return res.status(400).end();", "  execFile('tar', ['-czf', 'out.tgz', dir]);", "  res.sendFile(path.join(__dirname, req.query.file));", "});"];
+    document.getElementById("before").innerHTML = before.map((l, i) => `<span class="${i === 1 ? "del" : ""}">${i === 1 ? "- " : "  "}${esc(l)}</span>`).join("\n");
+    document.getElementById("after").innerHTML = after.map((l, i) => `<span class="${[0, 2, 3, 4].includes(i) ? "add" : ""}">${[0, 2, 3, 4].includes(i) ? "+ " : "  "}${esc(l)}</span>`).join("\n");
+  }
+  const cap = params.get("caption");
+  if (cap) {
+    const [main, sub] = cap.split("|");
+    const d = document.createElement("div");
+    d.className = "caption";
+    d.innerHTML = main.replace(/\*(.+?)\*/g, "<b>$1</b>") + (sub ? `<small>${sub}</small>` : "");
+    document.body.appendChild(d);
+  }
+</script>
+</body>
+</html>

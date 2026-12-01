@@ -7,7 +7,7 @@ import { getEntitlementsForOrganization, type EntitlementKey } from "@/lib/servi
 import { requireCompletedOnboardingAppContextForPage } from "@/lib/services/current-user";
 
 const BILLING_SUBTITLE =
-  "See your current plan, payment status, and Paid Guard access in one place.";
+  "Free finds issues and hands fixes to your own AI. Pro ($10/mo) adds DryLake AI fixes. Enterprise ($40/mo) adds the org audit log, export, and Agent ID.";
 
 const PLAN_TIERS = ["free", "pro", "security_pro", "team_security", "enterprise"] as const;
 const ALLOWED_EDITOR_RETURN_PROTOCOLS = new Set(["vscode:", "vscode-insiders:", "cursor:"]);
@@ -131,15 +131,15 @@ function getPublicTierLabel(tier: string | null | undefined) {
   const normalized = (tier ?? "free").toLowerCase();
 
   if (normalized === "security_pro") {
-    return "Agent ID";
+    return "Enterprise";
   }
 
   if (normalized === "pro") {
-    return "Membership";
+    return "Pro · AI Fix";
   }
 
   if (normalized === "team_security" || normalized === "enterprise") {
-    return "Guard for Teams";
+    return "Enterprise";
   }
 
   return "Free";
@@ -289,10 +289,10 @@ export default async function BillingPage({
             <p className="mt-2 text-sm leading-7 text-stone-700">Status: {billingStatusLabel(subscription?.status)}</p>
             <p className="text-sm leading-7 text-stone-700">
               {isPaid
-                ? "Membership includes Fix with AI and approved cloud review. Agent ID is $40 a month and saves an owner and approval record for each MCP server."
+                ? "Pro includes Fix with DryLake AI for code, MCP, and agent findings. Enterprise ($40/mo) adds the organization audit log with CSV/JSON export and Agent ID owners and approvals for every MCP server."
                 : isLegacyPro
-                  ? "Membership includes hosted planning. Renew it to keep Fix with AI, or move to Agent ID for $40 a month."
-                  : "Fix with AI is $10 a month. Agent ID is $40 a month."}
+                  ? "Renew Pro to keep Fix with DryLake AI, or move to Enterprise for $40 a month."
+                  : "You are on Free: scans and fixes through your own AI. Pro is $10 a month for DryLake AI fixes. Enterprise is $40 a month for the audit log and Agent ID."}
             </p>
             {statusCopy ? (
               <div className="mt-5 rounded border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm leading-7 text-stone-800">
@@ -311,7 +311,7 @@ export default async function BillingPage({
                   <input name="plan" type="hidden" value="pro" />
                   <input name="returnPath" type="hidden" value={checkoutReturnPath} />
                   <button className="tape-button bg-emerald-400 px-5 py-3 text-sm text-zinc-950 hover:bg-emerald-300" type="submit">
-                    {isLegacyPro ? "Renew membership ($10/mo)" : "Start membership ($10/mo)"}
+                    {isLegacyPro ? "Renew Pro ($10/mo)" : "Start 7-day free trial · then $10/mo"}
                   </button>
                 </form>
               ) : null}
@@ -321,7 +321,7 @@ export default async function BillingPage({
                   <input name="plan" type="hidden" value="security_pro" />
                   <input name="returnPath" type="hidden" value={checkoutReturnPath} />
                   <button className="tape-button bg-sky-400 px-5 py-3 text-sm text-zinc-950 hover:bg-sky-300" type="submit">
-                    Start Agent ID ($40/mo)
+                    Start Enterprise ($40/mo)
                   </button>
                 </form>
               ) : null}

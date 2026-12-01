@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DryLake preview</title>
+<style>
+  /* VS Code "Dark Modern" theme variables, so the webview renders as it does in the editor. */
+  :root {
+    --vscode-editor-background: #1f1f1f;
+    --vscode-foreground: #cccccc;
+    --vscode-descriptionForeground: #9d9d9d;
+    --vscode-font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --vscode-editor-font-family: Consolas, "Cascadia Code", monospace;
+    --vscode-input-background: #313131;
+    --vscode-input-foreground: #cccccc;
+    --vscode-textCodeBlock-background: #2b2b2b;
+  }
+  body.light {
+    --vscode-editor-background: #ffffff;
+    --vscode-foreground: #3b3b3b;
+    --vscode-descriptionForeground: #717171;
+    --vscode-input-background: #ffffff;
+    --vscode-input-foreground: #3b3b3b;
+    --vscode-textCodeBlock-background: #f3f3f3;
+  }
+  body.mode-sidebar { width: 320px; border-right: 1px solid #333; min-height: 100vh; }
+  .caption { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 50; max-width: 80%; padding: 16px 28px; border-radius: 14px;
+    background: rgba(6, 12, 14, .88); border: 1px solid rgba(45, 212, 191, .45); box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 6px rgba(45,212,191,.06);
+    color: #f1f5f9; font: 600 26px/1.35 "Segoe UI", system-ui, sans-serif; text-align: center; backdrop-filter: blur(6px); }
+  .caption small { display: block; margin-top: 4px; font-size: 17px; font-weight: 500; color: #9fb3b8; }
+  .caption b { color: #2dd4bf; }
+</style>
+<link rel="stylesheet" href="../../media/app.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="../../.preview/states.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const view = params.get("view") || "code";
+  const state = window.DRYLAKE_STATES[view];
+  document.body.className = `mode-${state.mode}${params.get("theme") === "light" ? " light" : ""}`;
+  const open = (params.get("open") || "").split(",").filter(Boolean);
+  window.acquireVsCodeApi = () => ({
+    postMessage: (m) => { if (m.type === "ready") setTimeout(() => window.postMessage({ type: "state", state }, "*"), 0); },
+    getState: () => ({ open: open.map((i) => state[state.activeTab] && state[state.activeTab].findings[Number(i)] ? state[state.activeTab].findings[Number(i)].id : "") }),
+    setState: () => {},
+  });
+</script>
+<script src="../../media/app.js"></script>
+<script>
+  // Video helpers: ?scroll=px  ?caption=text|subtext  ?collapse=1 (collapse plans etc. not needed)
+  setTimeout(() => {
+    // Headless screenshots ignore scrollTo, so pull the content up with a negative margin instead.
+    let y = Number(params.get("scroll") || 0);
+    const heading = params.get("h2");
+    if (heading) {
+      const h = [...document.querySelectorAll(".section h2")].find((x) => x.textContent.trim().startsWith(heading));
+      if (h) y = h.getBoundingClientRect().top - 80;
+    }
+    if (y > 0) {
+      const top = document.querySelector(".top");
+      if (top) top.style.position = "relative";
+      const wrap = document.querySelector(".wrap") || document.getElementById("app");
+      wrap.style.marginTop = `-${y - (top ? top.offsetHeight : 0)}px`;
+      if (top) { top.style.zIndex = "10"; top.style.background = "var(--bg)"; }
+    }
+    const cap = params.get("caption");
+    if (cap) {
+      const [main, sub] = cap.split("|");
+      const d = document.createElement("div");
+      d.className = "caption";
+      d.innerHTML = main.replace(/\*(.+?)\*/g, "<b>$1</b>") + (sub ? `<small>${sub}</small>` : "");
+      document.body.appendChild(d);
+    }
+  }, 60);
+</script>
+</body>
+</html>

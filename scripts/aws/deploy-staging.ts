@@ -33,7 +33,8 @@ function shellQuote(value: string) {
 
 async function readManifest() {
   const raw = await fs.readFile(manifestPath, "utf8");
-  return JSON.parse(raw) as Manifest;
+  // Files saved by Windows PowerShell start with a UTF-8 BOM, which JSON.parse rejects.
+  return JSON.parse(raw.replace(/^﻿/, "")) as Manifest;
 }
 
 function run(command: string, args: string[], options: { cwd?: string } = {}) {
@@ -170,6 +171,8 @@ async function writeStagingEnv(manifest: Manifest) {
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || "",
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || "",
     STRIPE_PRO_PRICE_ID: process.env.STRIPE_PRO_PRICE_ID || "",
+    // $40/month DryLake Enterprise (tier "security_pro").
+    STRIPE_SECURITY_PRO_PRICE_ID: process.env.STRIPE_SECURITY_PRO_PRICE_ID || "price_1UhhILHs2IehKzfg2HguzgZ3",
     STRIPE_ENTERPRISE_PRICE_ID: process.env.STRIPE_ENTERPRISE_PRICE_ID || "",
     SLACK_BOT_TOKEN: process.env.SLACK_BOT_TOKEN || "",
     SLACK_SIGNING_SECRET: process.env.SLACK_SIGNING_SECRET || "",

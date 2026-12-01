@@ -74,12 +74,12 @@ export default async function OnboardingProfilePage({
             Complete your DryLake profile.
           </h1>
           <p className="mt-4 text-sm leading-7 text-zinc-400">
-            Create the account. The scan stays free. Membership is optional after this profile.
+            Create the account. Scanning is free. Paid plans are optional after this profile.
           </p>
           <div className="mt-6 grid gap-3 text-sm text-zinc-300">
             <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Full name and country</span>
             <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Optional company and contact details</span>
-            <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Next: continue free, or choose $10 or $40</span>
+            <span className="rounded border border-zinc-800 bg-zinc-950 px-4 py-3">Next: Free, Pro ($10), or Enterprise ($40)</span>
           </div>
         </aside>
 
@@ -92,7 +92,7 @@ export default async function OnboardingProfilePage({
               Complete your DryLake profile.
             </h2>
             <p className="mt-3 text-sm leading-7 text-zinc-400">
-              After this step you can continue free, or start Fix with AI at $10 or Agent ID at $40.
+              After this step you can continue free, start Pro at $10 for DryLake AI fixes, or Enterprise at $40 for the audit log and Agent ID.
             </p>
           </div>
 

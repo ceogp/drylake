@@ -69,7 +69,7 @@ export function HeaderAuthControls(props: HeaderAuthControlsProps) {
   const hasExtensionCallback = Boolean(searchParams.get("callback"));
   const redirectPath = isExtensionConnectPage
     ? buildExtensionConnectPath(searchParams)
-    : "/skills";
+    : "/extensions/install";
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
