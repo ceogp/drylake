@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { canonical } from "@/lib/seo";
+
 import { SUPPORT_EMAIL } from "@/components/site-footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: canonical("/careers") },
   title: "Careers",
   description: "Work on security for AI-assisted software development at Xupra.",
 };

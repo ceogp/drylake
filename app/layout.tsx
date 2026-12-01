@@ -3,7 +3,9 @@ import { headers } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { setActiveOrganizationAction } from "@/app/actions";
 import { OrganizationSwitcher } from "@/components/organization-switcher";
+import { GoogleAnalytics, StructuredData } from "@/components/analytics";
 import { SiteFooter } from "@/components/site-footer";
+import { APP_ORIGIN, MARKETING_ORIGIN, OG_IMAGE } from "@/lib/seo";
 import { XupraGlobalHeader } from "@/components/xupra-global-header";
 import {
   XUPRA_PUBLIC_SECTION_HEADER,
@@ -34,12 +36,34 @@ const monoFont = JetBrains_Mono({
 
 const iconVersion = "20260601";
 
+const SITE_DESCRIPTION =
+  "DryLake by Xupra: a free security scanner for AI coding. It finds leaked API keys, vulnerable code and poisoned MCP servers before your AI agent runs, learns from your decisions, and runs an always-on agent with local LLMs.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_ORIGIN),
   title: {
-    default: "DryLake",
-    template: "%s | DryLake",
+    default: "DryLake: AI Agent & MCP Security Scanner",
+    template: "%s | DryLake by Xupra",
   },
-  description: "DryLake scans MCP servers and secrets, seals values with AES-256-GCM, and rechecks on a timer.",
+  description: SITE_DESCRIPTION,
+  applicationName: "DryLake",
+  keywords: ["AI security", "MCP security", "MCP server", "AI agent security", "secret scanner", "SAST", "code review", "prompt injection", "tool poisoning", "Claude Code", "Cursor", "Copilot", "VS Code extension", "Hermes", "Ollama"],
+  authors: [{ name: "Xupra", url: MARKETING_ORIGIN }],
+  creator: "Xupra",
+  publisher: "Xupra",
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  openGraph: {
+    type: "website",
+    siteName: "DryLake by Xupra",
+    title: "DryLake: AI Agent & MCP Security Scanner",
+    description: SITE_DESCRIPTION,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "DryLake security dashboard in VS Code" }],
+  },
+  twitter: { card: "summary_large_image", title: "DryLake: AI Agent & MCP Security Scanner", description: SITE_DESCRIPTION, images: [OG_IMAGE] },
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } : {}),
+  },
   icons: {
     icon: [
       { url: `/favicon.ico?v=${iconVersion}`, sizes: "any" },
@@ -97,6 +121,8 @@ export default async function RootLayout({
       />
       {children}
       {operatorPortalHostRequest ? null : <SiteFooter appOrigin={dryLakeOrigin} marketingOrigin={xupraHomepage} />}
+      {operatorPortalHostRequest ? null : <GoogleAnalytics />}
+      {xupraPublicRequest || !appContext ? <StructuredData /> : null}
     </>
   );
 

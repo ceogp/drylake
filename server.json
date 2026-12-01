@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.xupracorp/drylake",
+  "title": "DryLake Security",
+  "description": "Security checks for AI agents: scan code, MCP configs and agent settings; AI fixes on Pro.",
+  "version": "1.1.1",
+  "websiteUrl": "https://drylake.xupracorp.com/mcp",
+  "repository": {
+    "url": "https://github.com/gmkdigitalmedia/drylake",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://drylake.xupracorp.com/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <your DryLake API key>. Create a free key at https://drylake.xupracorp.com/app/api-keys",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

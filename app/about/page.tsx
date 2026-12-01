@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { canonical } from "@/lib/seo";
+
 import { getConfiguredAppUrlForPath } from "@/lib/site-hosts";
 
 export const metadata: Metadata = {
+  alternates: { canonical: canonical("/about") },
   title: "About",
   description: "Xupra builds security tools for AI-assisted software development. Our first product is DryLake.",
 };

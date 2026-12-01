@@ -201,6 +201,11 @@ function buildProducts(appOrigin: string, marketingOrigin: string): ProductMenu[
           description: "VS Code Marketplace and Open VSX (Cursor, Windsurf).",
         },
         {
+          label: "MCP Server",
+          href: hrefFor(appOrigin, "/mcp"),
+          description: "Security checks and AI fixes for Hermes, Claude Code and Cursor.",
+        },
+        {
           label: "Pricing",
           href: hrefFor(appOrigin, "/pricing"),
           description: "Free with an account. Pro $10, Enterprise $40.",

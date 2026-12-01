@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+
+import { canonical } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: canonical("/extensions/install") },
   title: "Install DryLake",
   description:
     "Install DryLake for VS Code or Cursor: security code review, MCP server security, and AI agent security in one extension.",

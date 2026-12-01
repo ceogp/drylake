@@ -183,7 +183,8 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: { absolute: "DryLake: Code review, MCP & agent security" },
+    title: { absolute: "DryLake: AI Agent & MCP Security Scanner for VS Code & Cursor | Xupra" },
+    alternates: { canonical: "https://xupracorp.com/" },
     description:
       "DryLake finds security bugs, leaked secrets, poisoned MCP tools and unsafe AI-agent settings in VS Code and Cursor. Free with an account; DryLake AI fixes for $10/month.",
   };

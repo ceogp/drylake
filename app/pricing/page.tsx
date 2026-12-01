@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { canonical } from "@/lib/seo";
+
 import { getConfiguredAppUrlForPath } from "@/lib/site-hosts";
 
 export const metadata: Metadata = {
+  alternates: { canonical: canonical("/pricing") },
   title: "Pricing",
   description:
     "DryLake is free with an account: code review, MCP and agent security scans, and fixes through your own AI. Pro is $10/month for DryLake AI fixes. Enterprise is $40/month for the audit log and Agent ID.",

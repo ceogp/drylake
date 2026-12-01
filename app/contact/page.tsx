@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { canonical } from "@/lib/seo";
+
 import { SUPPORT_EMAIL } from "@/components/site-footer";
 
 export const metadata: Metadata = {
+  alternates: { canonical: canonical("/contact") },
   title: "Contact",
   description: "Contact Xupra about DryLake support, Enterprise plans, security reports, and partnerships.",
 };

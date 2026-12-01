@@ -111,7 +111,7 @@ function handleProxyRequest(request: NextRequest) {
   }
 
   // Company pages and the unlisted /techstars share page are served on the marketing host (xupracorp.com).
-  if (["/", "/techstars", "/about", "/careers", "/contact"].includes(request.nextUrl.pathname)) {
+  if (["/", "/techstars", "/about", "/careers", "/contact", "/robots.txt", "/sitemap.xml", "/.well-known/mcp-registry-auth"].includes(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
 
