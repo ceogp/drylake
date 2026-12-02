@@ -146,18 +146,18 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
 
           <div className="overflow-hidden rounded-2xl border border-zinc-300 bg-[#0b1012] shadow-[0_30px_80px_rgba(15,23,42,0.25)]">
             <video
-              aria-label="DryLake Agentic Firewall stopping a prompt-injection attack on a coding agent"
+              aria-label="DryLake product demo: the Agentic Firewall stops a prompt-injection attack, then a full walkthrough in VS Code"
               className="h-auto w-full"
               controls
               playsInline
               poster="/drylake/drylake-firewall-poster.jpg"
               preload="metadata"
             >
-              <source src="/drylake/drylake-firewall.mp4" type="video/mp4" />
+              <source src="/drylake/drylake-product-demo.mp4" type="video/mp4" />
             </video>
             <p className="border-t border-zinc-800 px-4 py-3 text-xs text-zinc-400">
-              1-minute overview: DryLake stops a prompt-injection attack before the agent runs it.{" "}
-              <a className="text-emerald-300 underline" href="/drylake/drylake-demo.mp4">Full 3-minute walkthrough</a>
+              Product demo with narration (3:51): the Agentic Firewall and Vibe Check, then a live walkthrough in VS Code.{" "}
+              <a className="text-emerald-300 underline" href="/drylake/drylake-firewall.mp4">1-minute version</a>
             </p>
           </div>
         </div>
