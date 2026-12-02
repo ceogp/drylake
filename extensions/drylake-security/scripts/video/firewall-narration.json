@@ -1,0 +1,8 @@
+[
+  { "id": "hook", "text": "Your AI coding agent can run any command on your machine. It can read your keys, and it will follow instructions hidden in a web page." },
+  { "id": "attack", "text": "Here, a page the agent read told it to send my cloud credentials to a webhook. Before that command runs, DryLake checks it, and blocks it. The agent is told why, and not to try another way." },
+  { "id": "alert", "text": "I get an alert in VS Code, and every decision goes into the activity log." },
+  { "id": "rules", "text": "Wiping your home folder is blocked. Force-pushes and dropping tables wait for your OK. Everyday commands pass silently, in about fifty milliseconds, for Claude Code and Codex." },
+  { "id": "vibe", "text": "And before you ship, the Security Vibe Check finds the mistakes behind most AI-built app breaches: open Supabase tables, keys in the browser, and payments anyone can fake." },
+  { "id": "outro", "text": "DryLake. The agentic firewall for Claude Code and Codex. Free with your account, in VS Code and Cursor." }
+]

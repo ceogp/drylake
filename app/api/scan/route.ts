@@ -1,4 +1,6 @@
-// Public free scanner API used by /scan. No account needed. Content is analyzed in memory and never stored or logged.
+// Web scanner API used by /scan. Signed-in DryLake accounts only. Content is analyzed in memory and never stored or logged.
+import { getCurrentAppContext } from "@/lib/services/current-user";
+import { recordExtensionUsageEventBestEffort } from "@/lib/services/extension-usage-events";
 import { analyzeText } from "@/extensions/drylake-security/src/review/analyze";
 import { checkAction } from "@/extensions/drylake-security/src/firewall/check-action";
 import { vibeCheck } from "@/extensions/drylake-security/src/vibe/check";
@@ -27,8 +29,15 @@ function json(body: unknown, status = 200) {
 const CONFIG_NAME = /(\.json|\.jsonc|\.toml|\.md|\.mdc|cursorrules|windsurfrules)$/i;
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (limited(ip)) return json({ error: "Too many scans. Wait a minute, or install the free extension for unlimited scans." }, 429);
+  // Registration is required for every DryLake feature, including the web scanner.
+  const context = await getCurrentAppContext().catch(() => null);
+  if (!context) return json({ error: "Create a free DryLake account (or sign in) to scan.", signIn: "/sign-up?redirect_url=%2Fscan" }, 401);
+  if (limited(context.user.id)) return json({ error: "Too many scans. Wait a minute, or install the free extension for unlimited scans." }, 429);
+  void recordExtensionUsageEventBestEffort({
+    organizationId: context.organization.id,
+    actorUserId: context.user.id,
+    event: { eventName: "web_scan", actionType: "scan", metadata: { source: "web_scanner" } },
+  });
 
   let input: { mode?: string; filename?: string; content?: string };
   try {

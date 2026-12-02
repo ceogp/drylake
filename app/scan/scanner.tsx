@@ -108,7 +108,10 @@ function track(name: string, params: Record<string, unknown>) {
   w.gtag?.("event", name, params);
 }
 
-export function Scanner({ installUrl, pricingUrl, initialMode = "config" }: { installUrl: string; pricingUrl: string; initialMode?: Mode }) {
+type Props = { installUrl: string; pricingUrl: string; initialMode?: Mode; signedIn: boolean; signUpUrl: string; signInUrl: string };
+
+export function Scanner({ installUrl, pricingUrl, initialMode = "config", signedIn, signUpUrl, signInUrl }: Props) {
+  const [gate, setGate] = useState(false);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [filename, setFilename] = useState(MODES.find((m) => m.id === initialMode)!.filename);
   const [content, setContent] = useState("");
@@ -135,12 +138,21 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config" }: { in
   const scan = async (override?: string) => {
     const body = override ?? content;
     if (override !== undefined) setContent(override);
+    if (!signedIn) {
+      setGate(true);
+      track("scan_signup_gate", { mode });
+      return;
+    }
     setBusy(true);
     setError("");
     setResult(null);
     try {
       const res = await fetch("/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode, filename, content: body }) });
       const data = await res.json();
+      if (res.status === 401) {
+        setGate(true);
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? "Scan failed.");
       setResult(data);
       track("free_scan", { mode, findings: data.findings.length, decision: data.decision });
@@ -213,11 +225,11 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config" }: { in
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             className="rounded-md bg-emerald-400 px-6 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-300 disabled:opacity-60"
-            disabled={busy || !content.trim()}
+            disabled={busy || (signedIn && !content.trim())}
             onClick={() => void scan()}
             type="button"
           >
-            {busy ? "Checking…" : isCommand ? "Check command" : mode === "vibe" ? "Run vibe check" : "Scan for free"}
+            {busy ? "Checking…" : !signedIn ? "Sign up free to check" : isCommand ? "Check command" : mode === "vibe" ? "Run vibe check" : "Scan"}
           </button>
           <button className="text-sm font-semibold text-emerald-700 underline underline-offset-4" onClick={loadSample} type="button">
             Load an example
@@ -226,6 +238,24 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config" }: { in
         </div>
         {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
       </div>
+
+      {gate ? (
+        <div className="rounded-xl border-2 border-emerald-400 bg-emerald-50 p-6 text-zinc-900">
+          <p className="text-2xl font-bold">Create your free DryLake account to see the results</p>
+          <p className="mt-2 text-sm leading-6 text-zinc-700">
+            It takes a minute. The same account works in the VS Code and Cursor extension, the Agentic Firewall for Claude Code and Codex, and the
+            MCP server. No card needed.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <a className="rounded-md bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400" href={signUpUrl} onClick={() => track("scan_signup_click", { mode })}>
+              Create free account
+            </a>
+            <a className="text-sm font-semibold text-emerald-800 underline underline-offset-4" href={signInUrl}>
+              I already have an account
+            </a>
+          </div>
+        </div>
+      ) : null}
 
       {result && decision ? (
         <div className={`rounded-xl border-2 p-5 ${decision.tone}`}>

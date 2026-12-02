@@ -14,7 +14,7 @@ import { applyLearning, emptyState, type LearningState } from "../learn/engine";
 import { checkAction } from "../firewall/check-action";
 import { vibeCheck } from "../vibe/check";
 
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const DRYLAKE_DIR = path.join(os.homedir(), ".drylake");
 const CREDS = path.join(DRYLAKE_DIR, "credentials.json");
 const LEARNING = path.join(DRYLAKE_DIR, "learning.json");

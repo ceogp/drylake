@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Marketplace page: 1-minute video of the Agentic Firewall stopping a prompt-injection attack.
+
 ## 1.2.0: Agentic Firewall and Security Vibe Check
 
 - **Agentic Firewall for Claude Code and Codex.** One click installs DryLake as a `PreToolUse` hook. Every command, file edit, web fetch and MCP call is checked before the agent runs it. Each check takes about 50 ms, runs on your machine, and makes no network calls.

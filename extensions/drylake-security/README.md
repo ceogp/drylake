@@ -10,6 +10,10 @@ Built your app with an AI? The **Security Vibe Check** tells you if it's safe to
 
 Free with a DryLake account. Works in VS Code, Cursor, and Windsurf.
 
+![DryLake blocks a prompt-injection attack before the agent runs it](https://drylake.xupracorp.com/drylake/drylake-firewall.gif)
+
+### [Watch the 1-minute video](https://drylake.xupracorp.com/drylake/drylake-firewall.mp4)
+
 ![Agentic Firewall and Security Vibe Check in VS Code](https://drylake.xupracorp.com/drylake/screens/firewall-vibe-card.png)
 
 ## Agentic Firewall for Claude Code and Codex
@@ -56,7 +60,7 @@ Run **DryLake: Security Vibe Check** on any project built with Claude, Codex, Cu
 
 Each finding has **Fix with my AI** (free: sends a redacted prompt to Claude Code, Codex, Cursor, or Copilot) and **AI Fix** (Pro). Score 90 or more? **Copy README badge** and show it off.
 
-Prefer the browser? Paste a config or code file into the free [online scanner](https://drylake.xupracorp.com/scan). No install needed.
+Prefer the browser? Sign in to the [online scanner](https://drylake.xupracorp.com/scan) with the same free account and paste a config, migration or command.
 
 ## Quick start
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { canonical } from "@/lib/seo";
+import { getCurrentAppContext } from "@/lib/services/current-user";
 
 import { Scanner } from "./scanner";
 
@@ -20,22 +21,34 @@ const checks = [
 
 type Mode = "config" | "command" | "vibe" | "code";
 
+export const dynamic = "force-dynamic";
+
 export default async function ScanPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
   const app = "https://drylake.xupracorp.com";
   const requested = (await searchParams).mode;
   const mode: Mode = requested === "command" || requested === "vibe" || requested === "code" ? requested : "config";
+  const context = await getCurrentAppContext().catch(() => null);
+  const back = encodeURIComponent(`/scan${mode === "config" ? "" : `?mode=${mode}`}`);
   return (
     <main className="min-h-screen bg-[#090a0a] px-5 py-12 text-zinc-100 md:px-8 lg:py-16">
       <section className="mx-auto flex w-full max-w-5xl flex-col gap-8">
         <header>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Free online scanner</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Free with a DryLake account</p>
           <h1 className="mt-4 text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl">Is your AI agent safe? Is your app?</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-300">
-            Check a command your agent wants to run, vibe check an AI-built app, or scan an MCP config or code. Results in seconds. No sign-up, no install.
+            Check a command your agent wants to run, vibe check an AI-built app, or scan an MCP config or code. Results in seconds, no
+            install. {context ? "" : "Create a free account to start; it takes a minute."}
           </p>
         </header>
 
-        <Scanner installUrl={`${app}/extensions/install`} pricingUrl={`${app}/pricing`} initialMode={mode} />
+        <Scanner
+          installUrl={`${app}/extensions/install`}
+          pricingUrl={`${app}/pricing`}
+          initialMode={mode}
+          signedIn={Boolean(context)}
+          signUpUrl={`/sign-up?redirect_url=${back}`}
+          signInUrl={`/sign-in?redirect_url=${back}`}
+        />
 
         <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {checks.map(([title, body]) => (

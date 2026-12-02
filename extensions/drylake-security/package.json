@@ -2,7 +2,7 @@
   "name": "drylake",
   "displayName": "DryLake: Agentic Firewall and Security Vibe Check for Codex and Claude",
   "description": "Agentic firewall for Claude Code and Codex: blocks dangerous commands, secret leaks and prompt-injection hijacks before your AI agent runs them. Security Vibe Check for AI-built apps (Supabase RLS, exposed keys, Firebase rules, Stripe webhooks). Plus code review and MCP security.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "pricing": "Free",
   "publisher": "xupracorp",
   "license": "SEE LICENSE IN LICENSE.txt",
