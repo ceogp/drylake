@@ -5,9 +5,9 @@ import { canonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
   alternates: { canonical: canonical("/mcp") },
-  title: "DryLake MCP Server: security checks for AI agents",
+  title: "DryLake MCP Server: agentic firewall and security checks for AI agents",
   description:
-    "Hosted MCP server that lets Hermes Agent, Claude Code, Cursor and any MCP client check code, MCP configs and agent settings for security issues, and fix them with DryLake AI.",
+    "Hosted MCP server that gives Cursor, Claude Code, Hermes Agent and any MCP client an agentic firewall (check commands before running them), a Security Vibe Check for AI-built apps, and code and MCP config scanning, with fixes by DryLake AI.",
 };
 
 const ENDPOINT = "https://drylake.xupracorp.com/api/mcp";
@@ -15,6 +15,8 @@ const ENDPOINT = "https://drylake.xupracorp.com/api/mcp";
 const tools = [
   { name: "drylake_check_code", plan: "Free", what: "Checks code for injection, hardcoded keys, weak crypto, XSS, SSRF, path traversal, CI/CD and IaC risks, before your agent writes it." },
   { name: "drylake_check_agent_config", plan: "Free", what: "Audits mcp.json / claude_desktop_config.json / Codex config.toml, Claude Code settings, and CLAUDE.md / AGENTS.md / rules / skills for prompt injection." },
+  { name: "drylake_check_command", plan: "Free", what: "Agentic firewall for any agent: check a shell command, file write or URL before acting. Returns allow / ask / deny with the reason." },
+  { name: "drylake_vibe_check", plan: "Free", what: "Security Vibe Check for AI-built apps: Supabase RLS, service-role keys in the browser, public env secrets, Firebase rules, Stripe webhooks, unauthenticated API routes." },
   { name: "drylake_fix_code", plan: "Pro", what: "DryLake AI returns a fixed version of the code with an explanation. Secrets are redacted before the model sees anything." },
   { name: "drylake_account", plan: "Free", what: "Shows the account, plan and available tools for the key." },
   { name: "drylake_audit_log", plan: "Enterprise", what: "Organization-wide security events: scans, fixes, MCP approvals, sealed secrets." },
@@ -28,8 +30,9 @@ export default function McpPage() {
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">MCP server</p>
           <h1 className="mt-4 text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl">Give your AI agent a security reviewer.</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-300">
-            The hosted DryLake MCP server lets Hermes Agent, Claude Code, Cursor and any MCP client check the code and configs they work on,
-            and fix what they find. Free with a DryLake account; AI fixes on Pro (7-day free trial).
+            The hosted DryLake MCP server lets Cursor, Claude Code, Hermes Agent and any MCP client check a command before running it,
+            vibe check the app they built, scan code and configs, and fix what they find. Free with a DryLake account; AI fixes on Pro
+            (7-day free trial).
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link className="rounded-md bg-emerald-400 px-5 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-300" href="/app/api-keys">Get an API key</Link>

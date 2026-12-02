@@ -22,6 +22,10 @@ const ACTION_LABEL: Record<string, string> = {
   "mcp.tool_changed": "MCP tool changed after approval",
   "secret.sealed": "Secret sealed",
   "agent.audit_run": "Agent audit run",
+  "firewall.enabled": "Agentic Firewall turned on",
+  "firewall.blocked": "Agent action blocked by firewall",
+  "firewall.hijack_detected": "Prompt-injection hijack attempt",
+  "vibe.checked": "Security Vibe Check run",
 };
 
 const ACTION_TONE: Record<string, string> = {
@@ -30,6 +34,8 @@ const ACTION_TONE: Record<string, string> = {
   "finding.fixed": "border-emerald-500/50 bg-emerald-500/10 text-emerald-200",
   "mcp.tools_approved": "border-emerald-500/50 bg-emerald-500/10 text-emerald-200",
   "secret.sealed": "border-sky-500/50 bg-sky-500/10 text-sky-200",
+  "firewall.blocked": "border-rose-500/60 bg-rose-500/10 text-rose-200",
+  "firewall.hijack_detected": "border-rose-500/60 bg-rose-500/10 text-rose-200",
 };
 
 function detail(meta: Record<string, unknown>) {

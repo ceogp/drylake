@@ -4,11 +4,16 @@ import type { Store } from "../core/store";
 import { redactInlineSecrets } from "../review/analyze";
 import { diffAgainstPin } from "../mcp/pins";
 import type { InboxItem } from "../autopilot/host";
+import type { FirewallSnapshot } from "../firewall/host";
+import type { VibeRun } from "../vibe/host";
 import type { Annotated, Suppression, summary as learnSummary } from "../learn/engine";
 
 export type ViewExtras = {
   learning?: { summary: ReturnType<typeof learnSummary>; suppressions: Suppression[]; hidden: Record<TabId, Annotated[]> };
   agent?: { enabled: boolean; active: boolean; running: boolean; lastRun?: string; lastError?: string; model: string; endpoint: string; local: boolean; reachable?: boolean; inbox: InboxItem[] };
+  firewall?: FirewallSnapshot;
+  vibe?: VibeRun;
+  vibeBusy?: boolean;
 };
 
 const MAX_PER_TAB = 1500;
@@ -67,6 +72,10 @@ export function buildViewModel(store: Store, account: Account, activeTab: TabId,
     autopilot: extras.agent
       ? { ...extras.agent, inbox: extras.agent.inbox.slice(-30).reverse().map(({ replacement: _r, ...i }) => i) }
       : null,
+    firewall: extras.firewall ?? null,
+    vibe: extras.vibe
+      ? { busy: Boolean(extras.vibeBusy), score: extras.vibe.score, grade: extras.vibe.grade, verdict: extras.vibe.verdict, scannedAt: extras.vibe.scannedAt, files: extras.vibe.files, stack: extras.vibe.stack, checked: extras.vibe.checked, counts: countBySeverity(store.visible(extras.vibe.findings)), findings: slim(store.visible(extras.vibe.findings)) }
+      : { busy: Boolean(extras.vibeBusy), score: null, findings: [] as ReturnType<typeof slim> },
     overall: { ...tabSummary(all), scanned },
     code: store.code
       ? { ...tabSummary(code), scannedAt: store.code.scannedAt, scope: store.code.scope, filesScanned: store.code.filesScanned, truncated: store.code.truncated, findings: slim(code) }

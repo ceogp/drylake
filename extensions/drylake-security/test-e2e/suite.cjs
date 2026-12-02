@@ -44,7 +44,7 @@ exports.run = async function run() {
     return `version ${ext.packageJSON.version}`;
   });
 
-  await check("All 18 commands are registered", async () => {
+  await check("All commands are registered", async () => {
     const all = await vscode.commands.getCommands(true);
     const mine = ext.packageJSON.contributes.commands.map((c) => c.command);
     const missing = mine.filter((c) => !all.includes(c));
@@ -344,6 +344,57 @@ exports.run = async function run() {
     assert(s.events.some((e) => e.action === "finding.ignored"), "no ignore event");
     assert(!/sk_live_|ghp_|SELECT \*|exec\(/.test(JSON.stringify(s.events)), "code or secret in audit events");
     return `${s.events.length} events`;
+  });
+
+  await check("Agentic Firewall: installs hooks for Claude Code and Codex (fake home)", async () => {
+    const home = require("os").homedir();
+    assert(/demo|fixture|home/i.test(home), `refusing to touch a real home folder: ${home}`);
+    await api.onMessage({ type: "firewallOnFor", clients: ["claude", "codex"] });
+    assert(api.firewall.snapshot().installed.claude, "not installed (is node on PATH?)");
+    const claude = JSON.parse(fs.readFileSync(path.join(home, ".claude", "settings.json"), "utf8"));
+    const codex = JSON.parse(fs.readFileSync(path.join(home, ".codex", "hooks.json"), "utf8"));
+    assert(JSON.stringify(claude.hooks.PreToolUse).includes("drylake-firewall"), "no Claude PreToolUse hook");
+    assert(JSON.stringify(claude.hooks.PostToolUse).includes("drylake-firewall"), "no Claude PostToolUse hook");
+    assert(JSON.stringify(codex.hooks.PreToolUse).includes("--client codex"), "no Codex hook");
+    assert(fs.existsSync(path.join(home, ".drylake", "firewall", "drylake-firewall.js")), "hook script not installed");
+    return claude.hooks.PreToolUse[claude.hooks.PreToolUse.length - 1].hooks[0].command;
+  });
+
+  await check("Agentic Firewall: the installed hook blocks rm -rf ~ and the extension sees it", async () => {
+    const home = require("os").homedir();
+    const cmd = JSON.parse(fs.readFileSync(path.join(home, ".claude", "settings.json"), "utf8")).hooks.PreToolUse.at(-1).hooks[0].command;
+    const out = require("child_process").execSync(cmd, { input: JSON.stringify({ session_id: "e2e", cwd: ws, tool_name: "Bash", tool_input: { command: "rm -rf ~" } }), env: { ...process.env, USERPROFILE: home, HOME: home, ELECTRON_RUN_AS_NODE: "" }, encoding: "utf8" });
+    const decision = JSON.parse(out).hookSpecificOutput.permissionDecision;
+    assert(decision === "deny", `decision ${decision}`);
+    await waitFor(() => api.firewall.snapshot().today.blocked >= 1, 8000, "firewall event in the extension");
+    return `deny; extension shows ${api.firewall.snapshot().today.blocked} blocked`;
+  });
+
+  await check("Enterprise: firewall blocks reach the org audit log", async () => {
+    await api.audit.flush();
+    const s = await (await fetch(`${MOCK}/__state`)).json();
+    assert(s.events.some((e) => e.action === "firewall.blocked"), `no firewall.blocked event (${[...new Set(s.events.map((e) => e.action))].join(",")})`);
+    assert(s.events.some((e) => e.action === "firewall.enabled"), "no firewall.enabled event");
+  });
+
+  await check("Agentic Firewall: turning off removes only DryLake's hooks", async () => {
+    const home = require("os").homedir();
+    await api.firewall.turnOff();
+    const claude = JSON.parse(fs.readFileSync(path.join(home, ".claude", "settings.json"), "utf8"));
+    assert(!JSON.stringify(claude).includes("drylake-firewall"), "hook still present");
+  });
+
+  await check("Security Vibe Check: finds missing RLS and a public secret", async () => {
+    fs.mkdirSync(path.join(ws, "supabase", "migrations"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "supabase", "migrations", "001.sql"), "create table public.profiles (id uuid primary key, email text);\n");
+    fs.writeFileSync(path.join(ws, ".env.local"), "NEXT_PUBLIC_STRIPE_SECRET_KEY=placeholder_value_for_test\n");
+    await api.doVibeCheck();
+    const v = api.getVibe();
+    assert(v && typeof v.score === "number", "no vibe result");
+    const rules = v.findings.map((f) => f.ruleId);
+    assert(rules.includes("vibe.rls-missing"), `rules: ${rules.join(",")}`);
+    assert(rules.includes("vibe.public-env-secret"), `rules: ${rules.join(",")}`);
+    return `score ${v.score} · ${v.verdict} · ${v.findings.length} findings`;
   });
 
   await check("Export report writes Markdown + JSON", async () => {

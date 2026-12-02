@@ -12,7 +12,11 @@ export type AuditAction =
   | "mcp.tools_approved"
   | "mcp.tool_changed"
   | "secret.sealed"
-  | "agent.audit_run";
+  | "agent.audit_run"
+  | "firewall.enabled"
+  | "firewall.blocked"
+  | "firewall.hijack_detected"
+  | "vibe.checked";
 
 type Event = { action: AuditAction; entityId: string; occurredAt: string; metadata: Record<string, string | number | boolean | null> };
 
@@ -41,7 +45,7 @@ export class AuditLog implements vscode.Disposable {
       action,
       entityId: entityId.slice(0, 200),
       occurredAt: new Date().toISOString(),
-      metadata: { ...metadata, workspaceHash: this.workspaceHash, editor: this.account.editor(), extensionVersion: "1.0.0" },
+      metadata: { ...metadata, workspaceHash: this.workspaceHash, editor: this.account.editor(), extensionVersion: "1.2.0" },
     });
     if (this.queue.length >= 25) void this.flush();
   }

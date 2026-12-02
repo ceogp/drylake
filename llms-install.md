@@ -30,6 +30,8 @@ DryLake Security is a hosted (remote) MCP server. There is nothing to build or r
 
 | Tool | Plan | Purpose |
 |---|---|---|
+| `drylake_check_command` | Free | Agentic firewall: check a shell command, file write or URL before acting (allow / ask / deny with the reason) |
+| `drylake_vibe_check` | Free | Security Vibe Check for AI-built apps: Supabase RLS, service-role keys in the browser, public env secrets, Firebase rules, Stripe webhooks |
 | `drylake_check_code` | Free | Check code for injection, hardcoded secrets, weak crypto, XSS, SSRF, path traversal, CI/CD and IaC risks |
 | `drylake_check_agent_config` | Free | Audit mcp.json / Claude Desktop / Codex configs, Claude Code settings, and CLAUDE.md / AGENTS.md / rules / skills |
 | `drylake_fix_code` | Pro | Return a fixed version of the code with an explanation (secrets are redacted first) |

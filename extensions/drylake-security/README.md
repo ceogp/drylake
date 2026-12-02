@@ -1,14 +1,72 @@
-# DryLake: AI Agent & MCP Security Scanner
+# DryLake: Agentic Firewall and Security Vibe Check for Codex and Claude
 
 [![Version](https://vsmarketplacebadges.dev/version-short/xupracorp.drylake.svg)](https://marketplace.visualstudio.com/items?itemName=xupracorp.drylake)
 [![Installs](https://vsmarketplacebadges.dev/installs-short/xupracorp.drylake.svg)](https://marketplace.visualstudio.com/items?itemName=xupracorp.drylake)
 [![Rating](https://vsmarketplacebadges.dev/rating-short/xupracorp.drylake.svg)](https://marketplace.visualstudio.com/items?itemName=xupracorp.drylake&ssr=false#review-details)
 
-**Free security scanner for AI coding in VS Code, Cursor, and Windsurf.** DryLake finds security bugs in your code (SAST), leaked API keys and secrets, poisoned MCP servers (tool poisoning, prompt injection, rug pulls), and unsafe AI-agent settings in Claude Code, Codex, and Copilot. It does this **before your coding agent runs.** Fix with your own AI for free, or let DryLake AI write the patch (Pro, **7-day free trial**).
+**Your AI agent can run any command, read your SSH keys, and follow instructions hidden in a web page or a GitHub issue.** DryLake puts a firewall between **Claude Code** or **Codex** and your machine. Every command, file write, and web fetch is checked *before* the agent runs it. Dangerous actions are blocked, risky ones need your OK, and prompt-injection hijacks are caught.
 
-![DryLake demo: code review, MCP security and agent security in VS Code](https://drylake.xupracorp.com/drylake/drylake-tour.gif)
+Built your app with an AI? The **Security Vibe Check** tells you if it's safe to ship. It checks Supabase Row Level Security, leaked service-role keys, secrets in `NEXT_PUBLIC_` / `VITE_` variables, open Firebase rules, unverified Stripe webhooks, and API routes with no login check.
+
+Free with a DryLake account. Works in VS Code, Cursor, and Windsurf.
+
+![Agentic Firewall and Security Vibe Check in VS Code](https://drylake.xupracorp.com/drylake/screens/firewall-vibe-card.png)
+
+## Agentic Firewall for Claude Code and Codex
+
+One click (**DryLake: Agentic Firewall: Protect Claude Code & Codex**) installs DryLake as a `PreToolUse` hook in Claude Code and Codex. From then on, every tool call goes through DryLake first. Each check takes about 50 ms and runs entirely on your machine.
+
+| Blocked | Asks you first | Caught after the fact |
+|---|---|---|
+| `rm -rf ~`, `rm -rf /`, disk formatting | `git push --force`, `git reset --hard` | Prompt injection in web pages, files, command output, and MCP results: the agent is told not to follow it |
+| Sending `~/.ssh`, `~/.aws`, or `.env` secrets to the network | `npm publish`, production deploys | |
+| Reading private keys and cloud credentials | `terraform destroy`, `DROP TABLE`, `kubectl delete` | |
+| Reverse shells, crypto miners, turning off antivirus | `sudo`, `chmod 777`, cron jobs and startup items | |
+| Hardcoding live API keys into source files | Reading `.env` files | |
+| Writing prompt injection into `CLAUDE.md` / `AGENTS.md` | Editing agent or MCP configs | |
+| An agent switching off its own permissions (`--dangerously-skip-permissions`, `bypassPermissions`) | `curl \| bash` from official installers | |
+| Data sent to webhook.site, ngrok, pastebin, and similar | Raw-IP downloads | |
+
+- **Sees what the agent sees.** Claude Code's `Bash`, `Read`, `Write`, `Edit`, `WebFetch`, and MCP tools; Codex's shell commands and `apply_patch`.
+- **Tells the agent why.** A blocked agent gets a plain reason, and is told not to look for a workaround but to ask you.
+- **Live alerts and an activity log.** You get a VS Code notification when something is blocked, plus a log of every decision. Secrets are redacted before anything is written.
+- **Monitor mode.** Log what *would* be blocked without stopping anything, so you can try it on a real project first.
+- **Always allow.** Turn off any rule that gets in your way with one click, and undo it later.
+- **Enterprise:** every block and every hijack attempt goes to your organization's audit log.
+- **Safe test.** **Agentic Firewall: Run Safe Test** shows exactly what an agent sees when it tries `rm -rf ~`. Nothing is executed.
+
+> Requires Node.js 18+ on your PATH, because agents run the hook with `node`. Restart open agent sessions after turning the firewall on. Codex asks you to approve the new hook once.
+
+## Security Vibe Check: is my AI-built app safe to ship?
+
+Run **DryLake: Security Vibe Check** on any project built with Claude, Codex, Cursor, Lovable, Bolt, or v0. You get a score out of 100, a verdict ("Ship it" to "Do not ship yet"), and a fix for each problem.
+
+| Check | Why it matters |
+|---|---|
+| Supabase tables without Row Level Security | Anyone with your public anon key can read and change every row. This is the #1 cause of vibe-coded app breaches. |
+| `using (true)` policies on update/delete | Turns RLS off for that action, so users can edit each other's data. |
+| Supabase **service-role** key in frontend code or in a `NEXT_PUBLIC_` variable | It skips every security rule, so anyone can read or wipe the database. |
+| Secrets in `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_` variables | These are bundled into your website for anyone to read. |
+| `.env` not in `.gitignore` | Your keys get committed and scraped from GitHub within minutes. |
+| OpenAI/Anthropic keys in the browser (`dangerouslyAllowBrowser`) | Someone runs up your AI bill. |
+| Stripe webhooks without signature verification | Anyone can fake a "payment succeeded" event. |
+| API routes that change data with no login check | Anyone who finds the URL can create, change, or delete data. |
+| Open Firebase rules and test mode | `if true` means no login is needed. |
+| Wildcard CORS with credentials, TLS checks turned off | Other sites can act as your users, and traffic can be read and changed. |
+
+Each finding has **Fix with my AI** (free: sends a redacted prompt to Claude Code, Codex, Cursor, or Copilot) and **AI Fix** (Pro). Score 90 or more? **Copy README badge** and show it off.
+
+Prefer the browser? Paste a config or code file into the free [online scanner](https://drylake.xupracorp.com/scan). No install needed.
+
+## Quick start
+
+1. **Install:** `code --install-extension xupracorp.drylake`. Cursor and Windsurf install from Open VSX: search "DryLake".
+2. **Create a free account:** click the DryLake icon in the activity bar, then **Create free account**.
+3. Click **Protect Claude Code & Codex**, then **Run Vibe Check**. **Scan everything** also reviews your code, MCP servers, and agent settings.
 
 ### [Watch the 3-minute narrated demo (real VS Code session)](https://drylake.xupracorp.com/drylake/drylake-demo.mp4)
+
+---
 
 ## It improves every time you use it
 
@@ -44,15 +102,7 @@ Turn on the **DryLake Agent** and it runs continuously while you code. It watche
 
 Results use what DryLake has learned from you. All of this requires a free DryLake account.
 
-## Quick start
-
-1. **Install:** `code --install-extension xupracorp.drylake`. Cursor and Windsurf install from Open VSX: search "DryLake".
-2. **Create a free account:** click the DryLake icon in the activity bar, then **Create free account**.
-3. **Click _Scan everything_.** Findings appear in the dashboard, as squiggles in your code, and in the Problems panel. Use **Fix with my AI** (free) or **AI Fix** (Pro).
-
----
-
-## Three tabs, one scan
+## Plus: code review, MCP security and agent security
 
 ### Code Review
 60+ security rules that run on your whole workspace, on just your Git changes, or on every save, with results inline and in the Problems panel.
@@ -108,11 +158,13 @@ Quick fixes also appear in the editor's lightbulb menu on every DryLake squiggle
 
 | | **Free** | **Pro · $10/mo · 7-day free trial** | **Enterprise · $40/mo** |
 |---|:-:|:-:|:-:|
+| Agentic Firewall for Claude Code & Codex | ✓ | ✓ | ✓ |
+| Security Vibe Check | ✓ | ✓ | ✓ |
 | Code review, MCP & agent scans | ✓ | ✓ | ✓ |
 | Live MCP tool inspection + pinning | ✓ | ✓ | ✓ |
 | Fix with my AI · Seal secrets | ✓ | ✓ | ✓ |
 | Fix with DryLake AI + diff preview | | ✓ | ✓ |
-| Organization audit log + CSV/JSON export | | | ✓ |
+| Organization audit log + CSV/JSON export (including firewall blocks) | | | ✓ |
 | Agent ID: owner and approval per MCP server | | | ✓ |
 
 A free DryLake account is required to scan. [Pricing →](https://drylake.xupracorp.com/pricing)
@@ -122,6 +174,7 @@ A free DryLake account is required to scan. [Pricing →](https://drylake.xuprac
 ## Privacy
 
 - Scans run **locally** in your editor.
+- The Agentic Firewall runs **on your machine** and makes no network calls. Its log stays in `~/.drylake/firewall/`, with secrets redacted.
 - **Secret values are never displayed, logged, or uploaded.** Evidence is redacted (`sk_l••••`).
 - DryLake AI fixes (Pro) send **only the lines around one finding**, with secrets replaced by `<REDACTED>`.
 - Live MCP inspection only starts a server **after you confirm** and stops it as soon as the tool list arrives.
@@ -130,7 +183,7 @@ A free DryLake account is required to scan. [Pricing →](https://drylake.xuprac
 
 ## Commands
 
-`DryLake: Scan Everything` · `Review My Changes` · `Review Current File` · `Scan MCP Servers` · `Inspect MCP Server Tools` · `Scan Agent Security` · `Seal Secret` · `Export Report` · `Open Security Dashboard`
+`DryLake: Agentic Firewall: Protect Claude Code & Codex` · `Agentic Firewall: Run Safe Test` · `Agentic Firewall: Show Activity Log` · `Agentic Firewall: Switch Enforce / Monitor Mode` · `Security Vibe Check` · `Scan Everything` · `Review My Changes` · `Review Current File` · `Scan MCP Servers` · `Inspect MCP Server Tools` · `Scan Agent Security` · `Seal Secret` · `Export Report` · `Open Security Dashboard`
 
 Silence a single line with `// drylake-ignore` (or `# drylake-ignore`), or the next line with `drylake-ignore-next-line`.
 
@@ -147,6 +200,18 @@ Silence a single line with `// drylake-ignore` (or `# drylake-ignore`), or the n
 ---
 
 ## FAQ
+
+**What is an agentic firewall?**
+Coding agents like Claude Code and Codex run shell commands, edit files, and fetch web pages on their own. An agentic firewall checks each of those actions before it happens, the way a network firewall checks traffic. DryLake blocks the dangerous ones (wiping your home folder, sending your keys somewhere, an agent switching off its own safety settings) and asks you about risky ones.
+
+**Will the firewall slow my agent down or get in the way?**
+Each check takes about 50 ms. Everyday commands (tests, builds, git commits, installs) pass silently. If a rule gets in your way, click **Always allow** on the alert, or use Monitor mode to only log.
+
+**Does it work with Cursor, Copilot, or Cline agents?**
+The firewall hooks into Claude Code (including the VS Code extension and CLI) and Codex, which have hook APIs. For other agents, use the DryLake MCP server: `drylake_check_command` lets any agent check a command before it runs it.
+
+**What is a vibe check?**
+A pre-launch security check for apps built quickly with AI. It looks for the handful of mistakes that cause most breaches of AI-built apps (open Supabase tables, keys in the browser, unverified payments), rather than every theoretical issue.
 
 **Does DryLake upload my code?**
 No. Scans run locally in your editor. Secret values are never displayed, logged, or uploaded. Only the optional Pro AI fix sends the lines around one finding, with secrets replaced by `<REDACTED>`.

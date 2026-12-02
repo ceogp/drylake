@@ -1,8 +1,8 @@
 {
   "name": "drylake",
-  "displayName": "DryLake: AI Agent & MCP Security Scanner",
-  "description": "Free security scanner for AI coding that learns from you: finds leaked API keys, vulnerable code and poisoned MCP servers. Always-on agent with local LLMs (Ollama, Hermes). AI auto-fix: 7-day free trial.",
-  "version": "1.1.2",
+  "displayName": "DryLake: Agentic Firewall and Security Vibe Check for Codex and Claude",
+  "description": "Agentic firewall for Claude Code and Codex: blocks dangerous commands, secret leaks and prompt-injection hijacks before your AI agent runs them. Security Vibe Check for AI-built apps (Supabase RLS, exposed keys, Firebase rules, Stripe webhooks). Plus code review and MCP security.",
+  "version": "1.2.0",
   "pricing": "Free",
   "publisher": "xupracorp",
   "license": "SEE LICENSE IN LICENSE.txt",
@@ -30,53 +30,36 @@
     "Programming Languages"
   ],
   "keywords": [
-    "security",
-    "ai",
-    "agent",
-    "mcp",
+    "claude code",
+    "codex",
+    "agentic firewall",
+    "ai firewall",
+    "vibe check",
+    "vibe coding",
+    "agent security",
     "ai agent",
     "agentic",
-    "llm",
+    "prompt injection",
+    "guardrails",
+    "hooks",
     "claude",
     "anthropic",
     "openai",
-    "codex",
-    "copilot",
-    "github copilot",
-    "gemini",
     "cursor",
-    "windsurf",
-    "ollama",
-    "hermes",
-    "model context protocol",
-    "vulnerability",
-    "vulnerability scanner",
-    "static code analysis",
-    "static analysis",
-    "sast",
-    "lint",
-    "linter",
-    "code quality",
-    "code review",
-    "owasp",
-    "cwe",
+    "copilot",
+    "cline",
+    "supabase",
+    "firebase",
+    "lovable",
+    "bolt",
+    "mcp",
+    "mcp security",
+    "security",
     "secrets",
     "secret scanner",
-    "credentials",
-    "devsecops",
-    "supply chain",
-    "prompt injection",
-    "mcp security",
-    "python",
-    "javascript",
-    "typescript",
-    "java",
-    "php",
-    "go",
-    "docker",
-    "kubernetes",
-    "terraform",
-    "github actions"
+    "vulnerability scanner",
+    "sast",
+    "devsecops"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -87,7 +70,7 @@
       "activitybar": [
         {
           "id": "drylake",
-          "title": "DryLake Security",
+          "title": "DryLake",
           "icon": "media/activity.svg"
         }
       ]
@@ -97,11 +80,48 @@
         {
           "type": "webview",
           "id": "drylake.sidebar",
-          "name": "Security"
+          "name": "Firewall & Security"
         }
       ]
     },
     "commands": [
+      {
+        "command": "drylake.firewall.enable",
+        "title": "Agentic Firewall: Protect Claude Code & Codex",
+        "category": "DryLake",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "drylake.firewall.disable",
+        "title": "Agentic Firewall: Turn Off",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.firewall.test",
+        "title": "Agentic Firewall: Run Safe Test",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.firewall.showLog",
+        "title": "Agentic Firewall: Show Activity Log",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.firewall.toggleMode",
+        "title": "Agentic Firewall: Switch Enforce / Monitor Mode",
+        "category": "DryLake"
+      },
+      {
+        "command": "drylake.vibeCheck",
+        "title": "Security Vibe Check (is my app safe to ship?)",
+        "category": "DryLake",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "drylake.vibeBadge",
+        "title": "Copy Vibe Check README Badge",
+        "category": "DryLake"
+      },
       {
         "command": "drylake.openDashboard",
         "title": "Open Security Dashboard",
@@ -312,7 +332,7 @@
             "1h"
           ],
           "default": "off",
-          "description": "Re-run the scan on a timer and send a redacted brief (names, paths, severities 窶・no file contents or secret values) to the Claude or Codex CLI on this machine. Requires a signed-in account."
+          "description": "Re-run the scan on a timer and send a redacted brief (names, paths, severities; no file contents or secret values) to the Claude or Codex CLI on this machine. Requires a signed-in account."
         },
         "drylake.audit.agent": {
           "type": "string",

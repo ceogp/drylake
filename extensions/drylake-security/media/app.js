@@ -115,7 +115,7 @@
       <div class="frow" data-a="toggle" data-id="${esc(f.id)}">
         <span class="pill ${f.severity}">${f.severity}</span>
         <div style="min-width:0"><div class="title">${esc(f.title)}</div>
-          <div class="sub">${f.status === "regressed" ? `<span class="tag" style="color:var(--crit);border-color:var(--crit);margin:0 6px 0 0">CAME BACK</span>` : f.status === "new" && state.learning && state.learning.scans > 3 ? `<span class="tag" style="color:var(--accent);border-color:var(--accent);margin:0 6px 0 0">NEW</span>` : ""}${esc(f.category)}${where ? ` · ${where}` : ""}${f.meta && f.meta.server ? ` · ${esc(f.meta.server)}` : ""}${f.meta && f.meta.agent ? ` · ${esc(f.meta.agent)}` : ""}${f.cwe ? `<span class="tag">${esc(f.cwe)}</span>` : ""}</div></div>
+          <div class="sub">${f.status === "regressed" ? `<span class="tag" style="color:var(--crit);border-color:var(--crit);margin:0 6px 0 0">CAME BACK</span>` : f.status === "new" && state.learning && state.learning.scans > 3 ? `<span class="tag" style="color:var(--accent);border-color:var(--accent);margin:0 6px 0 0">NEW</span>` : ""}${esc(f.category === "Vibe Check" && f.file ? f.file : f.category)}${where ? ` · ${where}` : ""}${f.meta && f.meta.server ? ` · ${esc(f.meta.server)}` : ""}${f.meta && f.meta.agent ? ` · ${esc(f.meta.agent)}` : ""}${f.cwe ? `<span class="tag">${esc(f.cwe)}</span>` : ""}</div></div>
         <div class="actions" style="margin:0">
           ${f.fixable ? `<button class="btn small" data-a="fixMine" data-id="${esc(f.id)}" title="Send a fix prompt to Claude Code, Cursor or Copilot">Fix with my AI</button>` : ""}
           ${f.fixable ? `<button class="btn small ai ${aiLocked ? "locked" : ""}" data-a="fixAi" data-id="${esc(f.id)}" title="DryLake AI writes the fix and shows a diff">AI Fix</button>` : ""}
@@ -334,10 +334,57 @@
     return `<div class="grid2" style="margin-top:14px">${agentCard}${learnCard}</div>`;
   }
 
+  // ── agentic firewall + vibe check ─────────────────
+  const CLIENT = { claude: "Claude Code", codex: "Codex" };
+  function firewallPanel() {
+    const fw = state.firewall;
+    if (!fw) return "";
+    const on = fw.installed.claude || fw.installed.codex;
+    const chip = !on ? `<span class="chip">Off</span>` : fw.mode === "monitor" ? `<span class="chip" style="border-color:var(--med);color:var(--med)">● Monitor only</span>` : `<span class="chip" style="border-color:var(--ok);color:var(--ok)">● Enforcing</span>`;
+    const agents = ["claude", "codex"].map((c) => `<span class="tag" style="color:${fw.installed[c] ? "var(--ok)" : "var(--muted)"}">${CLIENT[c]} ${fw.installed[c] ? "protected" : "off"}</span>`).join("");
+    const stat = (n, l, c) => `<div><div style="font-size:22px;font-weight:800;color:${n ? c : "inherit"}">${n}</div><div class="sub">${l}</div></div>`;
+    const recent = fw.recent.length
+      ? fw.recent.map((e) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--border)">
+          <span class="pill ${e.action === "deny" ? "critical" : e.action === "warn" ? "high" : "medium"}" style="width:auto;padding:2px 7px">${e.monitor ? "logged" : e.action === "deny" ? "blocked" : e.action === "warn" ? "hijack" : "asked"}</span>
+          <div style="min-width:0;flex:1"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div><div class="sub mono" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(CLIENT[e.client] || e.client)} · ${esc(e.tool)} · ${esc(e.target)}</div></div>
+          <span class="sub" style="white-space:nowrap">${ago(e.ts)}</span></div>`).join("")
+      : `<div class="sub" style="padding:8px 0">${on ? "Nothing blocked yet. DryLake checks every command, file write and web fetch your agent makes." : "Your AI agent can run any command, read your SSH keys and follow instructions hidden in a web page. Turn on the firewall to check every action first."}</div>`;
+    const allowed = fw.allowRules.length ? `<div class="sub" style="margin-top:6px">Always allowed: ${fw.allowRules.map((r) => `<span class="tag">${esc(r)} <a href="#" data-a="firewallUnallow" data-id="${esc(r)}" title="Stop allowing">×</a></span>`).join("")}</div>` : "";
+    return `<div class="card fwcard"><h3>Agentic Firewall ${chip}</h3>
+      <div class="sub" style="margin-bottom:8px">Blocks dangerous commands, secret leaks and prompt-injection hijacks before ${on ? "your agents run them" : "Claude Code or Codex runs them"}. ${agents}</div>
+      ${fw.nodeMissing ? `<div class="sub" style="color:var(--high);margin-bottom:6px">Node.js 18+ is required on your PATH.</div>` : ""}
+      <div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;${on ? "" : "display:none"}">${stat(fw.today.blocked, "blocked today", "var(--crit)")}${stat(fw.today.asked, "flagged today", "var(--med)")}${stat(fw.total.warned, "hijack attempts", "var(--high)")}</div>
+      <div class="actions" style="margin:0 0 6px">
+        ${on ? `<button class="btn small" data-a="firewallTest">Run safe test</button><button class="btn small" data-a="firewallLog">Activity log</button><button class="btn small ghost" data-a="firewallMode">${fw.mode === "monitor" ? "Switch to Enforce" : "Monitor only"}</button><button class="btn small ghost" data-a="firewallOff">Turn off</button>`
+          : `<button class="btn small primary" data-a="firewallOn">Protect Claude Code &amp; Codex</button>`}
+      </div>${recent}${allowed}</div>`;
+  }
+  function vibePanel() {
+    const v = state.vibe;
+    if (!v) return "";
+    if (v.busy) return `<div class="card"><h3>Security Vibe Check <span class="chip"><span class="radar sm"></span> Checking…</span></h3><div class="sub">Looking for the mistakes that leak AI-built apps: open databases, keys in the browser, unprotected payments.</div></div>`;
+    if (v.score == null) {
+      return `<div class="card"><h3>Security Vibe Check</h3>
+        <div class="sub" style="margin-bottom:10px">Built your app with Claude, Codex, Cursor, Lovable or Bolt? Check it before you launch: Supabase RLS, service-role keys, public env vars, Firebase rules, Stripe webhooks, unprotected API routes and .env files in Git.</div>
+        <button class="btn primary" data-a="vibeCheck">Run Vibe Check</button></div>`;
+    }
+    const list = v.findings.length ? v.findings.slice(0, 40).map(findingHtml).join("") : `<div class="empty" style="padding:14px">${I.shieldOk}<h3>No ship-blockers found</h3><div>${esc(v.checked.join(" · "))}</div></div>`;
+    return `<div class="card"><h3>Security Vibe Check <span class="sub" style="font-weight:400">${esc(ago(v.scannedAt))} · ${v.files} files${v.stack.length ? ` · ${esc(v.stack.join(", "))}` : ""}</span></h3>
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px">${ring(v.score, 84, v.grade, 8)}
+        <div><div style="font-size:18px;font-weight:800">${esc(v.verdict)}</div>
+        <div class="sub">${v.counts.critical} critical · ${v.counts.high} high · ${v.counts.medium} medium · ${v.counts.low} low</div>
+        <div class="actions" style="margin:6px 0 0"><button class="btn small" data-a="vibeCheck">Check again</button><button class="btn small ghost" data-a="vibeBadge">Copy README badge</button></div></div></div>
+      ${list}</div>`;
+  }
+  function guardPanels() {
+    if (!state.firewall && !state.vibe) return "";
+    return `<div class="grid2" style="margin-top:14px">${firewallPanel()}${vibePanel()}</div>`;
+  }
+
   // ── dashboard shell ────────────────────────────────
   function header() {
     const a = state.account;
-    return `<div class="top"><div class="brand">${I.logo}<div>DryLake Security<small>Code review · MCP · Agents</small></div></div><span class="spacer"></span>
+    return `<div class="top"><div class="brand">${I.logo}<div>DryLake Security<small>Agentic Firewall · Vibe Check · Code · MCP</small></div></div><span class="spacer"></span>
       ${a.signedIn ? `<span class="chip">${esc(a.email || "Signed in")}</span>${planBadge(a)}
         ${a.plan === "free" ? `<button class="btn small primary" data-a="upgrade" data-plan="pro">Try AI fixes free</button>` : ""}
         ${a.plan === "enterprise" ? `<button class="btn small" data-a="auditLog">Audit log</button>` : ""}
@@ -372,11 +419,29 @@
     const body = state.activeTab === "mcp" ? mcpTab() : state.activeTab === "agent" ? agentTab() : codeTab();
     const upsell = state.account.plan === "free" && state.overall.total > 0
       ? `<div class="lockbanner"><div class="t"><b>${state.overall.total} issues found.</b> Fix them one click at a time with DryLake AI — diff preview, nothing changes until you approve.</div><button class="btn primary small" data-a="upgrade" data-plan="pro">Try Pro free · 7 days</button></div>` : "";
-    return header() + `<div class="wrap">${hero()}${autopilotPanel()}${tabsBar()}${upsell}${body}
+    return header() + `<div class="wrap">${hero()}${guardPanels()}${autopilotPanel()}${tabsBar()}${upsell}${body}
       ${state.account.plan !== "enterprise" ? `<div class="section" style="margin-top:34px"><h2>Plans</h2><div class="line"></div></div>${plansHtml(state.account.plan)}` : ""}</div>`;
   }
 
   // ── sidebar ────────────────────────────────────────
+  function sidebarGuards() {
+    const fw = state.firewall;
+    const v = state.vibe;
+    let out = "";
+    if (fw) {
+      const on = fw.installed.claude || fw.installed.codex;
+      const who = ["claude", "codex"].filter((c) => fw.installed[c]).map((c) => CLIENT[c]).join(" + ");
+      out += `<div class="sbtab" data-a="${on ? "openDashboard" : "firewallOn"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.6 3.4 8.4 8 9 4.6-.6 8-4.4 8-9V6l-8-3Z"/><path d="M4 11h16M9 6.5v4.5M15 11v5M9 16v4"/></svg>
+        <div><div class="t">Agentic Firewall</div><div class="s">${on ? `${fw.mode === "monitor" ? "monitoring" : "on"} · ${esc(who)}${fw.today.blocked ? ` · ${fw.today.blocked} blocked today` : ""}` : "off · protect Claude Code & Codex"}</div></div>
+        ${on ? (fw.today.blocked ? `<span class="count bad">${fw.today.blocked}</span>` : `<span class="count" style="color:var(--ok)">✓</span>`) : `<span class="count">Turn on</span>`}</div>`;
+    }
+    if (v) {
+      out += `<div class="sbtab" data-a="${v.score == null ? "vibeCheck" : "openDashboard"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>
+        <div><div class="t">Security Vibe Check</div><div class="s">${v.busy ? "checking…" : v.score == null ? "is your app safe to ship?" : `${v.score}/100 · ${esc(v.verdict)}`}</div></div>
+        ${v.score != null ? `<span class="count ${v.score < 75 ? "bad" : ""}" style="${v.score >= 75 ? "color:var(--ok)" : ""}">${v.score}</span>` : `<span class="count">Run</span>`}</div>`;
+    }
+    return out;
+  }
   function sidebar() {
     const a = state.account;
     if (!a.signedIn) return `<div class="sbhead"><div class="brand">${I.logo}<div>DryLake</div></div></div>${gate()}`;
@@ -389,6 +454,7 @@
     }).join("");
     return `<div class="sbhead"><div class="brand" style="font-size:13px">${I.logo}<div>DryLake</div></div><span class="spacer"></span>${planBadge(a)}</div>
       <div class="sbscore">${ring(o.scanned ? o.score : null, 72, o.scanned ? o.grade : "–", 7)}<div><div style="font-weight:700">${o.scanned ? `${o.total} open issues` : "Ready to scan"}</div>${stackBar(o.counts)}<div class="s" style="color:var(--muted);font-size:11px;margin-top:6px">${esc(a.email || "")}</div></div></div>
+      ${sidebarGuards()}
       ${rows}
       ${state.autopilot ? `<div class="sbtab" data-a="${state.autopilot.enabled ? "openDashboard" : "agentSetup"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><div><div class="t">DryLake Agent</div><div class="s">${state.autopilot.enabled ? (state.autopilot.running ? "working…" : "on · watching") : "off · set up a local model"}${state.learning ? ` · learned from ${state.learning.decisions}` : ""}</div></div>${state.autopilot.inbox.length ? `<span class="count bad">${state.autopilot.inbox.length}</span>` : ""}</div>` : ""}
       <button class="btn primary full" data-a="scanAll">Scan everything</button>
@@ -439,7 +505,7 @@
       case "scan":
         return send({ type: "scan", tab: el.dataset.tab, scope: el.dataset.scope });
       case "open": case "fixMine": case "fixAi": case "ignore":
-      case "inboxApply": case "inboxFalsePositive": case "inboxReal": case "undoLearning":
+      case "inboxApply": case "inboxFalsePositive": case "inboxReal": case "undoLearning": case "firewallUnallow":
         return send({ type: a, id: el.dataset.id });
       case "inspect": case "approve": case "setOwner":
         return send({ type: a, serverKey: el.dataset.key });

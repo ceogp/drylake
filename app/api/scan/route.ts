@@ -1,5 +1,7 @@
 // Public free scanner API used by /scan. No account needed. Content is analyzed in memory and never stored or logged.
 import { analyzeText } from "@/extensions/drylake-security/src/review/analyze";
+import { checkAction } from "@/extensions/drylake-security/src/firewall/check-action";
+import { vibeCheck } from "@/extensions/drylake-security/src/vibe/check";
 import { checkConfig, report } from "@/lib/services/remote-mcp";
 
 export const dynamic = "force-dynamic";
@@ -35,11 +37,24 @@ export async function POST(request: Request) {
     return json({ error: "Invalid request." }, 400);
   }
   const content = String(input.content ?? "");
-  const filename = String(input.filename ?? "").trim().slice(0, 200) || (input.mode === "config" ? "mcp.json" : "snippet.js");
-  if (!content.trim()) return json({ error: "Paste some code or a config file first." }, 400);
+  const filename = String(input.filename ?? "").trim().slice(0, 200) || (input.mode === "config" ? "mcp.json" : input.mode === "vibe" ? "supabase/migrations/init.sql" : "snippet.js");
+  if (!content.trim()) return json({ error: input.mode === "command" ? "Paste a command first." : "Paste some code or a config file first." }, 400);
   if (Buffer.byteLength(content) > MAX_BYTES) return json({ error: "That's over 100 KB. Install the free extension to scan whole projects." }, 413);
 
   try {
+    if (input.mode === "command") {
+      const r = checkAction({ command: content.slice(0, 5000) });
+      const findings = r.decision === "allow" ? [] : [{
+        id: "cmd", tab: "agent" as const, ruleId: r.rule ?? "", title: r.title ?? "", severity: r.severity ?? "high", category: "Agentic Firewall",
+        message: r.reason ?? "", fix: r.decision === "deny" ? "DryLake's Agentic Firewall blocks this before Claude Code or Codex can run it." : "DryLake's Agentic Firewall stops and asks you before the agent runs this.", fixable: false,
+      }];
+      return json({ filename: "command", decision: r.decision, ...report(findings) });
+    }
+    if (input.mode === "vibe") {
+      // One pasted file: .gitignore status is unknown, so skip that rule.
+      const r = vibeCheck([{ path: filename.replace(/\\/g, "/"), text: content }]);
+      return json({ filename, verdict: r.verdict, ...report(r.findings.filter((f) => f.ruleId !== "vibe.env-not-ignored" && f.ruleId !== "vibe.rls-unverified")) });
+    }
     const findings = input.mode === "config" || (input.mode !== "code" && CONFIG_NAME.test(filename))
       ? checkConfig(filename, content)
       : analyzeText(filename, content);

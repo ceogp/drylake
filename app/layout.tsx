@@ -37,17 +37,18 @@ const monoFont = JetBrains_Mono({
 const iconVersion = "20260601";
 
 const SITE_DESCRIPTION =
-  "DryLake by Xupra: a free security scanner for AI coding. It finds leaked API keys, vulnerable code and poisoned MCP servers before your AI agent runs, learns from your decisions, and runs an always-on agent with local LLMs.";
+  "DryLake by Xupra: an agentic firewall for Claude Code and Codex that blocks dangerous commands, secret leaks and prompt-injection hijacks before your AI agent runs them, plus a Security Vibe Check for AI-built apps (Supabase RLS, exposed keys, Firebase rules). Free in VS Code and Cursor.";
+const SITE_TITLE = "DryLake: Agentic Firewall & Security Vibe Check for Claude Code and Codex";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_ORIGIN),
   title: {
-    default: "DryLake: AI Agent & MCP Security Scanner",
+    default: SITE_TITLE,
     template: "%s | DryLake by Xupra",
   },
   description: SITE_DESCRIPTION,
   applicationName: "DryLake",
-  keywords: ["AI security", "MCP security", "MCP server", "AI agent security", "secret scanner", "SAST", "code review", "prompt injection", "tool poisoning", "Claude Code", "Cursor", "Copilot", "VS Code extension", "Hermes", "Ollama"],
+  keywords: ["agentic firewall", "AI agent firewall", "Claude Code security", "Codex security", "vibe check", "vibe coding security", "Supabase RLS", "AI security", "MCP security", "MCP server", "AI agent security", "secret scanner", "SAST", "code review", "prompt injection", "tool poisoning", "Claude Code", "Cursor", "Copilot", "VS Code extension", "Hermes", "Ollama"],
   authors: [{ name: "Xupra", url: MARKETING_ORIGIN }],
   creator: "Xupra",
   publisher: "Xupra",
@@ -55,11 +56,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "DryLake by Xupra",
-    title: "DryLake: AI Agent & MCP Security Scanner",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "DryLake security dashboard in VS Code" }],
   },
-  twitter: { card: "summary_large_image", title: "DryLake: AI Agent & MCP Security Scanner", description: SITE_DESCRIPTION, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE] },
   verification: {
     ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}),
     ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } : {}),

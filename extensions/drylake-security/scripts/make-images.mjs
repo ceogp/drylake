@@ -37,6 +37,8 @@ const shots = [
   { name: "sign-up", query: "view=gate", size: "1400,1100" },
   { name: "sidebar", query: "view=sidebar", size: "320,720" },
   { name: "agent-learning", query: "view=agentpanel", size: "1400,1100" },
+  { name: "firewall-vibe", query: "view=guard&open=", size: "1400,1500" },
+  { name: "firewall-off", query: "view=firewallOff", size: "1400,900" },
 ];
 for (const s of shots) {
   const file = path.join(outDir, `${s.name}.png`);
@@ -50,12 +52,20 @@ const crops = [
   { name: "code-review", top: 290, height: 820 },
   { name: "mcp-security", top: 290, height: 900 },
   { name: "agent-security", top: 280, height: 900 },
+  { name: "firewall-vibe", top: 285, height: 525 },
 ];
 for (const c of crops) {
   const src = path.join(outDir, `${c.name}.png`);
   if (!existsSync(src)) continue;
   await sharp(src).extract({ left: 0, top: c.top, width: 1400, height: c.height }).toFile(path.join(outDir, `${c.name}-card.png`));
   console.log(`ok   ${c.name}-card.png`);
+}
+// Side-by-side halves of the firewall/vibe row.
+const fv = path.join(outDir, "firewall-vibe.png");
+if (existsSync(fv)) {
+  await sharp(fv).extract({ left: 56, top: 285, width: 645, height: 525 }).toFile(path.join(outDir, "firewall-card.png"));
+  await sharp(fv).extract({ left: 699, top: 285, width: 645, height: 525 }).toFile(path.join(outDir, "vibe-card.png"));
+  console.log("ok   firewall-card.png, vibe-card.png");
 }
 await sharp(path.join(outDir, "code-review.png")).extract({ left: 0, top: 0, width: 1400, height: 300 }).toFile(path.join(outDir, "hero.png"));
 await sharp(path.join(outDir, "agent-learning.png")).extract({ left: 0, top: 285, width: 1400, height: 520 }).toFile(path.join(outDir, "agent-learning-card.png"));

@@ -16,7 +16,9 @@ export type WebviewMessage =
   | { type: "setTab"; tab: TabId }
   | { type: "openDashboard"; tab?: TabId }
   | { type: "agentToggle" | "agentSetup" | "agentRun" | "connectAgents" }
-  | { type: "inboxApply" | "inboxFalsePositive" | "inboxReal" | "undoLearning"; id: string };
+  | { type: "inboxApply" | "inboxFalsePositive" | "inboxReal" | "undoLearning" | "firewallUnallow"; id: string }
+  | { type: "firewallOnFor"; clients: Array<"claude" | "codex"> }
+  | { type: "firewallOn" | "firewallOff" | "firewallTest" | "firewallLog" | "firewallMode" | "vibeCheck" | "vibeBadge" };
 
 function html(webview: vscode.Webview, extensionUri: vscode.Uri, mode: "sidebar" | "dashboard") {
   const nonce = randomBytes(16).toString("base64");

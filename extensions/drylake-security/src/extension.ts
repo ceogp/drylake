@@ -24,6 +24,9 @@ import { changedFiles, mergeFileResult, reviewDocument, reviewUris, reviewWorksp
 import { runSecurityAudit, sealWorkspaceSecret, startSecurityAuditTimer } from "./scan/secretBrokerHost";
 import { DiagnosticsBridge, FixCodeActions } from "./ui/diagnostics";
 import { buildViewModel } from "./ui/viewModel";
+import { FirewallService } from "./firewall/host";
+import { type VibeRun, runVibeCheck } from "./vibe/host";
+import { badgeMarkdown } from "./vibe/check";
 import { DashboardPanel, SidebarProvider, type WebviewMessage } from "./ui/webviews";
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -37,7 +40,10 @@ export async function activate(context: vscode.ExtensionContext) {
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   status.command = "drylake.openDashboard";
   const learning = new LearningService();
-  context.subscriptions.push(account, store, audit, bridge, output, status, learning);
+  const firewall = new FirewallService(context);
+  let vibe: VibeRun | undefined;
+  let vibeBusy = false;
+  context.subscriptions.push(account, store, audit, bridge, output, status, learning, firewall);
 
   // The MCP server lives at a stable path so Hermes / Claude Code / Cursor configs survive extension updates.
   const mcpServerPath = path.join(os.homedir(), ".drylake", "mcp-server.js");
@@ -51,6 +57,9 @@ export async function activate(context: vscode.ExtensionContext) {
   let autopilot: Autopilot | undefined;
   const model = (tab: TabId, mode: "sidebar" | "dashboard") => buildViewModel(store, account.account, tab, mode, {
     learning: { summary: learning.summary, suppressions: learning.suppressions, hidden: learning.hidden },
+    firewall: firewall.snapshot(),
+    vibe,
+    vibeBusy,
     agent: autopilot
       ? { enabled: autopilot.enabled, active: autopilot.active, running: autopilot.running, lastRun: autopilot.lastRun, lastError: autopilot.lastError, model: autopilot.llm.model, endpoint: autopilot.llm.baseUrl, local: isLocalEndpoint(autopilot.llm.baseUrl), reachable: autopilot.modelReachable, inbox: autopilot.inbox }
       : undefined,
@@ -71,7 +80,12 @@ export async function activate(context: vscode.ExtensionContext) {
     status.backgroundColor = urgent ? new vscode.ThemeColor("statusBarItem.warningBackground") : undefined;
     status.show();
   };
-  context.subscriptions.push(store.onDidChange(refreshAll), learning.onDidChange(refreshAll), account.onDidChange(() => {
+  context.subscriptions.push(firewall.onEvent((e) => {
+    audit.record(e.action === "warn" ? "firewall.hijack_detected" : "firewall.blocked", e.ruleId || e.tool, {
+      client: e.client, tool: e.tool, action: e.monitor ? `logged:${e.wanted ?? ""}` : e.action, severity: e.severity, title: e.title,
+    });
+  }));
+  context.subscriptions.push(store.onDidChange(refreshAll), learning.onDidChange(refreshAll), firewall.onDidChange(refreshAll), account.onDidChange(() => {
     armTimer();
     autopilot?.sync();
     refreshAll();
@@ -249,7 +263,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // ── fixes ──────────────────────────────────────────
   function findingFrom(arg: unknown): Finding | undefined {
-    if (typeof arg === "string") return store.findById(arg);
+    if (typeof arg === "string") return store.findById(arg) ?? vibe?.findings.find((f) => f.id === arg);
     return undefined;
   }
 
@@ -361,6 +375,45 @@ export async function activate(context: vscode.ExtensionContext) {
     return undefined;
   }
 
+  // ── agentic firewall + vibe check ─────────────────
+  async function firewallOn(only?: Array<"claude" | "codex">) {
+    if (!(await requireAccount())) return;
+    if (await firewall.turnOn(only)) {
+      const s = firewall.snapshot();
+      audit.record("firewall.enabled", "agentic-firewall", { claude: s.installed.claude, codex: s.installed.codex });
+    }
+  }
+
+  async function doVibeCheck() {
+    if (!(await requireAccount())) return;
+    if (!vscode.workspace.workspaceFolders?.length) {
+      void vscode.window.showInformationMessage("Open your app's folder to run a Security Vibe Check.");
+      return;
+    }
+    vibeBusy = true;
+    dashboard.show(dashboard.activeTab);
+    refreshAll();
+    try {
+      vibe = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "DryLake Security Vibe Check" }, () => runVibeCheck());
+    } finally {
+      vibeBusy = false;
+      refreshAll();
+    }
+    if (!vibe) return;
+    const c = countBySeverity(vibe.findings);
+    audit.record("vibe.checked", vibe.folder, { score: vibe.score, critical: c.critical, high: c.high, files: vibe.files });
+    void vscode.window.showInformationMessage(
+      `Vibe Check: ${vibe.score}/100 · ${vibe.verdict}${vibe.findings.length ? ` · ${c.critical} critical, ${c.high} high` : ""}`,
+      "Copy README badge",
+    ).then((pick) => pick && copyBadge());
+  }
+
+  async function copyBadge() {
+    if (!vibe) return;
+    await vscode.env.clipboard.writeText(badgeMarkdown(vibe.score));
+    void vscode.window.showInformationMessage("Badge Markdown copied. Paste it into your README.");
+  }
+
   // ── report ─────────────────────────────────────────
   async function exportReport() {
     if (!(await requireAccount())) return;
@@ -446,6 +499,15 @@ export async function activate(context: vscode.ExtensionContext) {
       }
       case "inboxReal": autopilot?.markReal(msg.id); break;
       case "undoLearning": learning.undo(msg.id); break;
+      case "firewallOn": await firewallOn(); break;
+      case "firewallOnFor": await firewallOn(msg.clients); break;
+      case "firewallOff": await firewall.turnOff(); break;
+      case "firewallTest": await firewall.test(); break;
+      case "firewallLog": firewall.showLog(); break;
+      case "firewallMode": firewall.setMode(firewall.policy.mode === "monitor" ? "enforce" : "monitor"); break;
+      case "firewallUnallow": firewall.removeAllowRule(msg.id); break;
+      case "vibeCheck": await doVibeCheck(); break;
+      case "vibeBadge": await copyBadge(); break;
       default: break;
     }
   }
@@ -513,6 +575,17 @@ export async function activate(context: vscode.ExtensionContext) {
   });
   reg("drylake.agent.runNow", () => autopilot?.cycle("interval"));
   reg("drylake.connectAgents", () => connectHermes());
+  reg("drylake.firewall.enable", () => firewallOn());
+  reg("drylake.firewall.disable", () => firewall.turnOff());
+  reg("drylake.firewall.test", () => firewall.test());
+  reg("drylake.firewall.showLog", () => firewall.showLog());
+  reg("drylake.firewall.toggleMode", () => {
+    const next = firewall.policy.mode === "monitor" ? "enforce" : "monitor";
+    firewall.setMode(next);
+    void vscode.window.showInformationMessage(next === "monitor" ? "Firewall in Monitor mode: it logs what it would block but stops nothing." : "Firewall in Enforce mode: dangerous agent actions are blocked.");
+  });
+  reg("drylake.vibeCheck", doVibeCheck);
+  reg("drylake.vibeBadge", copyBadge);
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider("drylake.sidebar", sidebar, { webviewOptions: { retainContextWhenHidden: true } }),
@@ -566,6 +639,9 @@ export async function activate(context: vscode.ExtensionContext) {
       setupAgent,
       connectHermes,
       mcpServerPath,
+      firewall,
+      doVibeCheck,
+      getVibe: () => vibe,
     };
   }
   return undefined;

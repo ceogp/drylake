@@ -13,6 +13,18 @@ await esbuild.build({
   logLevel: "warning",
 });
 
+// Agentic Firewall hook: run by Claude Code / Codex before each tool call. Must start fast and stay small.
+await esbuild.build({
+  entryPoints: ["src/firewall/hook.ts"],
+  bundle: true,
+  platform: "node",
+  format: "cjs",
+  outfile: "dist/drylake-firewall.js",
+  target: "node18",
+  minify: true,
+  logLevel: "warning",
+});
+
 const context = await esbuild.context({
   entryPoints: ["src/extension.ts"],
   bundle: true,

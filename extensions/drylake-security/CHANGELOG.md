@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0: Agentic Firewall and Security Vibe Check
+
+- **Agentic Firewall for Claude Code and Codex.** One click installs DryLake as a `PreToolUse` hook. Every command, file edit, web fetch and MCP call is checked before the agent runs it. Each check takes about 50 ms, runs on your machine, and makes no network calls.
+  - **Blocks:** destructive deletes, sending credentials or `.env` secrets to the network, reading private keys, reverse shells, crypto miners, turning off OS security, hardcoding live API keys, writing prompt injection into `CLAUDE.md` / `AGENTS.md`, and agents switching off their own permissions.
+  - **Asks first:** force-push, `git reset --hard`, publishing, production deploys, cloud and database destroys, `sudo`, and reading `.env`.
+  - **Catches hijacks:** prompt injection in web pages, files, command output and MCP results is flagged, and the agent is told not to follow it.
+  - **Controls:** live alerts, an activity log, Monitor mode, "Always allow" per rule, and a safe test.
+  - **Enterprise:** blocks and hijack attempts go to the organization audit log.
+- **Security Vibe Check.** A score out of 100 and a "ship it / do not ship" verdict for AI-built apps. It checks:
+  - Supabase Row Level Security and `using (true)` policies
+  - Service-role keys in frontend code
+  - Secrets in `NEXT_PUBLIC_` / `VITE_` variables
+  - `.env` files not in `.gitignore`
+  - AI keys in the browser
+  - Unverified Stripe webhooks
+  - API routes with no login check
+  - Open Firebase rules, wildcard CORS with credentials, and TLS checks turned off
+  - A README badge for passing projects.
+- **MCP:** new tools `drylake_check_command` (agentic firewall for any agent) and `drylake_vibe_check`.
+- New name: **DryLake: Agentic Firewall and Security Vibe Check for Codex and Claude**.
+
 ## 1.1.2
 
 - Cleaner Marketplace page: plain headings without emoji.

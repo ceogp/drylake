@@ -16,6 +16,10 @@ const ACTIONS = [
   "mcp.tool_changed",
   "secret.sealed",
   "agent.audit_run",
+  "firewall.enabled",
+  "firewall.blocked",
+  "firewall.hijack_detected",
+  "vibe.checked",
 ] as const;
 
 const metaValue = z.union([z.string().max(500), z.number(), z.boolean(), z.null()]);

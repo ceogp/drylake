@@ -5,6 +5,8 @@ import { auditServer, crossServerFindings } from "@/extensions/drylake-security/
 import { parseJsonc, serversFromCodexToml, serversFromJson } from "@/extensions/drylake-security/src/mcp/configs";
 import { claudeSettingsFindings, codexConfigFindings, instructionFileFindings } from "@/extensions/drylake-security/src/agent/checks";
 import { type Finding, countBySeverity, scoreFindings, sortFindings } from "@/extensions/drylake-security/src/core/findings";
+import { checkAction } from "@/extensions/drylake-security/src/firewall/check-action";
+import { vibeCheck } from "@/extensions/drylake-security/src/vibe/check";
 import { prisma } from "@/lib/prisma";
 import { generateCodeReviewFix } from "@/lib/services/code-review-fix";
 import { getEntitlementsForOrganization } from "@/lib/services/entitlements";
@@ -13,7 +15,7 @@ import { resolveGuardFixAccess } from "@/lib/services/guard-fix-access";
 import { listSecurityAuditEvents } from "@/lib/services/security-audit";
 import { securityPlanForTier } from "@/lib/services/security-plan";
 
-export const MCP_SERVER_INFO = { name: "drylake", title: "DryLake Security", version: "1.1.2" };
+export const MCP_SERVER_INFO = { name: "drylake", title: "DryLake Security", version: "1.2.0" };
 const MAX_CODE = 200_000;
 
 export const MCP_TOOLS = [
@@ -28,6 +30,18 @@ export const MCP_TOOLS = [
     title: "Check MCP / agent configuration",
     description: "Audit an AI agent configuration file: MCP configs (mcp.json, claude_desktop_config.json, Codex config.toml) for unpinned packages, plaintext keys, remote servers without auth, whole-disk access and auto-approved tools; Claude Code settings.json for disabled permission checks and risky hooks; and instruction files (CLAUDE.md, AGENTS.md, .cursor/rules, SKILL.md) for prompt injection and hidden characters. Free with a DryLake account.",
     inputSchema: { type: "object", properties: { filename: { type: "string" }, content: { type: "string" } }, required: ["filename", "content"] },
+  },
+  {
+    name: "drylake_check_command",
+    title: "Agentic firewall: check an action before doing it",
+    description: "Call this BEFORE running a shell command, reading a sensitive file, writing a file or fetching a URL. Returns allow / ask / deny with the reason: destructive deletes, credential or .env exfiltration, reverse shells, force-push, publishing, cloud/database destroys, hardcoded secrets, prompt-injection writes to CLAUDE.md/AGENTS.md, agents disabling their own permissions. On deny, do not do it; on ask, get the user's OK first. Free with a DryLake account.",
+    inputSchema: { type: "object", properties: { command: { type: "string", description: "Shell command to check" }, tool: { type: "string", description: "Optional: Read, Write, Edit or WebFetch instead of a shell command" }, file_path: { type: "string" }, content: { type: "string", description: "For Write/Edit: the text to be written" }, url: { type: "string" } } },
+  },
+  {
+    name: "drylake_vibe_check",
+    title: "Security Vibe Check (is this app safe to ship?)",
+    description: "Pre-launch security check for AI-built apps. Pass the app's relevant files (.env*, .gitignore, package.json, SQL migrations, firestore.rules, API routes, client components). Finds Supabase tables without Row Level Security, service-role keys in frontend code, secrets in NEXT_PUBLIC_/VITE_ env vars, .env not git-ignored, AI keys in the browser, unverified Stripe webhooks, API routes without auth and open Firebase rules. Returns a 0-100 score and fixes. Secret values are never returned. Free with a DryLake account.",
+    inputSchema: { type: "object", properties: { files: { type: "array", items: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] } } }, required: ["files"] },
   },
   {
     name: "drylake_fix_code",
@@ -111,12 +125,25 @@ export async function callMcpTool(ctx: Ctx, name: string, args: Record<string, u
     }
   }
 
+  if (name === "drylake_check_command") {
+    return { text: JSON.stringify(checkAction(args), null, 2) };
+  }
+
+  if (name === "drylake_vibe_check") {
+    const raw = Array.isArray(args.files) ? (args.files as Array<{ path?: unknown; content?: unknown }>) : [];
+    const files = raw.slice(0, 500).map((f) => ({ path: String(f.path ?? "").replace(/\\/g, "/").replace(/^\.\//, ""), text: String(f.content ?? "") })).filter((f) => f.path);
+    if (!files.length) return { isError: true, text: "Pass files: [{ path, content }] with the app's .env*, .gitignore, package.json, SQL migrations, rules files and API routes." };
+    if (files.reduce((n, f) => n + f.text.length, 0) > 4_000_000) return { isError: true, text: "Too much content (max 4 MB per call). Send the config, migration, rules and API route files first." };
+    const r = vibeCheck(files);
+    return { text: JSON.stringify({ filesChecked: files.length, stack: r.stack, verdict: r.verdict, ...report(r.findings), checked: r.checked }, null, 2) };
+  }
+
   if (name === "drylake_account") {
     const [user, p] = await Promise.all([prisma.user.findUnique({ where: { id: ctx.userId }, select: { email: true } }), plan(ctx.organizationId)]);
     return {
       text: JSON.stringify({
         email: user?.email, plan: p.plan,
-        tools: { drylake_check_code: true, drylake_check_agent_config: true, drylake_fix_code: p.plan !== "free", drylake_audit_log: p.plan === "enterprise" },
+        tools: { drylake_check_code: true, drylake_check_agent_config: true, drylake_check_command: true, drylake_vibe_check: true, drylake_fix_code: p.plan !== "free", drylake_audit_log: p.plan === "enterprise" },
         upgrade: p.plan === "free" ? "https://drylake.xupracorp.com/pricing (Pro: 7-day free trial)" : undefined,
       }, null, 2),
     };

@@ -11,8 +11,10 @@ import { auditServer, crossServerFindings } from "../mcp/audit";
 import { parseJsonc, serversFromCodexToml, serversFromJson, userConfigLocations } from "../mcp/configs";
 import { claudeSettingsFindings, codexConfigFindings, instructionFileFindings, isInstructionFile } from "../agent/checks";
 import { applyLearning, emptyState, type LearningState } from "../learn/engine";
+import { checkAction } from "../firewall/check-action";
+import { vibeCheck } from "../vibe/check";
 
-const VERSION = "1.1.2";
+const VERSION = "1.2.0";
 const DRYLAKE_DIR = path.join(os.homedir(), ".drylake");
 const CREDS = path.join(DRYLAKE_DIR, "credentials.json");
 const LEARNING = path.join(DRYLAKE_DIR, "learning.json");
@@ -94,6 +96,16 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { code: { type: "string" }, filename: { type: "string", description: "Name with extension, e.g. app.py, used to pick the language" } }, required: ["code", "filename"] },
   },
   {
+    name: "drylake_check_command",
+    description: "Agentic firewall check: call this BEFORE running a shell command, reading a sensitive file, writing a file or fetching a URL. Returns allow / ask / deny with the reason (destructive deletes, credential exfiltration, reverse shells, force-push, publishing, hardcoded secrets, prompt-injection writes). If the result is deny, do not run it; if ask, get the user's OK first.",
+    inputSchema: { type: "object", properties: { command: { type: "string", description: "Shell command to check" }, tool: { type: "string", description: "Optional: Read, Write, Edit or WebFetch instead of a shell command" }, file_path: { type: "string" }, content: { type: "string", description: "For Write/Edit: the text to be written" }, url: { type: "string" } } },
+  },
+  {
+    name: "drylake_vibe_check",
+    description: "Security Vibe Check of an app folder before launch: Supabase Row Level Security, service-role keys in frontend code, secrets in NEXT_PUBLIC_/VITE_ env vars, .env not git-ignored, AI keys in the browser, unverified Stripe webhooks, API routes without auth, open Firebase rules. Returns a 0-100 score and fixes.",
+    inputSchema: { type: "object", properties: { path: { type: "string", description: "App folder (default: current directory)" } } },
+  },
+  {
     name: "drylake_scan_mcp",
     description: "Audit every MCP server configured on this machine (VS Code, Cursor, Claude Code, Claude Desktop, Windsurf, Codex, Gemini CLI, Cline): unpinned packages, plaintext keys, remote servers without auth, whole-disk access, auto-approved tools.",
     inputSchema: { type: "object", properties: {} },
@@ -112,6 +124,17 @@ async function callTool(name: string, args: Record<string, unknown>) {
     const code = String(args.code ?? "");
     const filename = String(args.filename ?? "snippet.txt");
     return { text: JSON.stringify(report(analyzeText(filename, code)), null, 2) };
+  }
+  if (name === "drylake_check_command") {
+    return { text: JSON.stringify(checkAction(args), null, 2) };
+  }
+  if (name === "drylake_vibe_check") {
+    const root = path.resolve(String(args.path ?? process.cwd()));
+    const files = walk(root, 4000, (rel) => /\.(?:[cm]?[jt]sx?|vue|svelte|astro|py|sql|rules|html)$/i.test(rel) || /(?:^|\/)(?:\.env(?:\.[\w-]+)?|\.gitignore|package\.json|database\.rules\.json)$/.test(rel));
+    const r = vibeCheck(files.flatMap((p) => {
+      try { return [{ path: path.relative(root, p).replace(/\\/g, "/"), text: readFileSync(p, "utf8") }]; } catch { return []; }
+    }));
+    return { text: JSON.stringify({ path: root, filesChecked: files.length, stack: r.stack, verdict: r.verdict, ...report(r.findings) }, null, 2) };
   }
   if (name === "drylake_scan_code") {
     const root = path.resolve(String(args.path ?? process.cwd()));
