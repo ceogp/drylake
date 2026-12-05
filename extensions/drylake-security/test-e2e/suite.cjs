@@ -293,6 +293,21 @@ exports.run = async function run() {
     assert(["drylake_scan_code", "drylake_check_code", "drylake_scan_mcp", "drylake_scan_agents"].every((n) => names.includes(n)), names.join(","));
     const payload = JSON.parse(call.result.content[0].text);
     assert(payload.findings.some((f) => f.rule === "py.os-system"), "check_code missed os.system");
+    assert(names.includes("drylake_quantum_check") && names.includes("drylake_app_security_check"), `missing new tools: ${names.join(",")}`);
+    // Quantum check over a real folder, and the old app-check tool name still answers.
+    const qdir = path.join(ws, "qcheck");
+    fs.mkdirSync(qdir, { recursive: true });
+    fs.writeFileSync(path.join(qdir, "keys.py"), "from cryptography.hazmat.primitives.asymmetric import rsa, ec\nk = rsa.generate_private_key(public_exponent=65537, key_size=1024)\n");
+    fs.writeFileSync(path.join(qdir, "nginx.conf"), "ssl_protocols SSLv3 TLSv1.2;\n");
+    const [, q, old] = await rpc([
+      { id: 1, method: "initialize", params: {} },
+      { id: 2, method: "tools/call", params: { name: "drylake_quantum_check", arguments: { path: qdir } } },
+      { id: 3, method: "tools/call", params: { name: "drylake_vibe_check", arguments: { path: qdir } } },
+    ]);
+    const qp = JSON.parse(q.result.content[0].text);
+    const qrules = qp.findings.map((f) => f.rule);
+    for (const r of ["quantum.rsa", "quantum.rsa-short-key", "quantum.ecc-signature", "quantum.old-tls"]) assert(qrules.includes(r), `quantum tool: ${qrules.join(",")}`);
+    assert(!old.result.isError, "old app-check tool name stopped working");
     // Registration gate: without credentials the tools refuse.
     const creds = path.join(require("os").homedir(), ".drylake", "credentials.json");
     const saved = fs.readFileSync(creds, "utf8");
@@ -395,6 +410,34 @@ exports.run = async function run() {
     assert(rules.includes("vibe.rls-missing"), `rules: ${rules.join(",")}`);
     assert(rules.includes("vibe.public-env-secret"), `rules: ${rules.join(",")}`);
     return `score ${v.score} · ${v.verdict} · ${v.findings.length} findings`;
+  });
+
+  await check("Post-quantum connection: the extension talks to DryLake over ML-KEM hybrid TLS", async () => {
+    // A copy of the real API client pointed at production, without the user's token, so the signed-in session is untouched.
+    const client = Object.create(api.account.api);
+    Object.defineProperty(client, "baseUrl", { get: () => "https://drylake.xupracorp.com" });
+    client.setToken(undefined);
+    let status = 0;
+    try {
+      await client.request("GET", "/api/v1/extension/account");
+    } catch (e) {
+      status = e.status;
+    }
+    assert(status === 401, `expected 401 without a token, got ${status}`);
+    assert(client.postQuantum, `key exchange was ${client.keyExchange}`);
+    return `${client.keyExchange} · unauthenticated call refused (401)`;
+  });
+
+  await check("Quantum-Safe Check: finds RSA, ECDH and a short RSA key", async () => {
+    fs.mkdirSync(path.join(ws, "src", "crypto"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "src", "crypto", "keys.ts"), 'import crypto from "node:crypto";\nexport const kp = crypto.generateKeyPairSync("rsa", { modulusLength: 1024 });\nexport const ecdh = crypto.createECDH("prime256v1");\n');
+    await api.doQuantumCheck();
+    const q = api.getQuantum();
+    assert(q && typeof q.score === "number", "no quantum result");
+    const rules = q.findings.map((f) => f.ruleId);
+    for (const r of ["quantum.rsa", "quantum.key-exchange", "quantum.rsa-short-key"]) assert(rules.includes(r), `rules: ${rules.join(",")}`);
+    assert(q.inventory.some((i) => i.algorithm === "RSA"), "no RSA in inventory");
+    return `${q.verdict} · ${q.findings.length} findings · ${q.inventory.map((i) => i.algorithm).join(", ")}`;
   });
 
   await check("Export report writes Markdown + JSON", async () => {

@@ -203,12 +203,12 @@ function buildProducts(appOrigin: string, marketingOrigin: string): ProductMenu[
         {
           label: "Free Scanner",
           href: hrefFor(appOrigin, "/scan"),
-          description: "Paste an MCP config or code and get a security report. No install.",
+          description: "Paste code and find quantum-vulnerable crypto. No install.",
         },
         {
           label: "MCP Server",
           href: hrefFor(appOrigin, "/mcp"),
-          description: "Security checks and AI fixes for Hermes, Claude Code and Cursor.",
+          description: "Quantum-safe crypto checks and security reviews for any AI agent.",
         },
         {
           label: "Pricing",

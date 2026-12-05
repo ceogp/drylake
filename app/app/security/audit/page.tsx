@@ -25,7 +25,8 @@ const ACTION_LABEL: Record<string, string> = {
   "firewall.enabled": "Agentic Firewall turned on",
   "firewall.blocked": "Agent action blocked by firewall",
   "firewall.hijack_detected": "Prompt-injection hijack attempt",
-  "vibe.checked": "Security Vibe Check run",
+  "vibe.checked": "App Security Check run",
+  "quantum.checked": "Quantum-Safe Crypto Check run",
 };
 
 const ACTION_TONE: Record<string, string> = {

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DryLake Quantum-Safe Crypto Check</title>
+<style>
+  * { box-sizing: border-box; font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #070b0c; font-family: "Segoe UI", system-ui, sans-serif; color: #e5edef; }
+  .bg { position: absolute; inset: 0; background: radial-gradient(1100px 600px at 15% 10%, rgba(167,139,250,.13), transparent 60%), radial-gradient(900px 600px at 90% 95%, rgba(45,212,191,.10), transparent 60%), #070b0c; }
+  .grid { position: absolute; inset: 0; opacity: .35; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .in { opacity: 0; will-change: opacity, transform; }
+  .eyebrow { font: 700 22px/1 Consolas, "Courier New", monospace; letter-spacing: .18em; text-transform: uppercase; color: #a78bfa; }
+  h1 { margin: 0; font-size: 88px; line-height: 1.06; font-weight: 750; letter-spacing: -1.5px; color: #f8fafc; }
+  h2 { margin: 0; font-size: 60px; line-height: 1.1; font-weight: 700; color: #f8fafc; letter-spacing: -.5px; }
+  .muted { color: #9fb1b6; }
+  .chip { display: inline-flex; align-items: center; gap: 12px; padding: 16px 26px; border-radius: 14px; border: 1px solid rgba(251,146,60,.55); background: rgba(251,146,60,.08); font: 600 30px/1 Consolas, "Courier New", monospace; color: #fed7aa; }
+  .chip.ok { border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #e2e8f0; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 20px; color: #6b8187; }
+
+  /* timeline */
+  .tl { position: absolute; left: 150px; right: 150px; top: 520px; height: 300px; }
+  .tl .line { position: absolute; left: 0; right: 0; top: 60px; height: 4px; background: linear-gradient(90deg, #2dd4bf, #fbbf24, #fb7185); border-radius: 2px; transform-origin: left; }
+  .tl .node { position: absolute; top: 0; width: 360px; transform: translateX(-50%); text-align: center; }
+  .tl .dot { width: 30px; height: 30px; border-radius: 50%; margin: 47px auto 22px; border: 4px solid #070b0c; box-shadow: 0 0 0 3px currentColor; background: currentColor; }
+  .tl .yr { font: 800 34px/1 "Segoe UI", sans-serif; }
+  .tl .what { margin-top: 12px; font-size: 25px; line-height: 1.4; color: #cbd5e1; }
+
+  /* screenshot */
+  .shot { position: absolute; border-radius: 16px; overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,.6); border: 1px solid #22313a; }
+  ul.pts { list-style: none; padding: 0; margin: 34px 0 0; }
+  ul.pts li { font-size: 29px; line-height: 1.45; margin: 0 0 16px; padding-left: 38px; position: relative; color: #dbe4e7; }
+  ul.pts li::before { content: ""; position: absolute; left: 0; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: #a78bfa; }
+
+  /* results */
+  table.res { width: 100%; border-collapse: separate; border-spacing: 0 14px; margin-top: 26px; }
+  table.res th { text-align: left; font: 700 20px/1 Consolas, "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #7f949a; padding: 0 26px; }
+  table.res td { background: rgba(255,255,255,.035); border-top: 1px solid rgba(255,255,255,.09); border-bottom: 1px solid rgba(255,255,255,.09); padding: 24px 26px; font-size: 28px; vertical-align: middle; }
+  table.res td:first-child { border-left: 1px solid rgba(255,255,255,.09); border-radius: 16px 0 0 16px; font-weight: 700; color: #f8fafc; }
+  table.res td:last-child { border-right: 1px solid rgba(255,255,255,.09); border-radius: 0 16px 16px 0; font: 700 28px Consolas, "Courier New", monospace; color: #5eead4; text-align: right; }
+  .lang { font-size: 22px; color: #8aa0a6; }
+  .v { color: #fdba74; }
+  .pq { color: #86efac; }
+
+  .logo { width: 150px; height: 150px; filter: drop-shadow(0 0 50px rgba(167,139,250,.5)); }
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+
+<!-- 1. hook -->
+<section class="scene" id="s-hook">
+  <div style="position:absolute;left:160px;top:230px;right:160px">
+    <div class="in eyebrow" data-at="0.2">DryLake · Quantum-Safe Crypto Check</div>
+    <h1 class="in" data-at="0.5" style="margin-top:28px">Quantum computers will break<br>RSA and elliptic curves.</h1>
+    <div style="display:flex;gap:22px;margin-top:60px;flex-wrap:wrap">
+      <span class="in chip" data-at="2.6">RSA-2048</span>
+      <span class="in chip" data-at="3.2">ECDSA P-256</span>
+      <span class="in chip" data-at="3.8">X25519</span>
+      <span class="in chip" data-at="4.4">Ed25519</span>
+      <span class="in chip" data-at="5.0">RS256 JWTs</span>
+    </div>
+    <p class="in muted" data-at="6.0" style="font-size:32px;margin-top:46px">The math behind HTTPS, logins, tokens and code signing.</p>
+  </div>
+</section>
+
+<!-- 2. harvest now, decrypt later -->
+<section class="scene" id="s-hndl">
+  <div style="position:absolute;left:150px;top:170px;right:150px">
+    <div class="in eyebrow" data-at="0">The risk starts now</div>
+    <h2 class="in" data-at="0.3" style="margin-top:24px;font-size:76px">Harvest now, decrypt later.</h2>
+  </div>
+  <div class="tl">
+    <div class="in line" data-at="0.8"></div>
+    <div class="in node" data-at="1.6" style="left:8%;color:#2dd4bf"><div class="dot"></div><div class="yr">Today</div><div class="what">Attackers record your encrypted traffic</div></div>
+    <div class="in node" data-at="5.4" style="left:38%;color:#fbbf24"><div class="dot"></div><div class="yr">2030</div><div class="what">NIST plans to deprecate RSA and ECC</div></div>
+    <div class="in node" data-at="7.0" style="left:64%;color:#fb923c"><div class="dot"></div><div class="yr">2035</div><div class="what">Disallowed</div></div>
+    <div class="in node" data-at="3.4" style="left:91%;color:#fb7185"><div class="dot"></div><div class="yr">Q-day</div><div class="what">Recorded data is decrypted</div></div>
+  </div>
+  <div class="in caption" data-at="1.0">Dates from NIST IR 8547 (draft): transition to post-quantum cryptography standards.</div>
+</section>
+
+<!-- 3. scan -->
+<section class="scene" id="s-scan">
+  <div style="position:absolute;left:110px;top:200px;width:620px">
+    <div class="in eyebrow" data-at="0">In VS Code and Cursor</div>
+    <h2 class="in" data-at="0.3" style="margin-top:24px">Find every place,<br>in one click.</h2>
+    <ul class="pts">
+      <li class="in" data-at="3.0">RSA, ECDH, ECDSA, Ed25519, Diffie-Hellman</li>
+      <li class="in" data-at="4.4">JWTs signed with RS256 / ES256</li>
+      <li class="in" data-at="6.6">Broken today: short RSA keys, DES, ECB, old TLS</li>
+      <li class="in" data-at="8.2">14 languages, plus TLS configs and key files</li>
+    </ul>
+  </div>
+  <img class="in shot" data-at="0.6" src="../../media/screens/quantum-card.png" style="left:790px;top:150px;width:1030px">
+</section>
+
+<!-- 4. real projects -->
+<section class="scene" id="s-real">
+  <div style="position:absolute;left:150px;right:150px;top:110px">
+    <div class="in eyebrow" data-at="0">Tested on real open-source code</div>
+    <table class="res">
+      <tr class="in" data-at="0.3"><th>Project</th><th>What DryLake found</th><th style="text-align:right">Scan time</th></tr>
+      <tr class="in" data-at="1.2"><td>Mastodon <span class="lang">Ruby</span></td><td><span class="v">RSA in 7 files</span> · <span class="pq">ML-DSA already in 5</span></td><td>0.6 s</td></tr>
+      <tr class="in" data-at="2.4"><td>Supabase Auth <span class="lang">Go</span></td><td><span class="v">RSA in 10 files · RS256 JWTs in 6</span></td><td>0.13 s</td></tr>
+      <tr class="in" data-at="3.6"><td>paramiko <span class="lang">Python</span></td><td><span class="v">ECDH / Diffie-Hellman in 4 files</span> · <span class="pq">hybrid ML-KEM added</span></td><td>0.04 s</td></tr>
+      <tr class="in" data-at="4.8"><td>node-jsonwebtoken <span class="lang">JavaScript</span></td><td><span class="v">RS/ES JWTs in 10 files · 1024-bit RSA in 2 test files</span></td><td>0.03 s</td></tr>
+    </table>
+  </div>
+  <div class="in caption" data-at="1.0">Scanned from each project's public GitHub source, December 2026. Using RSA and ECC today is normal; the point is knowing where.</div>
+</section>
+
+<!-- 5. outro -->
+<section class="scene" id="s-outro">
+  <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center">
+    <div>
+      <svg class="in logo" data-at="0" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M16 2 4 7v8.5c0 7.2 5 12.6 12 14.5 7-1.9 12-7.3 12-14.5V7L16 2Z" fill="url(#lg)" opacity=".18"/><path d="M16 2 4 7v8.5c0 7.2 5 12.6 12 14.5 7-1.9 12-7.3 12-14.5V7L16 2Z" stroke="url(#lg)" stroke-width="1.8"/><path d="M9 18c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0M9 13.5c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <h1 class="in" data-at="0.3" style="margin-top:26px">DryLake</h1>
+      <p class="in" data-at="0.8" style="font-size:38px;color:#cbd5e1;margin:18px 0 0">The Quantum-Safe Crypto Scanner</p>
+      <div class="in" data-at="2.0" style="display:flex;gap:18px;justify-content:center;margin-top:46px">
+        <span class="chip ok">Free with an account</span><span class="chip ok">VS Code · Cursor</span>
+      </div>
+      <p class="in" data-at="3.0" style="font-size:34px;color:#a78bfa;font-weight:700;margin-top:44px">drylake.xupracorp.com</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Timeline is injected by the renderer: window.TIMELINE = [{ id, start, end }...] in seconds.
+  const scenes = [...document.querySelectorAll(".scene")];
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  window.render = (t) => {
+    for (const s of scenes) {
+      const tl = window.TIMELINE.find((x) => `s-${x.id}` === s.id);
+      const local = t - tl.start;
+      s.style.opacity = Math.max(0, Math.min(ease((local + 0.35) / 0.35), 1 - ease((t - tl.end) / 0.35)));
+      for (const el of s.querySelectorAll(".in")) {
+        const p = ease((local - Number(el.dataset.at || 0)) / 0.5);
+        el.style.opacity = p;
+        if (el.classList.contains("line")) el.style.transform = `scaleX(${ease((local - Number(el.dataset.at)) / 6)})`;
+        else el.style.transform = `${el.classList.contains("node") ? "translateX(-50%) " : ""}translateY(${(1 - p) * 24}px)`;
+      }
+    }
+  };
+</script>
+</body>
+</html>

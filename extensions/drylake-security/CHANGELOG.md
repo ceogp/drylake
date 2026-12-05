@@ -1,10 +1,29 @@
 # Changelog
 
+## 1.3.1: Built quantum-safe
+
+- **Post-quantum connections.** The extension and its MCP server now connect to DryLake with hybrid ML-KEM-768 + X25519 key exchange (NIST FIPS 203). It stays secure even if elliptic curves are broken. The dashboard shows "Post-quantum connection" when it is active. Older runtimes and networks with a proxy fall back to standard TLS.
+- **SSL 2.0/3.0 detection** in nginx, Apache, Node, Python, Java, Go and .NET configs. Disabled entries such as `-SSLv3` are ignored.
+- Better Marketplace and Open VSX search keywords for encryption, RSA, ECC, TLS/SSL, OpenSSL and JWT.
+
+## 1.3.0: Quantum-Safe Crypto Check
+
+- **New: Quantum-Safe Crypto Check.** Finds cryptography a large quantum computer breaks, and crypto that is broken already:
+  - RSA encryption and key generation; ECDH, X25519 and Diffie-Hellman key exchange
+  - ECDSA, Ed25519, DSA and RSA signatures; JWTs signed with RS/ES/PS algorithms; SSH keys
+  - RSA keys under 2048 bits, private keys in the repo, DES/3DES/RC4, AES-ECB, MD5/SHA-1, TLS 1.0/1.1
+  - Post-quantum algorithms already in use (ML-KEM, ML-DSA, SLH-DSA, hybrid X25519MLKEM768)
+- An algorithm inventory, a readiness verdict and every location, across 14 languages plus TLS configs and key files.
+- Low noise: comments are skipped; test code, test-fixture keys and hybrid X25519 + ML-KEM files are ranked lower; git-ignored key files are labeled as local.
+- MCP: new tool `drylake_quantum_check`.
+- The pre-launch app check is now called **App Security Check**. Its MCP tool is now `drylake_app_security_check`; the old name still works.
+- New name: **DryLake: Quantum-Safe Crypto Scanner**.
+
 ## 1.2.1
 
 - Marketplace page: 1-minute video of the Agentic Firewall stopping a prompt-injection attack.
 
-## 1.2.0: Agentic Firewall and Security Vibe Check
+## 1.2.0: Agentic Firewall and App Security Check
 
 - **Agentic Firewall for Claude Code and Codex.** One click installs DryLake as a `PreToolUse` hook. Every command, file edit, web fetch and MCP call is checked before the agent runs it. Each check takes about 50 ms, runs on your machine, and makes no network calls.
   - **Blocks:** destructive deletes, sending credentials or `.env` secrets to the network, reading private keys, reverse shells, crypto miners, turning off OS security, hardcoding live API keys, writing prompt injection into `CLAUDE.md` / `AGENTS.md`, and agents switching off their own permissions.
@@ -12,7 +31,7 @@
   - **Catches hijacks:** prompt injection in web pages, files, command output and MCP results is flagged, and the agent is told not to follow it.
   - **Controls:** live alerts, an activity log, Monitor mode, "Always allow" per rule, and a safe test.
   - **Enterprise:** blocks and hijack attempts go to the organization audit log.
-- **Security Vibe Check.** A score out of 100 and a "ship it / do not ship" verdict for AI-built apps. It checks:
+- **App Security Check.** A score out of 100 and a "ship it / do not ship" verdict for AI-built apps. It checks:
   - Supabase Row Level Security and `using (true)` policies
   - Service-role keys in frontend code
   - Secrets in `NEXT_PUBLIC_` / `VITE_` variables
@@ -22,8 +41,8 @@
   - API routes with no login check
   - Open Firebase rules, wildcard CORS with credentials, and TLS checks turned off
   - A README badge for passing projects.
-- **MCP:** new tools `drylake_check_command` (agentic firewall for any agent) and `drylake_vibe_check`.
-- New name: **DryLake: Agentic Firewall and Security Vibe Check for Codex and Claude**.
+- **MCP:** new tools `drylake_check_command` (agentic firewall for any agent) and the app check tool (now `drylake_app_security_check`).
+- New name: **DryLake: Agentic Firewall and App Security Check for Codex and Claude**.
 
 ## 1.1.2
 

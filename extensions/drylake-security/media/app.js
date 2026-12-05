@@ -79,8 +79,8 @@
   function gate() {
     return `<div class="gate">
       <div class="shield">${I.logo}</div>
-      <h1>Security review for code, MCP servers, and AI agents</h1>
-      <p class="lead">Create a free DryLake account to start scanning. Free finds the issues and hands the fix to your own Claude Code, Cursor, or Copilot. Pro lets DryLake AI write the fix for you.</p>
+      <h1>Is your code ready for quantum computers?</h1>
+      <p class="lead">Find every RSA, elliptic-curve and Diffie-Hellman call a quantum computer will break, plus crypto that is broken already. Create a free DryLake account to start scanning. Free finds the issues and hands the fix to your own Claude Code, Cursor, or Copilot. Pro lets DryLake AI write the fix for you.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <button class="btn primary" data-a="signIn">Create free account</button>
         <button class="btn" data-a="signIn">I already have an account</button>
@@ -115,7 +115,7 @@
       <div class="frow" data-a="toggle" data-id="${esc(f.id)}">
         <span class="pill ${f.severity}">${f.severity}</span>
         <div style="min-width:0"><div class="title">${esc(f.title)}</div>
-          <div class="sub">${f.status === "regressed" ? `<span class="tag" style="color:var(--crit);border-color:var(--crit);margin:0 6px 0 0">CAME BACK</span>` : f.status === "new" && state.learning && state.learning.scans > 3 ? `<span class="tag" style="color:var(--accent);border-color:var(--accent);margin:0 6px 0 0">NEW</span>` : ""}${esc(f.category === "Vibe Check" && f.file ? f.file : f.category)}${where ? ` · ${where}` : ""}${f.meta && f.meta.server ? ` · ${esc(f.meta.server)}` : ""}${f.meta && f.meta.agent ? ` · ${esc(f.meta.agent)}` : ""}${f.cwe ? `<span class="tag">${esc(f.cwe)}</span>` : ""}</div></div>
+          <div class="sub">${f.status === "regressed" ? `<span class="tag" style="color:var(--crit);border-color:var(--crit);margin:0 6px 0 0">CAME BACK</span>` : f.status === "new" && state.learning && state.learning.scans > 3 ? `<span class="tag" style="color:var(--accent);border-color:var(--accent);margin:0 6px 0 0">NEW</span>` : ""}${esc((f.category === "App Security Check" || f.category === "Quantum-Safe Check") && f.file ? f.file : f.category)}${where ? ` · ${where}` : ""}${f.meta && f.meta.server ? ` · ${esc(f.meta.server)}` : ""}${f.meta && f.meta.agent ? ` · ${esc(f.meta.agent)}` : ""}${f.cwe ? `<span class="tag">${esc(f.cwe)}</span>` : ""}</div></div>
         <div class="actions" style="margin:0">
           ${f.fixable ? `<button class="btn small" data-a="fixMine" data-id="${esc(f.id)}" title="Send a fix prompt to Claude Code, Cursor or Copilot">Fix with my AI</button>` : ""}
           ${f.fixable ? `<button class="btn small ai ${aiLocked ? "locked" : ""}" data-a="fixAi" data-id="${esc(f.id)}" title="DryLake AI writes the fix and shows a diff">AI Fix</button>` : ""}
@@ -362,29 +362,53 @@
   function vibePanel() {
     const v = state.vibe;
     if (!v) return "";
-    if (v.busy) return `<div class="card"><h3>Security Vibe Check <span class="chip"><span class="radar sm"></span> Checking…</span></h3><div class="sub">Looking for the mistakes that leak AI-built apps: open databases, keys in the browser, unprotected payments.</div></div>`;
+    if (v.busy) return `<div class="card"><h3>App Security Check <span class="chip"><span class="radar sm"></span> Checking…</span></h3><div class="sub">Looking for the mistakes that leak AI-built apps: open databases, keys in the browser, unprotected payments.</div></div>`;
     if (v.score == null) {
-      return `<div class="card"><h3>Security Vibe Check</h3>
+      return `<div class="card"><h3>App Security Check</h3>
         <div class="sub" style="margin-bottom:10px">Built your app with Claude, Codex, Cursor, Lovable or Bolt? Check it before you launch: Supabase RLS, service-role keys, public env vars, Firebase rules, Stripe webhooks, unprotected API routes and .env files in Git.</div>
-        <button class="btn primary" data-a="vibeCheck">Run Vibe Check</button></div>`;
+        <button class="btn primary" data-a="vibeCheck">Run App Security Check</button></div>`;
     }
     const list = v.findings.length ? v.findings.slice(0, 40).map(findingHtml).join("") : `<div class="empty" style="padding:14px">${I.shieldOk}<h3>No ship-blockers found</h3><div>${esc(v.checked.join(" · "))}</div></div>`;
-    return `<div class="card"><h3>Security Vibe Check <span class="sub" style="font-weight:400">${esc(ago(v.scannedAt))} · ${v.files} files${v.stack.length ? ` · ${esc(v.stack.join(", "))}` : ""}</span></h3>
+    return `<div class="card"><h3>App Security Check <span class="sub" style="font-weight:400">${esc(ago(v.scannedAt))} · ${v.files} files${v.stack.length ? ` · ${esc(v.stack.join(", "))}` : ""}</span></h3>
       <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px">${ring(v.score, 84, v.grade, 8)}
         <div><div style="font-size:18px;font-weight:800">${esc(v.verdict)}</div>
         <div class="sub">${v.counts.critical} critical · ${v.counts.high} high · ${v.counts.medium} medium · ${v.counts.low} low</div>
         <div class="actions" style="margin:6px 0 0"><button class="btn small" data-a="vibeCheck">Check again</button><button class="btn small ghost" data-a="vibeBadge">Copy README badge</button></div></div></div>
       ${list}</div>`;
   }
+  const FAMILY = { weak: ["Broken today", "var(--crit)"], quantum: ["Quantum-vulnerable", "var(--high)"], pq: ["Post-quantum", "var(--ok)"] };
+  function quantumPanel() {
+    const q = state.quantum;
+    if (!q) return "";
+    if (q.busy) return `<div class="card" style="margin-top:14px"><h3>Quantum-Safe Crypto Check <span class="chip"><span class="radar sm"></span> Checking…</span></h3><div class="sub">Looking for RSA, elliptic curves, Diffie-Hellman and broken crypto in your code.</div></div>`;
+    if (q.score == null) {
+      return `<div class="card" style="margin-top:14px"><h3>Quantum-Safe Crypto Check <span class="chip">New</span></h3>
+        <div class="sub" style="margin-bottom:6px">A large quantum computer breaks RSA, elliptic-curve (ECDSA, ECDH, Ed25519) and Diffie-Hellman cryptography. Data encrypted with them today can be recorded now and decrypted later. Find every place your code uses them, plus crypto that is already broken (short RSA keys, DES, RC4, ECB, MD5, SHA-1, old TLS).</div>
+        <div class="sub" style="margin-bottom:10px">${esc(q.deadline)}</div>
+        <button class="btn primary" data-a="quantumCheck">Run Quantum-Safe Check</button></div>`;
+    }
+    const inv = q.inventory.length
+      ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${q.inventory.map((i) => `<span class="tag" title="${esc(FAMILY[i.family][0])}" style="border-color:${FAMILY[i.family][1]};color:${FAMILY[i.family][1]}"><b>${esc(i.algorithm)}</b> · ${i.uses} use${i.uses === 1 ? "" : "s"} in ${i.files} file${i.files === 1 ? "" : "s"}</span>`).join("")}</div>`
+      : "";
+    const list = q.findings.length ? q.findings.slice(0, 60).map(findingHtml).join("") : `<div class="empty" style="padding:14px">${I.shieldOk}<h3>No quantum-vulnerable or broken crypto found</h3><div>${esc(q.checked.join(" · "))}</div></div>`;
+    return `<div class="card" style="margin-top:14px"><h3>Quantum-Safe Crypto Check <span class="sub" style="font-weight:400">${esc(ago(q.scannedAt))} · ${q.files} files</span></h3>
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">${ring(q.score, 84, q.grade, 8)}
+        <div><div style="font-size:18px;font-weight:800">${esc(q.verdict)}</div>
+        <div class="sub">${q.counts.critical} broken today · ${q.counts.high} high · ${q.counts.medium} medium · ${q.counts.low} low</div>
+        <div class="sub" style="margin-top:4px">${esc(q.deadline)}</div>
+        <div class="actions" style="margin:6px 0 0"><button class="btn small" data-a="quantumCheck">Check again</button></div></div></div>
+      ${inv}${list}</div>`;
+  }
   function guardPanels() {
-    if (!state.firewall && !state.vibe) return "";
-    return `<div class="grid2" style="margin-top:14px">${firewallPanel()}${vibePanel()}</div>`;
+    if (!state.firewall && !state.vibe) return quantumPanel();
+    return `${quantumPanel()}<div class="grid2" style="margin-top:14px">${firewallPanel()}${vibePanel()}</div>`;
   }
 
   // ── dashboard shell ────────────────────────────────
   function header() {
     const a = state.account;
-    return `<div class="top"><div class="brand">${I.logo}<div>DryLake Security<small>Agentic Firewall · Vibe Check · Code · MCP</small></div></div><span class="spacer"></span>
+    return `<div class="top"><div class="brand">${I.logo}<div>DryLake Security<small>Quantum-Safe Check · Code · Agentic Firewall · App Security Check · MCP</small></div></div><span class="spacer"></span>
+      ${state.connection && state.connection.postQuantum ? `<span class="chip" style="border-color:var(--ok);color:var(--ok)" title="Your connection to DryLake uses hybrid post-quantum key exchange: ${esc(state.connection.keyExchange)} (ML-KEM-768, NIST FIPS 203, combined with X25519).">Post-quantum connection</span>` : ""}
       ${a.signedIn ? `<span class="chip">${esc(a.email || "Signed in")}</span>${planBadge(a)}
         ${a.plan === "free" ? `<button class="btn small primary" data-a="upgrade" data-plan="pro">Try AI fixes free</button>` : ""}
         ${a.plan === "enterprise" ? `<button class="btn small" data-a="auditLog">Audit log</button>` : ""}
@@ -427,7 +451,14 @@
   function sidebarGuards() {
     const fw = state.firewall;
     const v = state.vibe;
+    const q = state.quantum;
     let out = "";
+    if (q) {
+      const vuln = q.inventory ? q.inventory.filter((i) => i.family !== "pq").reduce((n, i) => n + i.uses, 0) : 0;
+      out += `<div class="sbtab" data-a="${q.score == null ? "quantumCheck" : "openDashboard"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>
+        <div><div class="t">Quantum-Safe Check</div><div class="s">${q.busy ? "checking…" : q.score == null ? "find RSA & ECC before quantum does" : esc(q.verdict)}</div></div>
+        ${q.score != null ? `<span class="count ${vuln ? "bad" : ""}" style="${vuln ? "" : "color:var(--ok)"}">${vuln || "✓"}</span>` : `<span class="count">Run</span>`}</div>`;
+    }
     if (fw) {
       const on = fw.installed.claude || fw.installed.codex;
       const who = ["claude", "codex"].filter((c) => fw.installed[c]).map((c) => CLIENT[c]).join(" + ");
@@ -437,7 +468,7 @@
     }
     if (v) {
       out += `<div class="sbtab" data-a="${v.score == null ? "vibeCheck" : "openDashboard"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>
-        <div><div class="t">Security Vibe Check</div><div class="s">${v.busy ? "checking…" : v.score == null ? "is your app safe to ship?" : `${v.score}/100 · ${esc(v.verdict)}`}</div></div>
+        <div><div class="t">App Security Check</div><div class="s">${v.busy ? "checking…" : v.score == null ? "is your app safe to ship?" : `${v.score}/100 · ${esc(v.verdict)}`}</div></div>
         ${v.score != null ? `<span class="count ${v.score < 75 ? "bad" : ""}" style="${v.score >= 75 ? "color:var(--ok)" : ""}">${v.score}</span>` : `<span class="count">Run</span>`}</div>`;
     }
     return out;

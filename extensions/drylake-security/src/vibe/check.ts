@@ -3,7 +3,7 @@ import { analyzeText } from "../review/analyze";
 import { findSecret, jwtRole } from "../firewall/policy";
 
 /**
- * Security Vibe Check: the ship-blockers that sink AI-built ("vibe-coded") apps.
+ * App Security Check: the ship-blockers that sink AI-built ("AI-built") apps.
  * Pure: takes file paths + text, returns findings. Paths are workspace-relative with forward slashes.
  */
 
@@ -19,7 +19,7 @@ const CODE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro|py|go|rb|php|java|cs|rs|dart|kt
 
 let seq = 0;
 function finding(f: Omit<Finding, "id" | "tab" | "category" | "fixable"> & { fixable?: boolean }): Finding {
-  return { ...f, id: `vibe:${f.ruleId}:${f.file ?? ""}:${f.line ?? 0}:${seq++}`, tab: "code", category: "Vibe Check", fixable: f.fixable ?? Boolean(f.file) };
+  return { ...f, id: `vibe:${f.ruleId}:${f.file ?? ""}:${f.line ?? 0}:${seq++}`, tab: "code", category: "App Security Check", fixable: f.fixable ?? Boolean(f.file) };
 }
 
 function lineAt(text: string, index: number) {
@@ -153,7 +153,7 @@ function sqlChecks(files: VibeFile[], out: Finding[]) {
     if (!rls.test(all)) {
       out.push(finding({
         ruleId: "vibe.rls-missing", severity: "critical", title: `Table "${t.name}" has no Row Level Security`, file: t.file, line: t.line,
-        message: "Without RLS, anyone with your public anon key (it is in your website) can read and change every row in this table. This is how most vibe-coded app breaches happen.",
+        message: "Without RLS, anyone with your public anon key (it is in your website) can read and change every row in this table. This is how most AI-built app breaches happen.",
         fix: `Add \`alter table public.${t.name} enable row level security;\` and policies that check \`auth.uid()\`, e.g. \`using (auth.uid() = user_id)\`.`,
       }));
     }
@@ -286,7 +286,7 @@ export function vibeCheck(files: VibeFile[]): VibeResult {
     // Hardcoded live keys anywhere in code (reuse the code-review engine, criticals only).
     if (CODE.test(f.path) && f.text.length < 400_000) {
       for (const r of analyzeText(f.path, f.text)) {
-        if (r.severity === "critical" && /secret|key|token|credential/i.test(`${r.category} ${r.ruleId}`)) out.push({ ...r, id: `vibe:${r.id}`, category: "Vibe Check" });
+        if (r.severity === "critical" && /secret|key|token|credential/i.test(`${r.category} ${r.ruleId}`)) out.push({ ...r, id: `vibe:${r.id}`, category: "App Security Check" });
       }
     }
   }
@@ -313,5 +313,5 @@ export function vibeCheck(files: VibeFile[]): VibeResult {
 
 export function badgeMarkdown(score: number) {
   const color = score >= 90 ? "brightgreen" : score >= 75 ? "green" : score >= 50 ? "orange" : "red";
-  return `[![DryLake Vibe Check](https://img.shields.io/badge/DryLake_Vibe_Check-${score}%2F100-${color})](https://drylake.xupracorp.com/scan)`;
+  return `[![DryLake App Security Check](https://img.shields.io/badge/DryLake_App_Security-${score}%2F100-${color})](https://drylake.xupracorp.com/scan)`;
 }

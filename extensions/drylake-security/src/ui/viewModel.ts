@@ -6,6 +6,8 @@ import { diffAgainstPin } from "../mcp/pins";
 import type { InboxItem } from "../autopilot/host";
 import type { FirewallSnapshot } from "../firewall/host";
 import type { VibeRun } from "../vibe/host";
+import type { QuantumRun } from "../quantum/host";
+import { QUANTUM_DEADLINE } from "../quantum/check";
 import type { Annotated, Suppression, summary as learnSummary } from "../learn/engine";
 
 export type ViewExtras = {
@@ -14,6 +16,10 @@ export type ViewExtras = {
   firewall?: FirewallSnapshot;
   vibe?: VibeRun;
   vibeBusy?: boolean;
+  quantum?: QuantumRun;
+  quantumBusy?: boolean;
+  /** TLS key exchange of the last DryLake API call, e.g. X25519MLKEM768. */
+  keyExchange?: string;
 };
 
 const MAX_PER_TAB = 1500;
@@ -61,6 +67,7 @@ export function buildViewModel(store: Store, account: Account, activeTab: TabId,
       planLabel: PLAN_LABEL[account.signedIn ? account.plan : "free"],
     },
     busy: store.busy,
+    connection: extras.keyExchange ? { keyExchange: extras.keyExchange, postQuantum: /MLKEM|Kyber/i.test(extras.keyExchange) } : null,
     ignoredCount: store.ignored.size,
     learning: extras.learning
       ? {
@@ -76,6 +83,9 @@ export function buildViewModel(store: Store, account: Account, activeTab: TabId,
     vibe: extras.vibe
       ? { busy: Boolean(extras.vibeBusy), score: extras.vibe.score, grade: extras.vibe.grade, verdict: extras.vibe.verdict, scannedAt: extras.vibe.scannedAt, files: extras.vibe.files, stack: extras.vibe.stack, checked: extras.vibe.checked, counts: countBySeverity(store.visible(extras.vibe.findings)), findings: slim(store.visible(extras.vibe.findings)) }
       : { busy: Boolean(extras.vibeBusy), score: null, findings: [] as ReturnType<typeof slim> },
+    quantum: extras.quantum
+      ? { busy: Boolean(extras.quantumBusy), score: extras.quantum.score, grade: extras.quantum.grade, verdict: extras.quantum.verdict, scannedAt: extras.quantum.scannedAt, files: extras.quantum.files, inventory: extras.quantum.inventory, checked: extras.quantum.checked, deadline: QUANTUM_DEADLINE, counts: countBySeverity(store.visible(extras.quantum.findings)), findings: slim(store.visible(extras.quantum.findings)) }
+      : { busy: Boolean(extras.quantumBusy), score: null, deadline: QUANTUM_DEADLINE, findings: [] as ReturnType<typeof slim> },
     overall: { ...tabSummary(all), scanned },
     code: store.code
       ? { ...tabSummary(code), scannedAt: store.code.scannedAt, scope: store.code.scope, filesScanned: store.code.filesScanned, truncated: store.code.truncated, findings: slim(code) }

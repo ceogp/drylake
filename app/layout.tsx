@@ -37,8 +37,8 @@ const monoFont = JetBrains_Mono({
 const iconVersion = "20260601";
 
 const SITE_DESCRIPTION =
-  "DryLake by Xupra: an agentic firewall for Claude Code and Codex that blocks dangerous commands, secret leaks and prompt-injection hijacks before your AI agent runs them, plus a Security Vibe Check for AI-built apps (Supabase RLS, exposed keys, Firebase rules). Free in VS Code and Cursor.";
-const SITE_TITLE = "DryLake: Agentic Firewall & Security Vibe Check for Claude Code and Codex";
+  "DryLake by Xupra: a quantum-safe crypto scanner that finds every RSA, elliptic-curve and Diffie-Hellman use in your code, plus crypto that is broken already (short RSA keys, DES, RC4, AES-ECB, MD5, SHA-1, old TLS). Also code review, secret scanning and MCP security. Free in VS Code and Cursor.";
+const SITE_TITLE = "DryLake: Quantum-Safe Crypto Scanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_ORIGIN),
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: "DryLake",
-  keywords: ["agentic firewall", "AI agent firewall", "Claude Code security", "Codex security", "vibe check", "vibe coding security", "Supabase RLS", "AI security", "MCP security", "MCP server", "AI agent security", "secret scanner", "SAST", "code review", "prompt injection", "tool poisoning", "Claude Code", "Cursor", "Copilot", "VS Code extension", "Hermes", "Ollama"],
+  keywords: ["post-quantum cryptography", "quantum-safe", "PQC", "quantum readiness", "RSA", "elliptic curve", "ECDSA", "ECDH", "ML-KEM", "ML-DSA", "harvest now decrypt later", "crypto scanner", "weak crypto", "MCP security", "MCP server", "AI agent security", "secret scanner", "SAST", "code review", "prompt injection", "tool poisoning", "Claude Code", "Cursor", "Copilot", "VS Code extension", "Hermes", "Ollama"],
   authors: [{ name: "Xupra", url: MARKETING_ORIGIN }],
   creator: "Xupra",
   publisher: "Xupra",

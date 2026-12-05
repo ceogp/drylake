@@ -20,6 +20,7 @@ const ACTIONS = [
   "firewall.blocked",
   "firewall.hijack_detected",
   "vibe.checked",
+  "quantum.checked",
 ] as const;
 
 const metaValue = z.union([z.string().max(500), z.number(), z.boolean(), z.null()]);

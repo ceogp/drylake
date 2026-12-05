@@ -3,10 +3,15 @@
 import { useState } from "react";
 
 type Finding = { severity: "critical" | "high" | "medium" | "low" | "info"; title: string; rule: string; cwe?: string; line?: number; message: string; fix?: string; evidence?: string };
-type Result = { filename: string; score: number; counts: Record<string, number>; findings: Finding[]; decision?: "allow" | "ask" | "deny"; verdict?: string };
-type Mode = "config" | "command" | "vibe" | "code";
+type Inventory = { algorithm: string; family: "quantum" | "weak" | "pq"; uses: number; files: number };
+type Result = { filename: string; score: number; counts: Record<string, number>; findings: Finding[]; decision?: "allow" | "ask" | "deny"; verdict?: string; inventory?: Inventory[] };
+export type Mode = "quantum" | "config" | "command" | "vibe" | "code";
 
 const MODES: Array<{ id: Mode; label: string; filename: string; placeholder: string; hint: string }> = [
+  {
+    id: "quantum", label: "Quantum-safe crypto", filename: "crypto.ts", placeholder: "Paste code that encrypts, signs, or sets up TLS",
+    hint: "Paste code or a config in JavaScript, TypeScript, Python, Java, Kotlin, Go, C#, Rust, C/C++, Ruby, PHP, Swift or Dart, or an nginx/TLS config. DryLake finds RSA, elliptic-curve and Diffie-Hellman use a quantum computer breaks, plus crypto that is broken already. The file name picks the language.",
+  },
   {
     id: "config", label: "MCP / agent config", filename: "mcp.json", placeholder: '{ "mcpServers": { ... } }',
     hint: "Paste an MCP config (mcp.json, claude_desktop_config.json, Codex config.toml), Claude Code settings.json, or an instruction file (CLAUDE.md, AGENTS.md, .cursor/rules, SKILL.md).",
@@ -16,7 +21,7 @@ const MODES: Array<{ id: Mode; label: string; filename: string; placeholder: str
     hint: "Paste a command your AI agent wants to run. DryLake's Agentic Firewall decides what Claude Code or Codex would be allowed to do: allow, ask you first, or block.",
   },
   {
-    id: "vibe", label: "Vibe check", filename: "supabase/migrations/001_init.sql", placeholder: "create table public.profiles ( ... );",
+    id: "vibe", label: "App security", filename: "supabase/migrations/001_init.sql", placeholder: "create table public.profiles ( ... );",
     hint: "Built your app with AI? Paste a Supabase migration (.sql), .env file, firestore.rules, a Stripe webhook or an API route. The file name matters, so set it to match.",
   },
   {
@@ -27,6 +32,25 @@ const MODES: Array<{ id: Mode; label: string; filename: string; placeholder: str
 
 // Demo values are split so this file never contains a real-looking key; they are joined when loaded.
 const SAMPLES: Record<Mode, { filename: string; content: string }> = {
+  quantum: {
+    filename: "src/crypto.ts",
+    content: `import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
+
+// Encrypt partner payloads with RSA
+const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 1024 });
+export const seal = (data: Buffer) => crypto.publicEncrypt(publicKey, data);
+
+// Session keys via elliptic-curve Diffie-Hellman
+const ecdh = crypto.createECDH("prime256v1");
+export const sessionKey = (peer: Buffer) => ecdh.computeSecret(peer);
+
+// Login tokens
+export const issue = (sub: string) => jwt.sign({ sub }, privateKey, { algorithm: "RS256" });
+
+// Legacy export
+export const legacy = (key: Buffer, iv: Buffer) => crypto.createCipheriv("des-ede3-cbc", key, iv);`,
+  },
   code: {
     filename: "server.js",
     content: `const express = require("express");
@@ -110,7 +134,7 @@ function track(name: string, params: Record<string, unknown>) {
 
 type Props = { installUrl: string; pricingUrl: string; initialMode?: Mode; signedIn: boolean; signUpUrl: string; signInUrl: string };
 
-export function Scanner({ installUrl, pricingUrl, initialMode = "config", signedIn, signUpUrl, signInUrl }: Props) {
+export function Scanner({ installUrl, pricingUrl, initialMode = "quantum", signedIn, signUpUrl, signInUrl }: Props) {
   const [gate, setGate] = useState(false);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [filename, setFilename] = useState(MODES.find((m) => m.id === initialMode)!.filename);
@@ -187,7 +211,7 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config", signed
               aria-label="File name"
               className="ml-auto w-full rounded-md border border-zinc-700 bg-black px-3 py-2 font-mono text-sm text-zinc-200 sm:w-72"
               onChange={(e) => setFilename(e.target.value)}
-              placeholder={mode === "config" ? "mcp.json, settings.json, CLAUDE.md" : mode === "vibe" ? ".env.local, firestore.rules, route.ts" : "app.py, server.ts, Dockerfile"}
+              placeholder={mode === "config" ? "mcp.json, settings.json, CLAUDE.md" : mode === "vibe" ? ".env.local, firestore.rules, route.ts" : mode === "quantum" ? "crypto.ts, Keys.java, tls.go, nginx.conf" : "app.py, server.ts, Dockerfile"}
               value={filename}
             />
           ) : null}
@@ -229,7 +253,7 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config", signed
             onClick={() => void scan()}
             type="button"
           >
-            {busy ? "Checking…" : !signedIn ? "Sign up free to check" : isCommand ? "Check command" : mode === "vibe" ? "Run vibe check" : "Scan"}
+            {busy ? "Checking…" : !signedIn ? "Sign up free to check" : isCommand ? "Check command" : mode === "quantum" ? "Check my crypto" : mode === "vibe" ? "Check my app" : "Scan"}
           </button>
           <button className="text-sm font-semibold text-emerald-700 underline underline-offset-4" onClick={loadSample} type="button">
             Load an example
@@ -243,8 +267,7 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config", signed
         <div className="rounded-xl border-2 border-emerald-400 bg-emerald-50 p-6 text-zinc-900">
           <p className="text-2xl font-bold">Create your free DryLake account to see the results</p>
           <p className="mt-2 text-sm leading-6 text-zinc-700">
-            It takes a minute. The same account works in the VS Code and Cursor extension, the Agentic Firewall for Claude Code and Codex, and the
-            MCP server. No card needed.
+            It takes a minute. The same account works in the VS Code and Cursor extension and the DryLake MCP server. No card needed.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <a className="rounded-md bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400" href={signUpUrl} onClick={() => track("scan_signup_click", { mode })}>
@@ -284,6 +307,18 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config", signed
                 {result.verdict ? `${result.verdict} · ` : ""}
                 {total === 0 ? "No issues found in this file." : `${total} issue${total === 1 ? "" : "s"} found in ${result.filename}`}
               </p>
+              {result.inventory?.length ? (
+                <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                  {result.inventory.map((i) => (
+                    <span
+                      key={i.algorithm}
+                      className={`rounded border px-2 py-1 font-mono ${i.family === "pq" ? "border-emerald-500 text-emerald-300" : i.family === "weak" ? "border-rose-400 text-rose-300" : "border-orange-400 text-orange-300"}`}
+                    >
+                      {i.algorithm} · {i.uses}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
                 {(["critical", "high", "medium", "low"] as const).map((s) => (
                   <span key={s} className={`rounded-full border px-3 py-1 ${SEV[s]}`}>{result.counts[s] ?? 0} {s}</span>
@@ -295,7 +330,7 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config", signed
               href={installUrl}
               onClick={() => track("scan_install_click", { from: "summary" })}
             >
-              {mode === "vibe" ? "Vibe check your whole app free" : "Scan your whole project free"}
+              {mode === "quantum" ? "Check your whole codebase free" : mode === "vibe" ? "Check your whole app free" : "Scan your whole project free"}
             </a>
           </div>
 
@@ -325,8 +360,8 @@ export function Scanner({ installUrl, pricingUrl, initialMode = "config", signed
               <div>
                 <p className="text-lg font-semibold text-zinc-50">Fix these in one click, right in your editor.</p>
                 <p className="mt-1 text-sm leading-6 text-zinc-400">
-                  The free DryLake extension for VS Code and Cursor runs the Vibe Check on your whole app, puts an Agentic Firewall in front of
-                  Claude Code and Codex, and hands fixes to your own AI. DryLake AI writes the patch for you on Pro (7-day free trial).
+                  The free DryLake extension for VS Code and Cursor checks your whole codebase for quantum-vulnerable and broken crypto, reviews
+                  your code as you save, and hands fixes to your own AI. DryLake AI writes the patch for you on Pro (7-day free trial).
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">

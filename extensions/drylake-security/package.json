@@ -1,8 +1,8 @@
 {
   "name": "drylake",
-  "displayName": "DryLake: Agentic Firewall and Security Vibe Check for Codex and Claude",
-  "description": "Agentic firewall for Claude Code and Codex: blocks dangerous commands, secret leaks and prompt-injection hijacks before your AI agent runs them. Security Vibe Check for AI-built apps (Supabase RLS, exposed keys, Firebase rules, Stripe webhooks). Plus code review and MCP security.",
-  "version": "1.2.1",
+  "displayName": "DryLake: Quantum-Safe Crypto Scanner - Find RSA and ECC Before Quantum Does",
+  "description": "Find quantum-vulnerable cryptography in your code: RSA, elliptic curves (ECDSA, ECDH, Ed25519, X25519), Diffie-Hellman, DSA and RSA/ECDSA JWTs, plus encryption that is broken today (short RSA keys, DES, 3DES, RC4, AES-ECB, MD5, SHA-1, SSL 3.0, TLS 1.0/1.1, private keys in the repo). A crypto inventory and post-quantum readiness verdict for JavaScript, TypeScript, Python, Java, Go, C#, Rust, C/C++ (OpenSSL), Ruby and PHP. Plus code review, secret scanning and MCP security.",
+  "version": "1.3.1",
   "pricing": "Free",
   "publisher": "xupracorp",
   "license": "SEE LICENSE IN LICENSE.txt",
@@ -24,42 +24,41 @@
   },
   "categories": [
     "Linters",
-    "Machine Learning",
-    "AI",
     "Testing",
-    "Programming Languages"
+    "Programming Languages",
+    "Other"
   ],
   "keywords": [
-    "claude code",
-    "codex",
-    "agentic firewall",
-    "ai firewall",
-    "vibe check",
-    "vibe coding",
-    "agent security",
-    "ai agent",
-    "agentic",
-    "prompt injection",
-    "guardrails",
-    "hooks",
-    "claude",
-    "anthropic",
-    "openai",
-    "cursor",
-    "copilot",
-    "cline",
-    "supabase",
-    "firebase",
-    "lovable",
-    "bolt",
-    "mcp",
-    "mcp security",
-    "security",
-    "secrets",
-    "secret scanner",
-    "vulnerability scanner",
-    "sast",
-    "devsecops"
+    "post-quantum",
+    "post quantum cryptography",
+    "quantum",
+    "quantum safe",
+    "quantum resistant",
+    "pqc",
+    "ml-kem",
+    "ml-dsa",
+    "kyber",
+    "cryptography",
+    "crypto scanner",
+    "crypto inventory",
+    "crypto agility",
+    "weak crypto",
+    "encryption",
+    "encrypt",
+    "rsa",
+    "ecc",
+    "elliptic curve",
+    "ecdsa",
+    "ed25519",
+    "x25519",
+    "diffie-hellman",
+    "tls",
+    "ssl",
+    "openssl",
+    "jwt",
+    "nist",
+    "security scanner",
+    "sast"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -85,6 +84,12 @@
       ]
     },
     "commands": [
+      {
+        "command": "drylake.quantumCheck",
+        "title": "Quantum-Safe Crypto Check (find RSA, ECC and broken crypto)",
+        "category": "DryLake",
+        "icon": "$(pulse)"
+      },
       {
         "command": "drylake.firewall.enable",
         "title": "Agentic Firewall: Protect Claude Code & Codex",
@@ -113,13 +118,13 @@
       },
       {
         "command": "drylake.vibeCheck",
-        "title": "Security Vibe Check (is my app safe to ship?)",
+        "title": "App Security Check (is my app safe to ship?)",
         "category": "DryLake",
         "icon": "$(pulse)"
       },
       {
         "command": "drylake.vibeBadge",
-        "title": "Copy Vibe Check README Badge",
+        "title": "Copy App Security README Badge",
         "category": "DryLake"
       },
       {
@@ -389,7 +394,8 @@
     "test:node": "node --test --experimental-strip-types src/scan/*.test.ts",
     "make-images": "node scripts/make-images.mjs",
     "vscode:prepublish": "npm run build",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package --no-dependencies",
+    "test:pq": "node scripts/test-pq.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

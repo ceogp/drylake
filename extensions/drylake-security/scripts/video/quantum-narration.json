@@ -1,0 +1,7 @@
+[
+  { "id": "hook", "text": "A large quantum computer will break RSA and elliptic-curve cryptography. That is the math behind most of today's HTTPS, logins, tokens, and signatures." },
+  { "id": "hndl", "text": "And the risk starts now. Attackers can record encrypted traffic today, and decrypt it later. NIST plans to retire these algorithms in 2030, and disallow them in 2035." },
+  { "id": "scan", "text": "DryLake's Quantum-Safe Check finds every place your code uses them, in one click. RSA, elliptic curves, Diffie-Hellman, and crypto that is already broken, like short RSA keys and old TLS." },
+  { "id": "real", "text": "We ran it on real open-source projects. It mapped their cryptography in under a second each, and it even spotted where Mastodon and paramiko have started moving to post-quantum algorithms." },
+  { "id": "outro", "text": "DryLake. The quantum-safe crypto scanner. Free with your account, in VS Code and Cursor." }
+]

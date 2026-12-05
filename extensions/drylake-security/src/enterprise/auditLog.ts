@@ -16,7 +16,8 @@ export type AuditAction =
   | "firewall.enabled"
   | "firewall.blocked"
   | "firewall.hijack_detected"
-  | "vibe.checked";
+  | "vibe.checked"
+  | "quantum.checked";
 
 type Event = { action: AuditAction; entityId: string; occurredAt: string; metadata: Record<string, string | number | boolean | null> };
 

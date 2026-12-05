@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: canonical("/pricing") },
   title: "Pricing",
   description:
-    "DryLake is free with an account: code review, MCP and agent security scans, and fixes through your own AI. Pro is $10/month for DryLake AI fixes. Enterprise is $40/month for the audit log and Agent ID.",
+    "DryLake is free with an account: the Quantum-Safe Crypto Check, code review, MCP and agent security scans, and fixes through your own AI. Pro is $10/month for DryLake AI fixes. Enterprise is $40/month for the audit log and Agent ID.",
 };
 
 type Plan = {
@@ -32,6 +32,7 @@ const plans: Plan[] = [
     cta: "Create free account",
     accent: "border-zinc-700",
     items: [
+      "Quantum-Safe Crypto Check: every RSA, ECC and Diffie-Hellman use, plus broken crypto, with an algorithm inventory",
       "Code review: 60+ security rules (injection, secrets, crypto, XSS, SSRF, CI, IaC)",
       "MCP security: every server in VS Code, Cursor, Claude Code, Claude Desktop, Windsurf, Codex, Gemini CLI",
       "Live MCP tool inspection with tool pinning and rug-pull detection",
@@ -51,7 +52,7 @@ const plans: Plan[] = [
     items: [
       "7-day free trial, cancel anytime",
       "Everything in Free",
-      "Fix with DryLake AI for code, MCP configs, and agent settings",
+      "Fix with DryLake AI for crypto, code, MCP configs, and agent settings",
       "Diff preview, nothing changes until you click Apply",
       "Only a redacted code window leaves your machine",
       "Remediation plans from redacted scan reports",
@@ -67,7 +68,7 @@ const plans: Plan[] = [
     accent: "border-fuchsia-400",
     items: [
       "Everything in Pro",
-      "Organization audit log: scans, fixes, ignores, MCP approvals, sealed secrets",
+      "Organization audit log: crypto checks, scans, fixes, ignores, MCP approvals, sealed secrets",
       "CSV and JSON export for your SIEM or compliance review",
       "Agent ID: a named owner and approval record for every MCP server",
       "Alerts in the log when an approved MCP tool changes",
@@ -77,6 +78,7 @@ const plans: Plan[] = [
 ];
 
 const matrix: Array<[string, boolean | string, boolean | string, boolean | string]> = [
+  ["Quantum-Safe Crypto Check + algorithm inventory", true, true, true],
   ["Code review (workspace, changed files, on save)", true, true, true],
   ["MCP server inventory and risk checks", true, true, true],
   ["Live tool inspection + rug-pull pinning", true, true, true],

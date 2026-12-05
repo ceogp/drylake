@@ -13,18 +13,27 @@ import {
 
 const pillars = [
   {
+    eyebrow: "Quantum-Safe Crypto Check",
+    title: "Find every RSA and elliptic-curve call before quantum does",
+    body: "A large quantum computer breaks RSA, ECDSA, ECDH, Ed25519 and Diffie-Hellman, and data encrypted with them today can be recorded now and decrypted later. One click lists every place your code uses them, across JavaScript, TypeScript, Python, Java, Kotlin, Go, C#, Rust, C/C++, Ruby, PHP, Swift and Dart, plus TLS configs and key files. It also flags crypto that is broken already: RSA keys under 2048 bits, private keys in the repo, DES, RC4, AES-ECB, MD5, SHA-1 and TLS 1.0/1.1. Post-quantum algorithms you already use (ML-KEM, ML-DSA, SLH-DSA) are recognized too.",
+    image: "/drylake/screens/quantum-card.png",
+    height: 764,
+    width: 1272,
+    tone: "border-violet-200 bg-violet-50 text-violet-800",
+  },
+  {
     eyebrow: "Agentic Firewall",
-    title: "Your agent asks DryLake before it acts",
-    body: "One click installs DryLake as a hook in Claude Code and Codex. Every command, file edit and web fetch is checked first, in about 50 ms on your machine. rm -rf ~, sending your SSH or cloud keys anywhere, reverse shells and agents switching off their own permissions are blocked. Force-pushes, publishing, terraform destroy and DROP TABLE wait for your OK. Prompt injection hidden in web pages, files and MCP results is flagged, and the agent is told not to follow it.",
+    title: "Checks your AI agent before it acts",
+    body: "If you code with an AI agent, one click installs DryLake as a hook that checks every command, file edit and web fetch first, in about 50 ms on your machine. Wiping your home folder, sending your SSH or cloud keys anywhere and reverse shells are blocked. Force-pushes, publishing and DROP TABLE wait for your OK. Prompt injection hidden in web pages and files is flagged.",
     image: "/drylake/screens/firewall-card.png",
     height: 525,
     width: 645,
     tone: "border-rose-200 bg-rose-50 text-rose-800",
   },
   {
-    eyebrow: "Security Vibe Check",
-    title: "Is your AI-built app safe to ship?",
-    body: "Built it with Claude, Codex, Cursor, Lovable or Bolt? The Vibe Check finds the mistakes behind most breaches of AI-built apps: Supabase tables without Row Level Security, the service-role key in frontend code, secrets in NEXT_PUBLIC_ and VITE_ variables, .env files headed for GitHub, open Firebase rules, Stripe webhooks anyone can fake, and API routes with no login check. You get a score, a verdict and a fix for each one.",
+    eyebrow: "App Security Check",
+    title: "Is your app safe to ship?",
+    body: "Finds the mistakes behind most breaches of AI-built apps: Supabase tables without Row Level Security, the service-role key in frontend code, secrets in NEXT_PUBLIC_ and VITE_ variables, .env files headed for GitHub, open Firebase rules, Stripe webhooks anyone can fake, and API routes with no login check. You get a score, a verdict and a fix for each one.",
     image: "/drylake/screens/vibe-card.png",
     height: 525,
     width: 645,
@@ -33,7 +42,7 @@ const pillars = [
   {
     eyebrow: "Code Review",
     title: "Security bugs, found as you save",
-    body: "60+ rules for injection, hardcoded keys, weak crypto, XSS, SSRF, path traversal, unsafe deserialization, GitHub Actions and IaC. Review the workspace, just your changes, or the current file.",
+    body: "Beyond crypto: 60+ rules for injection, hardcoded keys, XSS, SSRF, path traversal, unsafe deserialization, GitHub Actions and IaC. Review the workspace, just your changes, or the current file, with findings updated every time you save.",
     image: "/drylake/screens/code-review-card.png",
     height: 820,
     width: 1400,
@@ -68,6 +77,21 @@ const pillars = [
   },
 ] as const;
 
+const quantumSafe = [
+  {
+    title: "Post-quantum connections",
+    body: "Modern browsers and the DryLake extension connect to DryLake with hybrid ML-KEM-768 + X25519 key exchange (NIST FIPS 203). It stays secure even if elliptic curves are broken, because an attacker would have to break both.",
+  },
+  {
+    title: "Quantum-resistant vault",
+    body: "Secrets you seal in the extension are encrypted with AES-256-GCM, which NIST considers safe against quantum computers.",
+  },
+  {
+    title: "Nothing to harvest",
+    body: "Extension scans run on your machine, so your code isn't uploaded. Pro AI fixes send only a small redacted snippet, over the same post-quantum connection.",
+  },
+] as const;
+
 const fixModes = [
   {
     title: "Fix with my AI",
@@ -84,7 +108,7 @@ const fixModes = [
   {
     title: "Prove it to your team",
     price: "Enterprise · $40/mo",
-    body: "An organization audit log of every firewall block, hijack attempt, scan, fix, MCP approval and sealed secret, with CSV/JSON export and Agent ID owners for every MCP server.",
+    body: "An organization audit log of every crypto check, scan, fix, firewall block, MCP approval and sealed secret, with CSV/JSON export, so you can show your quantum-readiness work to auditors and customers.",
     accent: "from-violet-500/25 to-violet-500/5 border-violet-400/30",
   },
 ] as const;
@@ -124,21 +148,21 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
           <section className="max-w-3xl">
             <DryLakeLogo className="mb-8 h-20 w-auto sm:h-24" priority tone="dark" />
             <div className="mb-6 flex flex-wrap gap-2">
-              <HeroChip>Agentic firewall</HeroChip>
-              <HeroChip>Security vibe check</HeroChip>
-              <HeroChip>Claude Code · Codex</HeroChip>
+              <HeroChip>Quantum-safe crypto</HeroChip>
+              <HeroChip>RSA · ECC · TLS</HeroChip>
+              <HeroChip>14 languages</HeroChip>
             </div>
             <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] text-zinc-950 sm:text-6xl">
-              A firewall for your AI coding agent.
+              Is your code ready for quantum computers?
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-zinc-700 sm:text-lg">
-              Claude Code and Codex can run any command, read your keys and follow instructions hidden in a web page. DryLake
-              checks every action before it runs, and vibe checks the app your agent built before you ship it. Free in VS Code
-              and Cursor. Pro lets DryLake AI write the fixes for $10 a month.
+              A large quantum computer will break RSA and elliptic-curve cryptography, and anything encrypted with them today
+              can be recorded now and decrypted later. NIST plans to deprecate them in 2030. DryLake finds every place your
+              code uses them, plus crypto that is broken already, in one click. Free in VS Code and Cursor.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href={installHref}>Install free</ActionLink>
-              <ActionLink href={appHref("/scan", "mode=command")} variant="secondary">Try it in your browser</ActionLink>
+              <ActionLink href={appHref("/scan")} variant="secondary">Try it in your browser</ActionLink>
               <ActionLink href={signUpHref} variant="secondary">Create account</ActionLink>
               <ActionLink href={pricingHref} variant="secondary">Pricing</ActionLink>
             </div>
@@ -146,19 +170,36 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
 
           <div className="overflow-hidden rounded-2xl border border-zinc-300 bg-[#0b1012] shadow-[0_30px_80px_rgba(15,23,42,0.25)]">
             <video
-              aria-label="DryLake product demo: the Agentic Firewall stops a prompt-injection attack, then a full walkthrough in VS Code"
+              aria-label="DryLake Quantum-Safe Crypto Check: why RSA and elliptic curves are at risk, the scan in VS Code, and results on real open-source projects"
               className="h-auto w-full"
               controls
               playsInline
-              poster="/drylake/drylake-firewall-poster.jpg"
+              poster="/drylake/drylake-quantum-poster.jpg"
               preload="metadata"
             >
-              <source src="/drylake/drylake-product-demo.mp4" type="video/mp4" />
+              <source src="/drylake/drylake-quantum.mp4" type="video/mp4" />
             </video>
             <p className="border-t border-zinc-800 px-4 py-3 text-xs text-zinc-400">
-              Product demo with narration (3:51): the Agentic Firewall and Vibe Check, then a live walkthrough in VS Code.{" "}
-              <a className="text-emerald-300 underline" href="/drylake/drylake-firewall.mp4">1-minute version</a>
+              The Quantum-Safe Crypto Check in 1 minute, tested on Mastodon, Supabase Auth, paramiko and node-jsonwebtoken.{" "}
+              <a className="text-emerald-300 underline" href="/drylake/drylake-firewall.mp4">Agentic Firewall video</a>
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-zinc-300 bg-[#0b1012] px-5 py-14 text-zinc-100 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-7xl">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">Built quantum-safe</p>
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            DryLake already runs on the post-quantum crypto it recommends.
+          </h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {quantumSafe.map((q) => (
+              <article key={q.title} className="rounded-2xl border border-violet-400/30 bg-violet-500/5 p-6">
+                <h3 className="text-lg font-semibold text-zinc-50">{q.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-zinc-400">{q.body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -207,10 +248,10 @@ function HomeExperience({ marketing }: { marketing: boolean }) {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: { absolute: "DryLake: Agentic Firewall & Security Vibe Check for Claude Code and Codex | Xupra" },
+    title: { absolute: "DryLake: Quantum-Safe Crypto Scanner - Find RSA and ECC Before Quantum Does | Xupra" },
     alternates: { canonical: "https://xupracorp.com/" },
     description:
-      "An agentic firewall for Claude Code and Codex: blocks dangerous commands, secret leaks and prompt-injection hijacks before your AI agent runs them. Plus a Security Vibe Check for AI-built apps (Supabase RLS, exposed keys, Firebase rules). Free in VS Code and Cursor.",
+      "Find quantum-vulnerable cryptography in your code: RSA, ECDSA, ECDH, Ed25519 and Diffie-Hellman, plus crypto broken today (short RSA keys, DES, RC4, AES-ECB, MD5, SHA-1, TLS 1.0/1.1). An algorithm inventory across 14 languages. Free in VS Code and Cursor.",
   };
 }
 

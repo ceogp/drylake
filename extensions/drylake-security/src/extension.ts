@@ -27,6 +27,7 @@ import { buildViewModel } from "./ui/viewModel";
 import { FirewallService } from "./firewall/host";
 import { type VibeRun, runVibeCheck } from "./vibe/host";
 import { badgeMarkdown } from "./vibe/check";
+import { type QuantumRun, runQuantumCheck } from "./quantum/host";
 import { DashboardPanel, SidebarProvider, type WebviewMessage } from "./ui/webviews";
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -43,6 +44,8 @@ export async function activate(context: vscode.ExtensionContext) {
   const firewall = new FirewallService(context);
   let vibe: VibeRun | undefined;
   let vibeBusy = false;
+  let quantum: QuantumRun | undefined;
+  let quantumBusy = false;
   context.subscriptions.push(account, store, audit, bridge, output, status, learning, firewall);
 
   // The MCP server lives at a stable path so Hermes / Claude Code / Cursor configs survive extension updates.
@@ -60,6 +63,9 @@ export async function activate(context: vscode.ExtensionContext) {
     firewall: firewall.snapshot(),
     vibe,
     vibeBusy,
+    quantum,
+    quantumBusy,
+    keyExchange: api.keyExchange,
     agent: autopilot
       ? { enabled: autopilot.enabled, active: autopilot.active, running: autopilot.running, lastRun: autopilot.lastRun, lastError: autopilot.lastError, model: autopilot.llm.model, endpoint: autopilot.llm.baseUrl, local: isLocalEndpoint(autopilot.llm.baseUrl), reachable: autopilot.modelReachable, inbox: autopilot.inbox }
       : undefined,
@@ -263,7 +269,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // ── fixes ──────────────────────────────────────────
   function findingFrom(arg: unknown): Finding | undefined {
-    if (typeof arg === "string") return store.findById(arg) ?? vibe?.findings.find((f) => f.id === arg);
+    if (typeof arg === "string") return store.findById(arg) ?? vibe?.findings.find((f) => f.id === arg) ?? quantum?.findings.find((f) => f.id === arg);
     return undefined;
   }
 
@@ -387,14 +393,14 @@ export async function activate(context: vscode.ExtensionContext) {
   async function doVibeCheck() {
     if (!(await requireAccount())) return;
     if (!vscode.workspace.workspaceFolders?.length) {
-      void vscode.window.showInformationMessage("Open your app's folder to run a Security Vibe Check.");
+      void vscode.window.showInformationMessage("Open your app's folder to run a App Security Check.");
       return;
     }
     vibeBusy = true;
     dashboard.show(dashboard.activeTab);
     refreshAll();
     try {
-      vibe = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "DryLake Security Vibe Check" }, () => runVibeCheck());
+      vibe = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "DryLake App Security Check" }, () => runVibeCheck());
     } finally {
       vibeBusy = false;
       refreshAll();
@@ -403,9 +409,34 @@ export async function activate(context: vscode.ExtensionContext) {
     const c = countBySeverity(vibe.findings);
     audit.record("vibe.checked", vibe.folder, { score: vibe.score, critical: c.critical, high: c.high, files: vibe.files });
     void vscode.window.showInformationMessage(
-      `Vibe Check: ${vibe.score}/100 · ${vibe.verdict}${vibe.findings.length ? ` · ${c.critical} critical, ${c.high} high` : ""}`,
+      `App Security Check: ${vibe.score}/100 · ${vibe.verdict}${vibe.findings.length ? ` · ${c.critical} critical, ${c.high} high` : ""}`,
       "Copy README badge",
     ).then((pick) => pick && copyBadge());
+  }
+
+  async function doQuantumCheck() {
+    if (!(await requireAccount())) return;
+    if (!vscode.workspace.workspaceFolders?.length) {
+      void vscode.window.showInformationMessage("Open a project folder to run the Quantum-Safe Crypto Check.");
+      return;
+    }
+    quantumBusy = true;
+    dashboard.show(dashboard.activeTab);
+    refreshAll();
+    try {
+      quantum = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "DryLake Quantum-Safe Crypto Check" }, () => runQuantumCheck());
+    } finally {
+      quantumBusy = false;
+      refreshAll();
+    }
+    if (!quantum) return;
+    const c = countBySeverity(quantum.findings);
+    const vulnerable = quantum.inventory.filter((i) => i.family === "quantum").reduce((n, i) => n + i.uses, 0);
+    audit.record("quantum.checked", quantum.folder, { score: quantum.score, critical: c.critical, high: c.high, vulnerable, files: quantum.files });
+    void vscode.window.showInformationMessage(
+      `Quantum-Safe Check: ${quantum.verdict} · ${vulnerable} quantum-vulnerable use${vulnerable === 1 ? "" : "s"}${c.critical ? ` · ${c.critical} broken today` : ""}`,
+      "Show results",
+    ).then((pick) => pick && dashboard.show(dashboard.activeTab));
   }
 
   async function copyBadge() {
@@ -508,6 +539,7 @@ export async function activate(context: vscode.ExtensionContext) {
       case "firewallUnallow": firewall.removeAllowRule(msg.id); break;
       case "vibeCheck": await doVibeCheck(); break;
       case "vibeBadge": await copyBadge(); break;
+      case "quantumCheck": await doQuantumCheck(); break;
       default: break;
     }
   }
@@ -586,6 +618,7 @@ export async function activate(context: vscode.ExtensionContext) {
   });
   reg("drylake.vibeCheck", doVibeCheck);
   reg("drylake.vibeBadge", copyBadge);
+  reg("drylake.quantumCheck", doQuantumCheck);
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider("drylake.sidebar", sidebar, { webviewOptions: { retainContextWhenHidden: true } }),
@@ -642,6 +675,8 @@ export async function activate(context: vscode.ExtensionContext) {
       firewall,
       doVibeCheck,
       getVibe: () => vibe,
+      doQuantumCheck,
+      getQuantum: () => quantum,
     };
   }
   return undefined;

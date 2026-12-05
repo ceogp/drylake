@@ -12,6 +12,7 @@ import { fingerprintTool, type LiveInspection } from "../../src/mcp/live";
 import { liveToolFindings, pinFromInspection } from "../../src/mcp/pins";
 import { claudeSettingsFindings, codexConfigFindings, instructionFileFindings } from "../../src/agent/checks";
 import { vibeCheck } from "../../src/vibe/check";
+import { QUANTUM_DEADLINE, quantumCheck } from "../../src/quantum/check";
 
 // Demo-only fake keys, assembled at runtime so no key-shaped literal is committed.
 const FAKE_STRIPE = ["sk", "live", "51Hx9QpLmN0vZ8rT4yWbK2sD7fG3hJ"].join("_");
@@ -245,5 +246,21 @@ const vibeState = { busy: false, score: vibe.score, grade: vibe.grade, verdict: 
 const guard = { ...states.code, firewall, vibe: vibeState, overall: { ...states.code.overall } };
 const guardSidebar = { ...states.sidebar, firewall, vibe: vibeState };
 Object.assign(states.sidebar, { firewall, vibe: vibeState });
-writeFileSync(path.join(out, "states.js"), `window.DRYLAKE_STATES = ${JSON.stringify({ ...states, scanning: extras.scanning, agentpanel, guard, guardSidebar, firewallOff: { ...guard, firewall: { ...firewall, installed: { claude: false, codex: false }, recent: [], today: { blocked: 0, asked: 0, warned: 0 } }, vibe: { busy: false, score: null, findings: [] } } })};\nwindow.DRYLAKE_EXTRAS = ${JSON.stringify(extras)};`);
+// Quantum-Safe Crypto Check (1.3.0): a typical payments API, scanned with the real checker.
+const quantumFiles = [
+  { path: "src/crypto/keys.ts", text: 'import crypto from "node:crypto";\nexport const signing = crypto.generateKeyPairSync("rsa", { modulusLength: 4096 });\nexport function sealForPartner(pub: crypto.KeyObject, data: Buffer) {\n  return crypto.publicEncrypt(pub, data);\n}\n' },
+  { path: "src/auth/tokens.ts", text: 'import jwt from "jsonwebtoken";\nexport const issue = (sub: string, key: string) => jwt.sign({ sub }, key, { algorithm: "RS256", expiresIn: "30d" });\n' },
+  { path: "src/server/tls.ts", text: 'import https from "node:https";\nexport const server = https.createServer({ key, cert, ecdhCurve: "X25519:P-256", minVersion: "TLSv1.2" }, app);\n' },
+  { path: "src/payments/session.ts", text: 'import crypto from "node:crypto";\nconst ecdh = crypto.createECDH("prime256v1");\nexport const sessionKey = (peer: Buffer) => ecdh.computeSecret(peer);\n' },
+  { path: "services/sso/saml.go", text: 'package sso\n\nimport (\n\t"crypto/rsa"\n\t"crypto/x509"\n)\n\nfunc Parse(b []byte) (*rsa.PrivateKey, error) { return x509.ParsePKCS1PrivateKey(b) }\n' },
+  { path: "services/ledger/sign.py", text: "from cryptography.hazmat.primitives.asymmetric import ec\n\nkey = ec.generate_private_key(ec.SECP256R1())\n" },
+  { path: "legacy/export/Encryptor.java", text: 'import javax.crypto.Cipher;\nimport java.security.KeyPairGenerator;\n\nclass Encryptor {\n  void init() throws Exception {\n    KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");\n    g.initialize(1024);\n    Cipher c = Cipher.getInstance("DESede/CBC/PKCS5Padding");\n  }\n}\n' },
+  { path: "deploy/nginx.conf", text: "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1 TLSv1.1 TLSv1.2;\n}\n" },
+  { path: "src/cache.ts", text: 'import crypto from "node:crypto";\nexport const cacheKey = (s: string) => crypto.createHash("md5").update(s).digest("hex");\n' },
+];
+const quantum = quantumCheck(quantumFiles);
+const quantumState = { busy: false, score: quantum.score, grade: quantum.grade, verdict: quantum.verdict, scannedAt: ago(1), files: 318, inventory: quantum.inventory, checked: quantum.checked, deadline: QUANTUM_DEADLINE, counts: countBySeverity(quantum.findings), findings: slimF(quantum.findings) };
+const quantumView = { ...states.code, quantum: quantumState };
+Object.assign(states.sidebar, { quantum: quantumState });
+writeFileSync(path.join(out, "states.js"), `window.DRYLAKE_STATES = ${JSON.stringify({ ...states, scanning: extras.scanning, agentpanel, guard, guardSidebar, quantum: quantumView, quantumIdle: { ...states.code, quantum: { busy: false, score: null, deadline: QUANTUM_DEADLINE, findings: [] } }, firewallOff: { ...guard, firewall: { ...firewall, installed: { claude: false, codex: false }, recent: [], today: { blocked: 0, asked: 0, warned: 0 } }, vibe: { busy: false, score: null, findings: [] } } })};\nwindow.DRYLAKE_EXTRAS = ${JSON.stringify(extras)};`);
 console.log(`code ${codeFindings.length} · mcp ${mcpFindings.length} · agent ${agentFindings.length}`);

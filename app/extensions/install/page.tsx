@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: canonical("/extensions/install") },
   title: "Install DryLake",
   description:
-    "Install DryLake for VS Code or Cursor: security code review, MCP server security, and AI agent security in one extension.",
+    "Install DryLake for VS Code or Cursor: find quantum-vulnerable crypto (RSA, ECC, Diffie-Hellman), plus security code review, MCP server security, and AI agent security in one extension.",
 };
 
 const MARKETPLACE_URL = "https://marketplace.visualstudio.com/items?itemName=xupracorp.drylake";
@@ -17,11 +17,20 @@ const OPEN_VSX_URL = "https://open-vsx.org/extension/xupracorp/drylake";
 const steps = [
   { title: "Install", body: "From the VS Code Marketplace, or Open VSX for Cursor and Windsurf. Search “DryLake”." },
   { title: "Create your free account", body: "Click the DryLake shield in the activity bar, then Create free account. Approve the editor in your browser." },
-  { title: "Scan everything", body: "Code review, MCP servers, and agent settings in one pass. Files are re-checked every time you save." },
+  { title: "Run the Quantum-Safe Check", body: "One click lists every RSA, elliptic-curve and Diffie-Hellman use in your project, plus crypto that is broken already. Scan everything adds code review, MCP servers and agent settings." },
   { title: "Fix", body: "Free: Fix with my AI sends a redacted prompt to Claude Code, Cursor, or Copilot. Pro: DryLake AI writes the patch and shows a diff." },
 ];
 
 const tabs = [
+  {
+    id: "quantum",
+    eyebrow: "Quantum-Safe Crypto Check",
+    title: "Find RSA and ECC before quantum does",
+    body: "Lists every place your code uses RSA, ECDSA, ECDH, Ed25519, X25519 or Diffie-Hellman, which a large quantum computer breaks, across 14 languages plus TLS configs and key files. It also flags crypto that is broken already (RSA keys under 2048 bits, private keys in the repo, DES, RC4, AES-ECB, MD5, SHA-1, TLS 1.0/1.1) and recognizes post-quantum algorithms you already use.",
+    image: "/drylake/screens/quantum-card.png",
+    height: 764,
+    width: 1272,
+  },
   {
     id: "code",
     eyebrow: "Code Review",
@@ -55,11 +64,11 @@ export default function ExtensionInstallPage() {
         <header className="space-y-5">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">VS Code · Cursor · Windsurf</p>
           <h1 className="max-w-4xl text-4xl font-semibold leading-tight text-zinc-50 sm:text-5xl">
-            Code review, MCP security, and agent security in your editor.
+            Find quantum-vulnerable crypto in your editor.
           </h1>
           <p className="max-w-3xl text-lg leading-8 text-zinc-300">
-            DryLake finds security bugs, leaked secrets, poisoned MCP tools and unsafe agent settings before your coding agent
-            runs. It is free with an account. Pro adds DryLake AI fixes for $10 a month.
+            DryLake finds every RSA, elliptic-curve and Diffie-Hellman use a quantum computer will break, plus security bugs, leaked
+            secrets, poisoned MCP tools and unsafe agent settings. It is free with an account. Pro adds DryLake AI fixes for $10 a month.
           </p>
           <div className="flex flex-wrap gap-3">
             <a
@@ -112,7 +121,7 @@ export default function ExtensionInstallPage() {
               <p className="mt-4 text-base leading-7 text-zinc-400">{tab.body}</p>
             </div>
             <div className="overflow-hidden rounded-xl border border-zinc-800 shadow-2xl shadow-emerald-900/20">
-              <Image alt={`DryLake ${tab.eyebrow} tab`} className="h-auto w-full" height={tab.height} src={tab.image} width={1400} />
+              <Image alt={`DryLake ${tab.eyebrow} tab`} className="h-auto w-full" height={tab.height} src={tab.image} width={"width" in tab ? tab.width : 1400} />
             </div>
           </article>
         ))}

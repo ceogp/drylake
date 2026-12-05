@@ -4,6 +4,7 @@ import { recordExtensionUsageEventBestEffort } from "@/lib/services/extension-us
 import { analyzeText } from "@/extensions/drylake-security/src/review/analyze";
 import { checkAction } from "@/extensions/drylake-security/src/firewall/check-action";
 import { vibeCheck } from "@/extensions/drylake-security/src/vibe/check";
+import { quantumCheck } from "@/extensions/drylake-security/src/quantum/check";
 import { checkConfig, report } from "@/lib/services/remote-mcp";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
     return json({ error: "Invalid request." }, 400);
   }
   const content = String(input.content ?? "");
-  const filename = String(input.filename ?? "").trim().slice(0, 200) || (input.mode === "config" ? "mcp.json" : input.mode === "vibe" ? "supabase/migrations/init.sql" : "snippet.js");
+  const filename = String(input.filename ?? "").trim().slice(0, 200) || (input.mode === "config" ? "mcp.json" : input.mode === "vibe" ? "supabase/migrations/init.sql" : input.mode === "quantum" ? "crypto.ts" : "snippet.js");
   if (!content.trim()) return json({ error: input.mode === "command" ? "Paste a command first." : "Paste some code or a config file first." }, 400);
   if (Buffer.byteLength(content) > MAX_BYTES) return json({ error: "That's over 100 KB. Install the free extension to scan whole projects." }, 413);
 
@@ -58,6 +59,10 @@ export async function POST(request: Request) {
         message: r.reason ?? "", fix: r.decision === "deny" ? "DryLake's Agentic Firewall blocks this before Claude Code or Codex can run it." : "DryLake's Agentic Firewall stops and asks you before the agent runs this.", fixable: false,
       }];
       return json({ filename: "command", decision: r.decision, ...report(findings) });
+    }
+    if (input.mode === "quantum") {
+      const r = quantumCheck([{ path: filename.replace(/\\/g, "/"), text: content }]);
+      return json({ filename, verdict: r.verdict, inventory: r.inventory, ...report(r.findings) });
     }
     if (input.mode === "vibe") {
       // One pasted file: .gitignore status is unknown, so skip that rule.

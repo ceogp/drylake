@@ -1,6 +1,7 @@
 // DryLake MCP server (stdio). Lets Hermes Agent, Claude Code, Cursor and other MCP clients call DryLake's
 // scanners as tools. Requires a registered DryLake account (signed in once from the VS Code extension).
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import https from "node:https";
 import os from "node:os";
 import path from "node:path";
 
@@ -13,14 +14,29 @@ import { claudeSettingsFindings, codexConfigFindings, instructionFileFindings, i
 import { applyLearning, emptyState, type LearningState } from "../learn/engine";
 import { checkAction } from "../firewall/check-action";
 import { vibeCheck } from "../vibe/check";
+import { isQuantumCandidate, quantumCheck } from "../quantum/check";
 
-const VERSION = "1.2.1";
+const VERSION = "1.3.1";
 const DRYLAKE_DIR = path.join(os.homedir(), ".drylake");
 const CREDS = path.join(DRYLAKE_DIR, "credentials.json");
 const LEARNING = path.join(DRYLAKE_DIR, "learning.json");
 const SKIP = new Set(["node_modules", ".git", ".next", "dist", "build", "out", "coverage", ".venv", "venv", "__pycache__", "vendor", "target", ".drylake"]);
 
 type Creds = { email?: string; token?: string; baseUrl?: string; validatedAt?: string };
+
+/** Account check over hybrid post-quantum TLS (ML-KEM-768 + X25519), falling back to normal TLS on older runtimes. */
+function accountCheck(url: string, token: string): Promise<{ status: number }> {
+  const plain = () => fetch(url, { headers: { "x-xupra-extension-token": token }, signal: AbortSignal.timeout(8000) }).then((r) => ({ status: r.status }));
+  if (!url.startsWith("https:")) return plain();
+  return new Promise<{ status: number }>((resolve, reject) => {
+    const req = https.get(url, { headers: { "x-xupra-extension-token": token }, ecdhCurve: "X25519MLKEM768:X25519", timeout: 8000 }, (res) => {
+      res.resume();
+      resolve({ status: res.statusCode ?? 0 });
+    });
+    req.on("timeout", () => req.destroy(new Error("timed out")));
+    req.on("error", reject);
+  }).catch((error: Error) => (/curve|group|ECDH/i.test(error.message) ? plain() : Promise.reject(error)));
+}
 
 async function registration(): Promise<{ ok: boolean; email?: string; message?: string }> {
   if (!existsSync(CREDS)) return { ok: false, message: "DryLake requires a free account. Install the DryLake extension in VS Code or Cursor, click the DryLake shield, and create a free account — then this MCP server works automatically." };
@@ -30,9 +46,9 @@ async function registration(): Promise<{ ok: boolean; email?: string; message?: 
   const age = creds.validatedAt ? Date.now() - Date.parse(creds.validatedAt) : Infinity;
   if (age < 12 * 3600_000) return { ok: true, email: creds.email };
   try {
-    const res = await fetch(`${creds.baseUrl ?? "https://drylake.xupracorp.com"}/api/v1/extension/account`, { headers: { "x-xupra-extension-token": creds.token }, signal: AbortSignal.timeout(8000) });
+    const res = await accountCheck(`${creds.baseUrl ?? "https://drylake.xupracorp.com"}/api/v1/extension/account`, creds.token);
     if (res.status === 401 || res.status === 403) return { ok: false, message: "Your DryLake session expired. Sign in again from the DryLake extension." };
-    if (res.ok) {
+    if (res.status >= 200 && res.status < 300) {
       creds.validatedAt = new Date().toISOString();
       writeFileSync(CREDS, JSON.stringify(creds, null, 2), { mode: 0o600 });
       return { ok: true, email: creds.email };
@@ -101,9 +117,14 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { command: { type: "string", description: "Shell command to check" }, tool: { type: "string", description: "Optional: Read, Write, Edit or WebFetch instead of a shell command" }, file_path: { type: "string" }, content: { type: "string", description: "For Write/Edit: the text to be written" }, url: { type: "string" } } },
   },
   {
-    name: "drylake_vibe_check",
-    description: "Security Vibe Check of an app folder before launch: Supabase Row Level Security, service-role keys in frontend code, secrets in NEXT_PUBLIC_/VITE_ env vars, .env not git-ignored, AI keys in the browser, unverified Stripe webhooks, API routes without auth, open Firebase rules. Returns a 0-100 score and fixes.",
+    name: "drylake_app_security_check",
+    description: "App Security Check of an app folder before launch: Supabase Row Level Security, service-role keys in frontend code, secrets in NEXT_PUBLIC_/VITE_ env vars, .env not git-ignored, AI keys in the browser, unverified Stripe webhooks, API routes without auth, open Firebase rules. Returns a 0-100 score and fixes.",
     inputSchema: { type: "object", properties: { path: { type: "string", description: "App folder (default: current directory)" } } },
+  },
+  {
+    name: "drylake_quantum_check",
+    description: "Quantum-safe crypto check of a folder: finds RSA, elliptic-curve (ECDSA, ECDH, Ed25519, X25519), Diffie-Hellman and DSA use that a large quantum computer breaks, RSA/ECDSA JWTs, plus crypto broken today (RSA keys under 2048 bits, DES/3DES/RC4, AES-ECB, MD5/SHA-1, TLS 1.0/1.1, private keys in the repo). Returns an algorithm inventory, a verdict and where each one is used.",
+    inputSchema: { type: "object", properties: { path: { type: "string", description: "Project folder (default: current directory)" } } },
   },
   {
     name: "drylake_scan_mcp",
@@ -128,13 +149,22 @@ async function callTool(name: string, args: Record<string, unknown>) {
   if (name === "drylake_check_command") {
     return { text: JSON.stringify(checkAction(args), null, 2) };
   }
-  if (name === "drylake_vibe_check") {
+  // drylake_vibe_check is the old name, kept so existing agent setups keep working.
+  if (name === "drylake_app_security_check" || name === "drylake_vibe_check") {
     const root = path.resolve(String(args.path ?? process.cwd()));
     const files = walk(root, 4000, (rel) => /\.(?:[cm]?[jt]sx?|vue|svelte|astro|py|sql|rules|html)$/i.test(rel) || /(?:^|\/)(?:\.env(?:\.[\w-]+)?|\.gitignore|package\.json|database\.rules\.json)$/.test(rel));
     const r = vibeCheck(files.flatMap((p) => {
       try { return [{ path: path.relative(root, p).replace(/\\/g, "/"), text: readFileSync(p, "utf8") }]; } catch { return []; }
     }));
     return { text: JSON.stringify({ path: root, filesChecked: files.length, stack: r.stack, verdict: r.verdict, ...report(r.findings) }, null, 2) };
+  }
+  if (name === "drylake_quantum_check") {
+    const root = path.resolve(String(args.path ?? process.cwd()));
+    const files = walk(root, 6000, isQuantumCandidate);
+    const r = quantumCheck(files.flatMap((p) => {
+      try { return [{ path: path.relative(root, p).replace(/\\/g, "/"), text: readFileSync(p, "utf8") }]; } catch { return []; }
+    }));
+    return { text: JSON.stringify({ path: root, filesChecked: files.length, verdict: r.verdict, inventory: r.inventory, ...report(r.findings) }, null, 2) };
   }
   if (name === "drylake_scan_code") {
     const root = path.resolve(String(args.path ?? process.cwd()));
